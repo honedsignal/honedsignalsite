@@ -609,9 +609,14 @@ html[data-theme="light"] .hm-ac-item:hover, html[data-theme="light"] .hm-ac-item
   }
 }
 </style>
-  <style data-hologram-kit="v1">
+  <style data-hologram-kit="v1.1">
 /* ==========================================================================
-   HONED SIGNAL — HOLOGRAM PORT KIT v1 (Phase 0, Dec 12, 2026)
+   HONED SIGNAL — HOLOGRAM PORT KIT v1.1 (Phase 0, Dec 12, 2026; v1.1 same day)
+   v1.1 fix (Phase 2 visual check): v1's panel fill was translucent enough
+   that the fixed glow field bled through panels as a broad diagonal wash
+   over text. v1.1 backs the tint gradient with an opaque navy surface
+   layer (glow can no longer show through a panel) and narrows/faints the
+   prism sheen band. Edge light, glow field and all fences unchanged.
    Canonical surface snippet for the hologram deployment plan.
    Authority: locked DESIGN.md v3 (DESIGN-locked-2026-12-12-v3.md),
    "Hologram surface system" section. Freddie approved the deployment plan
@@ -659,8 +664,7 @@ html[data-theme="light"] .hm-ac-item:hover, html[data-theme="light"] .hm-ac-item
    - Paste this block into the page's own <style>, inside ONE
      <style data-hologram-kit="v1"> element placed AFTER the page's base
      dark-theme rules so it wins on equal specificity.
-   - Add the glow-field div as the first element in <body>
-  <div class="hs-field" aria-hidden="true"></div>:
+   - Add the glow-field div as the first element in <body>:
        <div class="hs-field" aria-hidden="true"></div>
    - Add class "hs-holo" to each panel/card that becomes a hologram panel;
      add "hs-holo-hero" as well for the hero panel. Do NOT rename the
@@ -689,7 +693,9 @@ html[data-theme="dark"] body{ background:#0B0E14; }
 /* ——— Hologram panel (panel-hologram: padding 24px, radius 10px) ——— */
 html[data-theme="dark"] .hs-holo{
   position:relative; border-radius:10px; overflow:hidden;
-  background:linear-gradient(135deg, #3ED6C51A, #5B8DEF0D 26%, #0B0E14B8 46%, #FF8E5312 82%, #E9B44C0D 100%);
+  background:
+    linear-gradient(135deg, #3ED6C51A, #5B8DEF0D 26%, #0B0E1400 46%, #FF8E5312 82%, #E9B44C0D 100%),
+    linear-gradient(180deg, #141A26, #10141D);
   border-top:1px solid #2EC4B6A6; border-left:1px solid #2EC4B673;
   border-bottom:1px solid #FF6B358C; border-right:1px solid #FF6B3566;
   box-shadow:
@@ -701,13 +707,13 @@ html[data-theme="dark"] .hs-holo{
 html[data-theme="dark"] .hs-holo::before{
   content:""; position:absolute; inset:0; pointer-events:none;
   background:
-    linear-gradient(115deg, transparent 30%, #F0EEE81A 46%, #38C6D914 52%, transparent 66%),
+    linear-gradient(115deg, transparent 42%, #F0EEE812 50%, #38C6D90D 54%, transparent 62%),
     repeating-linear-gradient(0deg, #F0EEE807 0 1px, transparent 1px 6px);
 }
 /* Bright top highlight line */
 html[data-theme="dark"] .hs-holo::after{
   content:""; position:absolute; left:16px; right:16px; top:0; height:1px; pointer-events:none;
-  background:linear-gradient(90deg, transparent, #3ED6C5E6, #F0EEE8B3, transparent);
+  background:linear-gradient(90deg, transparent, #3ED6C5E6, #F0EEE899, transparent);
 }
 html[data-theme="dark"] .hs-holo > *{ position:relative; z-index:1; }
 
