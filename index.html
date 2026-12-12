@@ -22,9 +22,123 @@
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="style.css?v=3">
   <link rel="stylesheet" href="/theme.css?v=1">
+  <style data-hologram-kit="v1">
+/* ==========================================================================
+   HONED SIGNAL — HOLOGRAM PORT KIT v1 (Phase 0, Dec 12, 2026)
+   Canonical surface snippet for the hologram deployment plan.
+   Authority: locked DESIGN.md v3 (DESIGN-locked-2026-12-12-v3.md),
+   "Hologram surface system" section. Freddie approved the deployment plan
+   and Phase 0 on Dec 12, 2026.
+
+   FENCES THIS FILE IS BUILT TO (do not loosen without Freddie's ruling):
+   - Dark theme ONLY. Every rule is scoped under html[data-theme="dark"];
+     light-theme pages keep the locked stepped surfaces, untouched.
+   - Base is solid navy #0B0E14, never a gradient. Glow fields are ramp
+     light layered OVER the navy. Text never sits on a ramp gradient.
+   - Energy ramp stops (#3ED6C5 #38C6D9 #4FA8E0 #5B8DEF #FF8E53 #FFB25E
+     #E9B44C) appear ONLY in: glow-field gradients, panel light gradients,
+     edge light, prism sheen and glow shadows. Never in a color:, a solid
+     background:, a fill, gradient text, or a button hover fill.
+   - Flat roles stay core trio only: navy #0B0E14, orange #FF6B35,
+     teal #2EC4B6 (plus the locked dark ink/soft/faint text tones).
+   - NOT GLASS: no backdrop-filter, no blur, no frosted matte fills,
+     no white-alpha borders.
+   - Panels are STATIC. No animation, no keyframes, no parallax, no idle
+     loops of any kind. The only motion is inherited link/button state
+     transitions from the page's own CSS.
+   - Sheen and scanlines exist ONLY inside a panel (::before), never as
+     page-wide texture.
+   - Radius 10px, panel padding 24px, hero panel padding 32px — the
+     locked panel-hologram / panel-hologram-hero component values.
+
+   CORRECTED EXTRACTION — READ BEFORE FIRST USE:
+   This kit was extracted from the approved staging Space export, then
+   corrected against DESIGN.md v3. The staging file itself does NOT fully
+   conform to the locked fences; the following staging elements were
+   REMOVED, not carried over:
+   1. backdrop-filter: blur(18px) saturate(150%) on .holo and blur(12px)
+      on .btn-ghost  -> barred ("Not glass", DESIGN.md v3).
+   2. Page-wide scanlines (.field::after)  -> texture is panel-only.
+   3. .flow drift animation, 18s infinite alternate  -> decorative loop,
+      barred (panels static by default; nothing loops idly).
+   4. Hero-panel mouse parallax script  -> decorative motion, barred.
+   5. The navy linear-gradient layer in .field  -> base stays solid navy;
+      glow fields below are radial ramp light only.
+   6. White-alpha inset border shadows on .holo  -> no white-alpha borders.
+   The colour-role audit the staging set passed (ramp stops in light
+   roles only) is preserved and is the conformance test in audit_hologram.py.
+
+   HOW TO APPLY (per page, per the deployment plan):
+   - Paste this block into the page's own <style>, inside ONE
+     <style data-hologram-kit="v1"> element placed AFTER the page's base
+     dark-theme rules so it wins on equal specificity.
+   - Add the glow-field div as the first element in <body>:
+       <div class="hs-field" aria-hidden="true"></div>
+   - Add class "hs-holo" to each panel/card that becomes a hologram panel;
+     add "hs-holo-hero" as well for the hero panel. Do NOT rename the
+     page's existing classes — hs-holo is an additive surface class.
+   - CHECK FIRST: hs-holo sets overflow:hidden (for the sheen). Any panel
+     containing a dropdown, sticky child, tooltip or focus outline that
+     must escape the panel must NOT get hs-holo until that is resolved.
+   - Then run audit_hologram.py on the finished page. It must pass clean
+     before the page goes to Freddie's device check.
+   ========================================================================== */
+
+/* ——— Glow field: ramp light over the solid navy base ———
+   Each ramp completes, in glow only:
+   teal #2EC4B6 -> #3ED6C5 -> #38C6D9 -> #4FA8E0 -> steel #5B8DEF
+   orange #FF6B35 -> #FF8E53 -> #FFB25E -> gold #E9B44C
+   (8-digit hex = hex + alpha; the stops stay grep-visible for the audit.) */
+html[data-theme="dark"] .hs-field{
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(720px 480px at 88% 6%,  #3ED6C547, #38C6D924 34%, #4FA8E017 52%, #5B8DEF0F 64%, transparent 78%),
+    radial-gradient(640px 520px at 96% 58%, #FF6B3533, #FF8E531A 32%, #FFB25E12 50%, #E9B44C0D 64%, transparent 78%),
+    radial-gradient(900px 620px at -10% 88%, #2EC4B61F, #38C6D90F 45%, transparent 65%);
+}
+html[data-theme="dark"] body{ background:#0B0E14; }
+
+/* ——— Hologram panel (panel-hologram: padding 24px, radius 10px) ——— */
+html[data-theme="dark"] .hs-holo{
+  position:relative; border-radius:10px; overflow:hidden;
+  background:linear-gradient(135deg, #3ED6C51A, #5B8DEF0D 26%, #0B0E14B8 46%, #FF8E5312 82%, #E9B44C0D 100%);
+  border-top:1px solid #2EC4B6A6; border-left:1px solid #2EC4B673;
+  border-bottom:1px solid #FF6B358C; border-right:1px solid #FF6B3566;
+  box-shadow:
+    -12px 0 32px -18px #2EC4B68C,
+     12px 16px 32px -18px #FF6B3573,
+     0 0 24px -8px #2EC4B640;
+}
+/* Prism sheen + scanlines — panel interior only */
+html[data-theme="dark"] .hs-holo::before{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:
+    linear-gradient(115deg, transparent 30%, #F0EEE81A 46%, #38C6D914 52%, transparent 66%),
+    repeating-linear-gradient(0deg, #F0EEE807 0 1px, transparent 1px 6px);
+}
+/* Bright top highlight line */
+html[data-theme="dark"] .hs-holo::after{
+  content:""; position:absolute; left:16px; right:16px; top:0; height:1px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, #3ED6C5E6, #F0EEE8B3, transparent);
+}
+html[data-theme="dark"] .hs-holo > *{ position:relative; z-index:1; }
+
+/* ——— Hero panel (panel-hologram-hero: padding 32px) ——— */
+html[data-theme="dark"] .hs-holo-hero{ padding:32px; }
+
+/* ——— Reduced motion ———
+   The kit defines no animation of its own. This block is the standing
+   guard so a page-level transition added later cannot animate a panel. */
+@media (prefers-reduced-motion: reduce){
+  html[data-theme="dark"] .hs-holo,
+  html[data-theme="dark"] .hs-holo::before,
+  html[data-theme="dark"] .hs-holo::after{ transition:none !important; }
+}
+  </style>
   <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
 </head>
 <body>
+  <div class="hs-field" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
@@ -56,7 +170,7 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="top" aria-label="Introduction">
+    <section class="hero hs-holo" id="top" aria-label="Introduction">
       <img class="hero-icon" src="assets/rio-squircle.png" alt="Rio, the Honed Signal mascot — a cybernetic octopus in the Honed Signal squircle badge" width="800" height="800">
       <h1 class="hero-wordmark">Honed Signal<span class="dot" aria-hidden="true"></span></h1>
       <p class="tagline">No hype. No noise.</p>
@@ -69,42 +183,42 @@
       <p class="start-intro">New to Honed Signal? Start with the work itself — the latest reports, the free tools, and the scans. No signup, no hype.</p>
       <div class="start-cards">
 
-        <article class="start-card">
+        <article class="start-card hs-holo">
           <p class="start-kicker">Honed Reports · Oct 31, 2026</p>
           <h3>What AI Is Actually Doing to California's Music Economy</h3>
           <p>The verified record does not show AI measurably hollowing out California musicians' income or jobs — and the one alarming collapse in the federal payroll data turned out to be a bookkeeping change, confirmed by the state agency that owns the data. The record, sorted into documented, alleged, and unknown.</p>
           <p class="start-link"><a href="/reports/california-music-economy/">Read the report &rarr;</a></p>
         </article>
 
-        <article class="start-card">
+        <article class="start-card hs-holo">
           <p class="start-kicker">Honed Reports · October 2026</p>
           <h3>Should Meta Become a Publisher?</h3>
           <p>We asked five AI systems — including Meta's own — whether Meta should publish books, with no hint of why we were asking. The verdict was unanimous: 5&ndash;0 against. The report lays out the market math, the legal wall, and the two real-world experiments that already ran.</p>
           <p class="start-link"><a href="/reports/meta-publishing/">Read the report &rarr;</a></p>
         </article>
 
-        <article class="start-card">
+        <article class="start-card hs-holo">
           <p class="start-kicker">AI Tool Briefs · Ongoing</p>
           <h3>137 AI tools, briefed the same way</h3>
           <p>Every tool gets the same six questions, prices checked on the maker's own site, and a plain verdict: USE IT, TRACK IT, or SKIP IT. None has earned USE IT yet — the page says so, and shows the reasoning for every call.</p>
           <p class="start-link"><a href="/ai-tools/">Browse the briefs &rarr;</a></p>
         </article>
 
-        <article class="start-card">
+        <article class="start-card hs-holo">
           <p class="start-kicker">Honed Money · Free tools</p>
           <h3>268 free calculators</h3>
           <p>Budgeting, debt, housing, investing, retirement, taxes, and insurance — each one explains its math in plain English. No account, no signup, and not financial advice: the assumptions are printed on every page.</p>
           <p class="start-link"><a href="/money/">Open Honed Money &rarr;</a></p>
         </article>
 
-        <article class="start-card">
+        <article class="start-card hs-holo">
           <p class="start-kicker">Honed Flint · Honed Proof · Free tools</p>
           <h3>97 education tools, 33 health-cost tools</h3>
           <p>College costs, grades, and classroom planning from Honed Flint; what care actually costs — plans, HSAs, medical debt — from Honed Proof, graded against the evidence.</p>
           <p class="start-link"><a href="/education/">Flint &rarr;</a> &nbsp; <a href="/health/">Proof &rarr;</a></p>
         </article>
 
-        <article class="start-card">
+        <article class="start-card hs-holo">
           <p class="start-kicker">The Scans · Free</p>
           <h3>Debt Scan &amp; Site Scan</h3>
           <p>The Debt Scan shows what your minimum payments are really costing you — it runs on your device, so your numbers never leave it. The Site Scan grades any website's health in the open; it runs on this site daily, and the result is published either way.</p>
@@ -148,7 +262,7 @@
     </section>
     END PARKED SHOWS SECTION -->
 
-    <section class="about" id="about" aria-label="About">
+    <section class="about hs-holo" id="about" aria-label="About">
       <h2>About</h2>
       <img class="about-art" src="assets/about-freddie-and-huxley.webp" alt="Illustration of Freddie Avalos — bright green glasses, navy hoodie — writing at his night desk while Huxley, a red octopus wearing silver headphones, gestures to a holographic Honed Signal design board showing tiles for Honed Money, Honed Flint, Honed Proof and Honed Reports, a blueprint of Rio, and head studies of Sunny, Huxley and Violet" width="1920" height="1080" loading="lazy" />
       <p>Honed Signal is a one-person media project by Freddie Avalos producing factual, hype-free videos and reports on markets, technology, AI, and space. Every report is researched from primary sources and written in plain language. No hype. No noise.</p>
@@ -157,7 +271,7 @@
       <p><a href="/rio/" style="color:var(--orange-strong);font-weight:800;text-decoration:none">Meet Rio &rarr;</a></p>
     </section>
 
-    <section class="connect" id="connect" aria-label="Connect">
+    <section class="connect hs-holo" id="connect" aria-label="Connect">
       <h2>Connect</h2>
       <ul class="social-links">
         <li><a href="https://www.youtube.com/@honedsignalhq" target="_blank" rel="noopener">YouTube</a></li>
