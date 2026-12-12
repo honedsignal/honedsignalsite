@@ -73,6 +73,129 @@
   </style>
   <link rel="stylesheet" href="/theme.css?v=1">
   <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
+  <style data-hologram-kit="v1.2">
+/* ==========================================================================
+   HONED SIGNAL — HOLOGRAM PORT KIT v1.1 (Phase 0, Dec 12, 2026; v1.1 same day)
+   v1.1 fix (Phase 2 visual check): v1's panel fill was translucent enough
+   that the fixed glow field bled through panels as a broad diagonal wash
+   over text. v1.1 backs the tint gradient with an opaque navy surface
+   layer (glow can no longer show through a panel) and narrows/faints the
+   prism sheen band. Edge light, glow field and all fences unchanged.
+   v1.2 (Dec 12, Freddie's ruling after seeing it on his phone): the sheen
+   still rendered as a bright band on iPhone — KILLED. The ::before sheen/
+   scanline layer is removed entirely; panels are edge light + tint fill +
+   glow shadow only. (DESIGN.md's panel recipe lists a faint sheen; this
+   port ships without it on Freddie's explicit ruling — a DESIGN.md note
+   is owed at Phase 5 close-out.)
+   Canonical surface snippet for the hologram deployment plan.
+   Authority: locked DESIGN.md v3 (DESIGN-locked-2026-12-12-v3.md),
+   "Hologram surface system" section. Freddie approved the deployment plan
+   and Phase 0 on Dec 12, 2026.
+
+   FENCES THIS FILE IS BUILT TO (do not loosen without Freddie's ruling):
+   - Dark theme ONLY. Every rule is scoped under html[data-theme="dark"];
+     light-theme pages keep the locked stepped surfaces, untouched.
+   - Base is solid navy #0B0E14, never a gradient. Glow fields are ramp
+     light layered OVER the navy. Text never sits on a ramp gradient.
+   - Energy ramp stops (#3ED6C5 #38C6D9 #4FA8E0 #5B8DEF #FF8E53 #FFB25E
+     #E9B44C) appear ONLY in: glow-field gradients, panel light gradients,
+     edge light, prism sheen and glow shadows. Never in a color:, a solid
+     background:, a fill, gradient text, or a button hover fill.
+   - Flat roles stay core trio only: navy #0B0E14, orange #FF6B35,
+     teal #2EC4B6 (plus the locked dark ink/soft/faint text tones).
+   - NOT GLASS: no backdrop-filter, no blur, no frosted matte fills,
+     no white-alpha borders.
+   - Panels are STATIC. No animation, no keyframes, no parallax, no idle
+     loops of any kind. The only motion is inherited link/button state
+     transitions from the page's own CSS.
+   - Sheen and scanlines exist ONLY inside a panel (::before), never as
+     page-wide texture.
+   - Radius 10px, panel padding 24px, hero panel padding 32px — the
+     locked panel-hologram / panel-hologram-hero component values.
+
+   CORRECTED EXTRACTION — READ BEFORE FIRST USE:
+   This kit was extracted from the approved staging Space export, then
+   corrected against DESIGN.md v3. The staging file itself does NOT fully
+   conform to the locked fences; the following staging elements were
+   REMOVED, not carried over:
+   1. backdrop-filter: blur(18px) saturate(150%) on .holo and blur(12px)
+      on .btn-ghost  -> barred ("Not glass", DESIGN.md v3).
+   2. Page-wide scanlines (.field::after)  -> texture is panel-only.
+   3. .flow drift animation, 18s infinite alternate  -> decorative loop,
+      barred (panels static by default; nothing loops idly).
+   4. Hero-panel mouse parallax script  -> decorative motion, barred.
+   5. The navy linear-gradient layer in .field  -> base stays solid navy;
+      glow fields below are radial ramp light only.
+   6. White-alpha inset border shadows on .holo  -> no white-alpha borders.
+   The colour-role audit the staging set passed (ramp stops in light
+   roles only) is preserved and is the conformance test in audit_hologram.py.
+
+   HOW TO APPLY (per page, per the deployment plan):
+   - Paste this block into the page's own <style>, inside ONE
+     <style data-hologram-kit="v1"> element placed AFTER the page's base
+     dark-theme rules so it wins on equal specificity.
+   - Add the glow-field div as the first element in <body>
+  <div class="hs-field" aria-hidden="true"></div>:
+       <div class="hs-field" aria-hidden="true"></div>
+   - Add class "hs-holo" to each panel/card that becomes a hologram panel;
+     add "hs-holo-hero" as well for the hero panel. Do NOT rename the
+     page's existing classes — hs-holo is an additive surface class.
+   - CHECK FIRST: hs-holo sets overflow:hidden (for the sheen). Any panel
+     containing a dropdown, sticky child, tooltip or focus outline that
+     must escape the panel must NOT get hs-holo until that is resolved.
+   - Then run audit_hologram.py on the finished page. It must pass clean
+     before the page goes to Freddie's device check.
+   ========================================================================== */
+
+/* ——— Glow field: ramp light over the solid navy base ———
+   Each ramp completes, in glow only:
+   teal #2EC4B6 -> #3ED6C5 -> #38C6D9 -> #4FA8E0 -> steel #5B8DEF
+   orange #FF6B35 -> #FF8E53 -> #FFB25E -> gold #E9B44C
+   (8-digit hex = hex + alpha; the stops stay grep-visible for the audit.) */
+html[data-theme="dark"] .hs-field{
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(720px 480px at 88% 6%,  #3ED6C547, #38C6D924 34%, #4FA8E017 52%, #5B8DEF0F 64%, transparent 78%),
+    radial-gradient(640px 520px at 96% 58%, #FF6B3533, #FF8E531A 32%, #FFB25E12 50%, #E9B44C0D 64%, transparent 78%),
+    radial-gradient(900px 620px at -10% 88%, #2EC4B61F, #38C6D90F 45%, transparent 65%);
+}
+html[data-theme="dark"] body{ background:#0B0E14; }
+
+/* ——— Hologram panel (panel-hologram: padding 24px, radius 10px) ——— */
+html[data-theme="dark"] .hs-holo{
+  position:relative; border-radius:10px; overflow:hidden;
+  background:
+    linear-gradient(135deg, #3ED6C51A, #5B8DEF0D 26%, #0B0E1400 46%, #FF8E5312 82%, #E9B44C0D 100%),
+    linear-gradient(180deg, #141A26, #10141D);
+  border-top:1px solid #2EC4B6A6; border-left:1px solid #2EC4B673;
+  border-bottom:1px solid #FF6B358C; border-right:1px solid #FF6B3566;
+  box-shadow:
+    -12px 0 32px -18px #2EC4B68C,
+     12px 16px 32px -18px #FF6B3573,
+     0 0 24px -8px #2EC4B640;
+}
+/* Prism sheen + scanlines — REMOVED in v1.2 on Freddie's ruling: on his
+   iPhone the sheen rendered as a bright band washing out panel text.
+   Panels ship as edge light + tint fill + glow shadow only. */
+/* Bright top highlight line */
+html[data-theme="dark"] .hs-holo::after{
+  content:""; position:absolute; left:16px; right:16px; top:0; height:1px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, #3ED6C5E6, #F0EEE899, transparent);
+}
+html[data-theme="dark"] .hs-holo > *{ position:relative; z-index:1; }
+
+/* ——— Hero panel (panel-hologram-hero: padding 32px) ——— */
+html[data-theme="dark"] .hs-holo-hero{ padding:32px; }
+
+/* ——— Reduced motion ———
+   The kit defines no animation of its own. This block is the standing
+   guard so a page-level transition added later cannot animate a panel. */
+@media (prefers-reduced-motion: reduce){
+  html[data-theme="dark"] .hs-holo,
+  html[data-theme="dark"] .hs-holo::before,
+  html[data-theme="dark"] .hs-holo::after{ transition:none !important; }
+}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -96,77 +219,77 @@
 
     <div class="rp-wrap">
       <img class="rp-art" src="/reports/images/hero.webp" width="2096" height="1184" alt="Rio at his research desk, consulting five holographic AI panels linked by streams of light">
-      <a class="rp-card" href="/reports/long-carousels/">
+      <a class="rp-card hs-holo" href="/reports/long-carousels/">
         <p class="rp-kicker">Social Media · Instagram Carousels — November 2026</p>
         <h2>Long Carousels Win on Likes and Reach. Nobody Has Measured the Rest.</h2>
         <p class="rp-dek">What nine years of carousel data say about maxing out the deck: two datasets measure what happens past 10 slides — likes and reach — and point the same way; saves, shares, and completion by slide count remain unmeasured.</p>
         <p class="rp-meta">Research by Muse · Edited by Freddie Avalos · November 23, 2026</p>
         <span class="rp-open">Read the report →</span>
       </a>
-      <a class="rp-card" href="/reports/the-vault-was-never-locked/">
+      <a class="rp-card hs-holo" href="/reports/the-vault-was-never-locked/">
         <p class="rp-kicker">Honed Proof · Healthcare Costs — November 2026</p>
         <h2>The Vault Was Never Locked by One Man</h2>
         <p class="rp-dek">Ten years of Americans trying to pry open the cost of healthcare, 2016–2026</p>
         <p class="rp-meta">Research by Muse · Edited by Freddie Avalos · November 23, 2026</p>
         <span class="rp-open">Read the report →</span>
       </a>
-      <a class="rp-card" href="/reports/every-prompt-pays-again/">
+      <a class="rp-card hs-holo" href="/reports/every-prompt-pays-again/">
         <p class="rp-kicker">AI · Token Costs — November 2026</p>
         <h2>Every Prompt Pays Again</h2>
         <p class="rp-dek">Every time you send a prompt, the AI re-reads the whole bundle — its instructions, your standing instructions, the conversation so far, tool definitions, and everything it has fetched along the way. What that re-read costs across connectors, plugins, websites, and agents, with every claim graded Documented, Alleged, or Unknown.</p>
         <p class="rp-meta">Research by Muse · Edited by Freddie Avalos · November 22, 2026</p>
         <span class="rp-open">Read the report →</span>
       </a>
-      <a class="rp-card" href="/reports/dark-mode/">
+      <a class="rp-card hs-holo" href="/reports/dark-mode/">
         <p class="rp-kicker">Web Design · Dark Mode — November 2026</p>
         <h2>Is Dark Mode Oversaturated?</h2>
         <p class="rp-dek">Devices went dark — websites mostly didn't. Dark is saturated as a look inside tech, finance, media, and gaming, but not oversaturated web-wide: only 12.2% of measured homepages render dark by default.</p>
         <p class="rp-meta">Research by Muse · Edited by Freddie Avalos · November 18, 2026</p>
         <span class="rp-open">Read the report →</span>
       </a>
-      <a class="rp-card" href="/reports/bowlwatch/">
+      <a class="rp-card hs-holo" href="/reports/bowlwatch/">
         <p class="rp-kicker">AI · Building a Website — November 2026</p>
         <h2>One Idea, Six AIs, One No</h2>
         <p class="rp-dek">BowlWatch was going to track pet-food ingredient changes from the makers' own pages — dated, sourced, with alerts when a formula quietly changed. Before anything was built, the idea went to five more AI reviewers, and each one found a competitor the earlier research had missed: a two-person pet-food database with 7,772 foods and change records, a free tracker operating since 2015, a nonprofit keeping numbered revisions of every product. Six AIs, six different pieces of the same verdict. This is the full first-person account of how one website idea died in a single morning of research — and the six rules the editor now applies to every idea that follows.</p>
         <p class="rp-meta">Research by Muse · Edited by Freddie Avalos</p>
         <span class="rp-open">Read the report →</span>
       </a>
-      <a class="rp-card" href="/reports/exactly-8-arms/">
+      <a class="rp-card hs-holo" href="/reports/exactly-8-arms/">
         <p class="rp-kicker">AI · Image Generation — November 2026</p>
         <h2>Exactly 8 Arms — Can AI Promise It?</h2>
         <p class="rp-dek">Which art tool can an AI agent actually drive — and can any of them promise an exact limb count? The short answer splits in two: plenty of tools can be driven, and none of the generators can make the promise. Flagship models get the exact object count right roughly one time in three, no vendor's terms guarantee anatomical correctness, and the only way to promise exactly 8 arms is to stop asking a generative model to count — build the character as a puppet rig with eight arm parts. We also ran the test ourselves, on our own mascot: twenty poses, then a paid LoRA training run that scored 0 out of 10 on the same briefs.</p>
         <p class="rp-meta">Research by Muse · Edited by Freddie Avalos</p>
         <span class="rp-open">Read the report →</span>
       </a>
-      <a class="rp-card" href="/reports/meta-publishing/">
+      <a class="rp-card hs-holo" href="/reports/meta-publishing/">
         <p class="rp-kicker">AI · Platforms — October 2026</p>
         <h2>Should Meta Become a Publisher?</h2>
         <p class="rp-dek">Meta AI helps millions of people write, illustrate, and design. So why not let them publish through Meta too? We asked five AI systems — including Meta's own — with no hint of why we were asking. The verdict was unanimous: 5–0 against. This report lays out the evidence, from the market math and the legal wall to the two real-world experiments that already ran: ByteDance's publishing imprint, gone in two years, and Apple's photo-book button, which lasted sixteen.</p>
         <p class="rp-meta">Research by Muse · Analysis reviewed with Claude, Perplexity, ChatGPT, Gemini, and Meta AI</p>
         <span class="rp-open">Read the report →</span>
       </a>
-      <a class="rp-card" href="/reports/california-music-economy/">
+      <a class="rp-card hs-holo" href="/reports/california-music-economy/">
         <p class="rp-kicker">AI · Music — October 2026</p>
         <h2>What AI Is Actually Doing to California's Music Economy</h2>
         <p class="rp-dek">California is where the AI-music companies, the streaming platforms, the lawsuits and the new laws are concentrated — but the verified record does not show AI measurably hollowing out California musicians' income or jobs. The clearest documented harm is impersonation: fake AI releases on real artists' streaming profiles. The biggest numbers are allegations in lawsuits or deals whose values are kept secret. And the one alarming collapse in the federal payroll data turned out to be a bookkeeping change, not a loss of jobs — the state agency that owns the data confirmed it. The record, sorted into what is documented, what is alleged, what the federal data shows, and what is still unknown.</p>
         <p class="rp-meta">Research by Muse · Edited by Freddie Avalos</p>
         <span class="rp-open">Read the report →</span>
       </a>
-      <a class="rp-card" href="/ai-tools/">
+      <a class="rp-card hs-holo" href="/ai-tools/">
         <p class="rp-kicker">AI · Tools — Ongoing</p>
         <h2>AI Tool Briefs</h2>
         <p class="rp-dek">Every AI tool that crosses this desk gets the same six questions: what it is, who's behind it, what it does, what it costs, what the catch is, and whether it earns a place in a real working stack. Prices checked on the maker's own site, verdicts in plain language — USE IT, TRACK IT, or SKIP IT.</p>
         <p class="rp-meta">Research by Muse · Edited by Freddie Avalos</p>
         <span class="rp-open">Browse the briefs →</span>
       </a>
-      <a class="rp-card" href="/reports/gallery/">
+      <a class="rp-card hs-holo" href="/reports/gallery/">
         <p class="rp-kicker">Gallery · Poster Art — November 2026</p>
         <h2>Posters &amp; Covers</h2>
         <p class="rp-dek">Every Honed Report gets its own artwork. The gallery shows each piece full-size, never cropped — starting with California Music War, the Japanese 1970s crime-poster made for the California music economy report.</p>
         <p class="rp-meta">Art by Huxley · Edited by Freddie Avalos</p>
         <span class="rp-open">Browse the gallery →</span>
       </a>
-      <section class="rp-standards">
+      <section class="rp-standards hs-holo">
         <p class="rp-kicker">The standard</p>
         <h2>How every report is built</h2>
         <ul>
