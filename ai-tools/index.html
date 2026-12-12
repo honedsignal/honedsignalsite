@@ -107,6 +107,141 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
   html[data-theme="dark"] nav[aria-label="Back"] a { border-color: #D9D5CC !important; background: #FFFFFF !important; color: #171A21 !important; }
 }
   </style>
+  <style data-hologram-kit="v1.2">
+/* ==========================================================================
+   HONED SIGNAL — HOLOGRAM PORT KIT v1.1 (Phase 0, Dec 12, 2026; v1.1 same day)
+   v1.1 fix (Phase 2 visual check): v1's panel fill was translucent enough
+   that the fixed glow field bled through panels as a broad diagonal wash
+   over text. v1.1 backs the tint gradient with an opaque navy surface
+   layer (glow can no longer show through a panel) and narrows/faints the
+   prism sheen band. Edge light, glow field and all fences unchanged.
+   v1.2 (Dec 12, Freddie's ruling after seeing it on his phone): the sheen
+   still rendered as a bright band on iPhone — KILLED. The ::before sheen/
+   scanline layer is removed entirely; panels are edge light + tint fill +
+   glow shadow only. (DESIGN.md's panel recipe lists a faint sheen; this
+   port ships without it on Freddie's explicit ruling — a DESIGN.md note
+   is owed at Phase 5 close-out.)
+   Canonical surface snippet for the hologram deployment plan.
+   Authority: locked DESIGN.md v3 (DESIGN-locked-2026-12-12-v3.md),
+   "Hologram surface system" section. Freddie approved the deployment plan
+   and Phase 0 on Dec 12, 2026.
+
+   FENCES THIS FILE IS BUILT TO (do not loosen without Freddie's ruling):
+   - Dark theme ONLY. Every rule is scoped under html[data-theme="dark"];
+     light-theme pages keep the locked stepped surfaces, untouched.
+   - Base is solid navy #0B0E14, never a gradient. Glow fields are ramp
+     light layered OVER the navy. Text never sits on a ramp gradient.
+   - Energy ramp stops (#3ED6C5 #38C6D9 #4FA8E0 #5B8DEF #FF8E53 #FFB25E
+     #E9B44C) appear ONLY in: glow-field gradients, panel light gradients,
+     edge light, prism sheen and glow shadows. Never in a color:, a solid
+     background:, a fill, gradient text, or a button hover fill.
+   - Flat roles stay core trio only: navy #0B0E14, orange #FF6B35,
+     teal #2EC4B6 (plus the locked dark ink/soft/faint text tones).
+   - NOT GLASS: no backdrop-filter, no blur, no frosted matte fills,
+     no white-alpha borders.
+   - Panels are STATIC. No animation, no keyframes, no parallax, no idle
+     loops of any kind. The only motion is inherited link/button state
+     transitions from the page's own CSS.
+   - Sheen and scanlines exist ONLY inside a panel (::before), never as
+     page-wide texture.
+   - Radius 10px, panel padding 24px, hero panel padding 32px — the
+     locked panel-hologram / panel-hologram-hero component values.
+
+   CORRECTED EXTRACTION — READ BEFORE FIRST USE:
+   This kit was extracted from the approved staging Space export, then
+   corrected against DESIGN.md v3. The staging file itself does NOT fully
+   conform to the locked fences; the following staging elements were
+   REMOVED, not carried over:
+   1. backdrop-filter: blur(18px) saturate(150%) on .holo and blur(12px)
+      on .btn-ghost  -> barred ("Not glass", DESIGN.md v3).
+   2. Page-wide scanlines (.field::after)  -> texture is panel-only.
+   3. .flow drift animation, 18s infinite alternate  -> decorative loop,
+      barred (panels static by default; nothing loops idly).
+   4. Hero-panel mouse parallax script  -> decorative motion, barred.
+   5. The navy linear-gradient layer in .field  -> base stays solid navy;
+      glow fields below are radial ramp light only.
+   6. White-alpha inset border shadows on .holo  -> no white-alpha borders.
+   The colour-role audit the staging set passed (ramp stops in light
+   roles only) is preserved and is the conformance test in audit_hologram.py.
+
+   HOW TO APPLY (per page, per the deployment plan):
+   - Paste this block into the page's own <style>, inside ONE
+     <style data-hologram-kit="v1"> element placed AFTER the page's base
+     dark-theme rules so it wins on equal specificity.
+   - Add the glow-field div as the first element in <body>
+  <div class="hs-field" aria-hidden="true"></div>:
+       <div class="hs-field" aria-hidden="true"></div>
+   - Add class "hs-holo" to each panel/card that becomes a hologram panel;
+     add "hs-holo-hero" as well for the hero panel. Do NOT rename the
+     page's existing classes — hs-holo is an additive surface class.
+   - CHECK FIRST: hs-holo sets overflow:hidden (for the sheen). Any panel
+     containing a dropdown, sticky child, tooltip or focus outline that
+     must escape the panel must NOT get hs-holo until that is resolved.
+   - Then run audit_hologram.py on the finished page. It must pass clean
+     before the page goes to Freddie's device check.
+   ========================================================================== */
+
+/* ——— Glow field: ramp light over the solid navy base ———
+   Each ramp completes, in glow only:
+   teal #2EC4B6 -> #3ED6C5 -> #38C6D9 -> #4FA8E0 -> steel #5B8DEF
+   orange #FF6B35 -> #FF8E53 -> #FFB25E -> gold #E9B44C
+   (8-digit hex = hex + alpha; the stops stay grep-visible for the audit.) */
+html[data-theme="dark"] .hs-field{
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(720px 480px at 88% 6%,  #3ED6C547, #38C6D924 34%, #4FA8E017 52%, #5B8DEF0F 64%, transparent 78%),
+    radial-gradient(640px 520px at 96% 58%, #FF6B3533, #FF8E531A 32%, #FFB25E12 50%, #E9B44C0D 64%, transparent 78%),
+    radial-gradient(900px 620px at -10% 88%, #2EC4B61F, #38C6D90F 45%, transparent 65%);
+}
+html[data-theme="dark"] body{ background:#0B0E14; }
+
+/* ——— Hologram panel (panel-hologram: padding 24px, radius 10px) ——— */
+html[data-theme="dark"] .hs-holo{
+  position:relative; border-radius:10px; overflow:hidden;
+  background:
+    linear-gradient(135deg, #3ED6C51A, #5B8DEF0D 26%, #0B0E1400 46%, #FF8E5312 82%, #E9B44C0D 100%),
+    linear-gradient(180deg, #141A26, #10141D);
+  border-top:1px solid #2EC4B6A6; border-left:1px solid #2EC4B673;
+  border-bottom:1px solid #FF6B358C; border-right:1px solid #FF6B3566;
+  box-shadow:
+    -12px 0 32px -18px #2EC4B68C,
+     12px 16px 32px -18px #FF6B3573,
+     0 0 24px -8px #2EC4B640;
+}
+/* Prism sheen + scanlines — REMOVED in v1.2 on Freddie's ruling: on his
+   iPhone the sheen rendered as a bright band washing out panel text.
+   Panels ship as edge light + tint fill + glow shadow only. */
+/* Bright top highlight line */
+html[data-theme="dark"] .hs-holo::after{
+  content:""; position:absolute; left:16px; right:16px; top:0; height:1px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, #3ED6C5E6, #F0EEE899, transparent);
+}
+html[data-theme="dark"] .hs-holo > *{ position:relative; z-index:1; }
+
+/* ——— Hero panel (panel-hologram-hero: padding 32px) ——— */
+html[data-theme="dark"] .hs-holo-hero{ padding:32px; }
+
+/* ——— Reduced motion ———
+   The kit defines no animation of its own. This block is the standing
+   guard so a page-level transition added later cannot animate a panel. */
+@media (prefers-reduced-motion: reduce){
+  html[data-theme="dark"] .hs-holo,
+  html[data-theme="dark"] .hs-holo::before,
+  html[data-theme="dark"] .hs-holo::after{ transition:none !important; }
+}
+
+/* AI Tools page-local mitigation (plan Phase 3): at 137 cards the outer
+   glow shadow is withheld from brief cards for mobile scroll performance —
+   cards keep the tint fill and inset edge light only. Section panels
+   (.at-intro, .at-filters) carry the full panel recipe including glow. */
+html[data-theme="dark"] .at-card.hs-holo{
+  box-shadow:
+    inset 0 1px 0 #2EC4B659,
+    inset 1px 0 0 #2EC4B640,
+    inset 0 -1px 0 #FF6B3559,
+    inset -1px 0 0 #FF6B3540;
+}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -123,13 +258,13 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
 
     <div class="at-wrap">
       <img class="at-art" src="/assets/ai-tool-briefs-v2.webp" width="1672" height="941" alt="Illustration of Freddie Avalos in his bright green glasses at his desk with a laptop, grinning beside Huxley, a red octopus wearing silver headphones, before a holographic board headed USE IT, TRACK IT, SKIP IT — top AI tools for work, creativity and productivity">
-      <div class="at-intro">
+      <div class="at-intro hs-holo">
         <p>What it is. Who's behind it. What it does. What it costs. What the catch is. And whether it earns a place in a real working stack. Every price below was checked against a maker-controlled source where available. When no pricing page exists, the source is identified and launch-post pricing is labeled as a maker-stated claim. Every verdict is graded against the tools that actually run Honed Signal today: <strong>USE IT</strong>, <strong>TRACK IT</strong>, or <strong>SKIP IT</strong>.</p>
         <p>137 tools briefed so far, newest first. The list grows as new briefs land — if a tool isn't here, it hasn't been checked yet.</p>
       </div>
       <p class="at-byline">Research by Muse · Edited by Freddie Avalos</p>
 
-      <div class="at-filters" role="group" aria-label="Filter briefs by verdict">
+      <div class="at-filters hs-holo" role="group" aria-label="Filter briefs by verdict">
         <button type="button" class="at-filter" data-filter="all" aria-pressed="true">All · 137</button>
         <button type="button" class="at-filter" data-filter="USE" aria-pressed="false">USE IT · 2</button>
         <button type="button" class="at-filter" data-filter="TRACK" aria-pressed="false">TRACK IT · 112</button>
@@ -137,7 +272,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
       </div>
       <p class="at-empty" id="at-empty">Nothing here yet for this verdict.</p>
 
-      <article class="at-card" id="adject-3-0" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="adject-3-0" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Adject 3.0</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -157,7 +292,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="aeosome" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="aeosome" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>AEOsome</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -178,7 +313,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="ai-context-flow" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="ai-context-flow" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>AI Context Flow</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -199,7 +334,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="amazon-ergo" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="amazon-ergo" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Amazon Ergo</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -219,7 +354,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="athletedata-mcp" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="athletedata-mcp" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>athletedata MCP</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -240,7 +375,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="bifura" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="bifura" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Bifura</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -261,7 +396,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="canva-mcp-generally-available" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="canva-mcp-generally-available" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Canva MCP — generally available</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -281,7 +416,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="clueso" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="clueso" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Clueso</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -301,7 +436,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="contentin-for-agents" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="contentin-for-agents" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>ContentIn for Agents</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -322,7 +457,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="dark-studio" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="dark-studio" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Dark Studio</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -343,7 +478,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="episode" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="episode" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Episode</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -364,7 +499,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="friday" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="friday" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Friday</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -385,7 +520,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="frwrd-to" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="frwrd-to" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>frwrd.to</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -406,7 +541,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="gemini-4-neon" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="gemini-4-neon" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Gemini 4 Neon</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -427,7 +562,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="granular" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="granular" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Granular</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -448,7 +583,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="hello-transcribe-5" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="hello-transcribe-5" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Hello Transcribe 5</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -469,7 +604,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="heygen-avatar-6" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="heygen-avatar-6" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>HeyGen Avatar 6</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -490,7 +625,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="magi-2" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="magi-2" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>MAGI-2</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -511,7 +646,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="mai-transcribe-2-5" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="mai-transcribe-2-5" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>MAI Transcribe 2.5</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -532,7 +667,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="motionflare" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="motionflare" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Motionflare</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -553,7 +688,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="notely" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="notely" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Notely</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -573,7 +708,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="nova-by-vybe" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="nova-by-vybe" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Nova by Vybe</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -594,7 +729,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="onset" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="onset" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Onset</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -615,7 +750,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="phanera" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="phanera" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Phanera</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -636,7 +771,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="pictory" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="pictory" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Pictory</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -657,7 +792,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="replit-missions" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="replit-missions" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Replit Missions</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -678,7 +813,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="ritemark" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="ritemark" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Ritemark</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -699,7 +834,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="saparo" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="saparo" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Saparo</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -720,7 +855,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="skillland" data-verdict="USE">
+      <article class="at-card hs-holo" id="skillland" data-verdict="USE">
         <div class="at-card-head">
           <h2>Skillland</h2>
           <span class="at-chip at-chip-use">USE IT</span>
@@ -741,7 +876,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="snibl" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="snibl" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>snibl</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -762,7 +897,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="superframes" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="superframes" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Superframes</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -783,7 +918,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="tabstack" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="tabstack" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Tabstack</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -804,7 +939,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="tailwing" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="tailwing" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Tailwing</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -825,7 +960,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="tubealfred" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="tubealfred" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>TubeAlfred</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -846,7 +981,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="vercel-board" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="vercel-board" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Vercel Board</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -867,7 +1002,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="wellows-2-0" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="wellows-2-0" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Wellows 2.0</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -888,7 +1023,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="wispim" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="wispim" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Wispim</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -909,7 +1044,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="zeniscan" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="zeniscan" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Zeniscan</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -930,7 +1065,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="muse-thinktank" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="muse-thinktank" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>muse-thinktank</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -951,7 +1086,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="awesome-freellm-apis" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="awesome-freellm-apis" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>awesome-freellm-apis</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -972,7 +1107,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="airo-ai-builder" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="airo-ai-builder" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Airo AI Builder</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -993,7 +1128,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="freellmapi" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="freellmapi" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>FreeLLMAPI</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1014,7 +1149,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="omniroute" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="omniroute" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>OmniRoute</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -1035,7 +1170,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="pulsar" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="pulsar" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>pulsar</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1056,7 +1191,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="muse-fileapi" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="muse-fileapi" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>muse-fileapi</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -1077,7 +1212,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="gpt-6-2-astra-and-gpt-6-2-sol" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="gpt-6-2-astra-and-gpt-6-2-sol" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>GPT-6.2 Astra and GPT-6.2 Sol</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1098,7 +1233,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="tasks-in-gemini-now-free" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="tasks-in-gemini-now-free" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Tasks in Gemini — now free</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1119,7 +1254,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="microsoft-mai-model-family-mai-code-2-mai-image-2-7-mai-realtime-1" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="microsoft-mai-model-family-mai-code-2-mai-image-2-7-mai-realtime-1" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Microsoft MAI model family — MAI Code 2, MAI Image 2.7, MAI Realtime 1</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1140,7 +1275,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="assemblyai-stt-3-7" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="assemblyai-stt-3-7" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>AssemblyAI-STT-3.7</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1161,7 +1296,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="qwen4-max" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="qwen4-max" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Qwen4-Max</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1182,7 +1317,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="muse-image" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="muse-image" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Muse Image</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1203,7 +1338,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="zoom-slides" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="zoom-slides" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Zoom Slides</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1224,7 +1359,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="chatgpt-wallet" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="chatgpt-wallet" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>ChatGPT Wallet</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1245,7 +1380,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="agentwatch" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="agentwatch" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>AgentWatch</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1266,7 +1401,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="tesseract" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="tesseract" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Tesseract</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1287,7 +1422,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="puffin" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="puffin" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Puffin</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -1308,7 +1443,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="gemini-4-hydrogen" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="gemini-4-hydrogen" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Gemini 4 Hydrogen</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1329,7 +1464,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="youart-desktop-app" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="youart-desktop-app" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>YouArt Desktop App</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1350,7 +1485,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="spacefast" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="spacefast" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Spacefast</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1371,7 +1506,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="claude-meetings" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="claude-meetings" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Claude Meetings</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1392,7 +1527,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="adobe-ai-assistant-adobe-creative-agent-expansion" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="adobe-ai-assistant-adobe-creative-agent-expansion" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Adobe AI Assistant / Adobe Creative Agent expansion</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1413,7 +1548,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="daily-stock-analysis" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="daily-stock-analysis" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>daily_stock_analysis</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1434,7 +1569,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="openseo" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="openseo" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>OpenSEO</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1455,7 +1590,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="postiz" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="postiz" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Postiz</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -1476,7 +1611,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="ghost" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="ghost" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Ghost</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1497,7 +1632,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="rea" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="rea" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>REA</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1518,7 +1653,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="muse" data-verdict="USE">
+      <article class="at-card hs-holo" id="muse" data-verdict="USE">
         <div class="at-card-head">
           <h2>Muse</h2>
           <span class="at-chip at-chip-use">USE IT</span>
@@ -1540,7 +1675,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="nod-by-n8n" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="nod-by-n8n" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Nod by n8n</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1561,7 +1696,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="scribe-v3-and-scribe-v3-live" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="scribe-v3-and-scribe-v3-live" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Scribe v3 and Scribe v3 Live</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1582,7 +1717,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="minimax-h3-image" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="minimax-h3-image" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>MiniMax H3-Image</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -1603,7 +1738,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="claude-sheets-claude-whiteboards-and-claude-data" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="claude-sheets-claude-whiteboards-and-claude-data" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Claude Sheets, Claude Whiteboards and Claude Data</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1624,7 +1759,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="rigspark" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="rigspark" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>RigSpark</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1645,7 +1780,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="claude-fable-5-2-and-claude-mythos-5-2" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="claude-fable-5-2-and-claude-mythos-5-2" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Claude Fable 5.2 and Claude Mythos 5.2</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1666,7 +1801,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="muse-ember" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="muse-ember" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Muse Ember</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1687,7 +1822,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="seedream-5-5" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="seedream-5-5" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Seedream 5.5</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1708,7 +1843,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="memorias" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="memorias" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Memorias</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1729,7 +1864,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="product-hunt-mcp" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="product-hunt-mcp" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Product Hunt MCP</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1750,7 +1885,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="personal-finance-in-claude" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="personal-finance-in-claude" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Personal Finance in Claude</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1771,7 +1906,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="tobira-site-agent" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="tobira-site-agent" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Tobira Site Agent</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -1792,7 +1927,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="chatgpt-images-2-6" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="chatgpt-images-2-6" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>ChatGPT Images 2.6</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1813,7 +1948,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="gemini-omni-1-2-flash" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="gemini-omni-1-2-flash" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Gemini Omni 1.2 Flash</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1834,7 +1969,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="gpt-6-cyber" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="gpt-6-cyber" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>GPT-6 Cyber</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1855,7 +1990,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="tencent-hy4" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="tencent-hy4" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Tencent Hy4</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1876,7 +2011,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="beamfy" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="beamfy" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Beamfy</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1897,7 +2032,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="livereacting-for-chatgpt" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="livereacting-for-chatgpt" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>LiveReacting for ChatGPT</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1918,7 +2053,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="peji" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="peji" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Peji</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1939,7 +2074,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="wanaka-studio" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="wanaka-studio" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Wanaka Studio</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1960,7 +2095,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="floot-payments" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="floot-payments" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Floot Payments</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -1981,7 +2116,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="pasteguard-for-mac" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="pasteguard-for-mac" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>PasteGuard for Mac</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2002,7 +2137,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="tellpip" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="tellpip" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>TellPip</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2023,7 +2158,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="krev-ai" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="krev-ai" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>KREV AI</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2044,7 +2179,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="kling-4-0" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="kling-4-0" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Kling 4.0</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2065,7 +2200,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="videco" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="videco" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Videco</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2086,7 +2221,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="noteowl" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="noteowl" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>NoteOwl</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2107,7 +2242,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="cedric-ai" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="cedric-ai" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Cedric AI</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2128,7 +2263,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="beacon" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="beacon" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Beacon</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2149,7 +2284,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="riverside-agents" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="riverside-agents" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Riverside Agents</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2170,7 +2305,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="hera-ai-creative-canvas" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="hera-ai-creative-canvas" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Hera — AI Creative Canvas</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2191,7 +2326,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="screen-studio-4-0" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="screen-studio-4-0" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Screen Studio 4.0</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2212,7 +2347,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="xmind-agent-xmind-2027" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="xmind-agent-xmind-2027" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Xmind Agent / Xmind 2027</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2233,7 +2368,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="curiouslm" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="curiouslm" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>CuriousLM</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2254,7 +2389,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="elephant-goldfish-model-egm" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="elephant-goldfish-model-egm" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Elephant-Goldfish Model / EGM</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2275,7 +2410,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="viktor" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="viktor" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Viktor</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2296,7 +2431,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="litpal" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="litpal" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>LitPal</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2317,7 +2452,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="publisher-rocket" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="publisher-rocket" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Publisher Rocket</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2338,7 +2473,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="mistral-large-4-open-weights" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="mistral-large-4-open-weights" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Mistral Large 4 open weights</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2359,7 +2494,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="gemini-4-carbon" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="gemini-4-carbon" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Gemini 4 Carbon</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2380,7 +2515,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="canva-brush" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="canva-brush" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Canva Brush</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2401,7 +2536,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="suno-mcp" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="suno-mcp" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Suno MCP</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2422,7 +2557,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="assemblyai-tts-1" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="assemblyai-tts-1" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>AssemblyAI-TTS-1</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2443,7 +2578,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="gpt-6-1-terra" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="gpt-6-1-terra" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>GPT-6.1 Terra</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2464,7 +2599,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="genie-4" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="genie-4" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Genie 4</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2485,7 +2620,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="apple-creator-studio-ai-update" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="apple-creator-studio-ai-update" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Apple Creator Studio AI update</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2506,7 +2641,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="opusclip-agent-2-0" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="opusclip-agent-2-0" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>OpusClip Agent 2.0</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2527,7 +2662,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="website-builder" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="website-builder" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Website Builder</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2548,7 +2683,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="strawberry-1-0" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="strawberry-1-0" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Strawberry 1.0</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2569,7 +2704,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="surgepix" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="surgepix" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>SurgePix</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2590,7 +2725,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="articos" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="articos" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Articos</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2611,7 +2746,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="norton-safe-ai" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="norton-safe-ai" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Norton Safe AI</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2632,7 +2767,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="minimax-m3-1-flash" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="minimax-m3-1-flash" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>MiniMax M3.1 Flash</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2653,7 +2788,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="muse-code" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="muse-code" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Muse Code</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2674,7 +2809,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="claude-duet" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="claude-duet" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Claude Duet</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2695,7 +2830,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="1password-for-agents" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="1password-for-agents" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>1Password for Agents</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2716,7 +2851,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="canva-craft" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="canva-craft" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Canva Craft</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2737,7 +2872,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="ehunt-ai-product-image-video-generators" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="ehunt-ai-product-image-video-generators" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>EHunt AI Product Image &amp; Video Generators</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2758,7 +2893,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="radaric" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="radaric" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Radaric</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2779,7 +2914,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="useit-studio" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="useit-studio" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>UseIt Studio</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2800,7 +2935,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="mausbot" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="mausbot" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>MausBot</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2821,7 +2956,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="framer-ai-agents" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="framer-ai-agents" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Framer AI Agents</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2842,7 +2977,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="twinmind-for-desktop" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="twinmind-for-desktop" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>TwinMind for Desktop</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2863,7 +2998,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="woven-video" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="woven-video" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Woven Video</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2884,7 +3019,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="tend" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="tend" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Tend</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2905,7 +3040,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="notion-auto" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="notion-auto" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Notion Auto</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2926,7 +3061,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="voxtral-3" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="voxtral-3" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>Voxtral 3</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2947,7 +3082,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="deepseek-search-fetch-apis" data-verdict="TRACK">
+      <article class="at-card hs-holo" id="deepseek-search-fetch-apis" data-verdict="TRACK">
         <div class="at-card-head">
           <h2>DeepSeek Search &amp; Fetch APIs</h2>
           <span class="at-chip at-chip-track">TRACK IT</span>
@@ -2968,7 +3103,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="composio" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="composio" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Composio</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
@@ -2989,7 +3124,7 @@ html[data-theme="light"] nav[aria-label="Back"] a { border-color: #D9D5CC !impor
           </div>
         </details>
       </article>
-      <article class="at-card" id="grokbot" data-verdict="SKIP">
+      <article class="at-card hs-holo" id="grokbot" data-verdict="SKIP">
         <div class="at-card-head">
           <h2>Grokbot</h2>
           <span class="at-chip at-chip-skip">SKIP IT</span>
