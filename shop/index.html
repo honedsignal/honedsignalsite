@@ -95,6 +95,129 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
   html[data-theme="dark"] .sh-dek a { color: #0D7A6E !important; }
 }
   </style>
+  <style data-hologram-kit="v1.2">
+/* ==========================================================================
+   HONED SIGNAL — HOLOGRAM PORT KIT v1.1 (Phase 0, Dec 12, 2026; v1.1 same day)
+   v1.1 fix (Phase 2 visual check): v1's panel fill was translucent enough
+   that the fixed glow field bled through panels as a broad diagonal wash
+   over text. v1.1 backs the tint gradient with an opaque navy surface
+   layer (glow can no longer show through a panel) and narrows/faints the
+   prism sheen band. Edge light, glow field and all fences unchanged.
+   v1.2 (Dec 12, Freddie's ruling after seeing it on his phone): the sheen
+   still rendered as a bright band on iPhone — KILLED. The ::before sheen/
+   scanline layer is removed entirely; panels are edge light + tint fill +
+   glow shadow only. (DESIGN.md's panel recipe lists a faint sheen; this
+   port ships without it on Freddie's explicit ruling — a DESIGN.md note
+   is owed at Phase 5 close-out.)
+   Canonical surface snippet for the hologram deployment plan.
+   Authority: locked DESIGN.md v3 (DESIGN-locked-2026-12-12-v3.md),
+   "Hologram surface system" section. Freddie approved the deployment plan
+   and Phase 0 on Dec 12, 2026.
+
+   FENCES THIS FILE IS BUILT TO (do not loosen without Freddie's ruling):
+   - Dark theme ONLY. Every rule is scoped under html[data-theme="dark"];
+     light-theme pages keep the locked stepped surfaces, untouched.
+   - Base is solid navy #0B0E14, never a gradient. Glow fields are ramp
+     light layered OVER the navy. Text never sits on a ramp gradient.
+   - Energy ramp stops (#3ED6C5 #38C6D9 #4FA8E0 #5B8DEF #FF8E53 #FFB25E
+     #E9B44C) appear ONLY in: glow-field gradients, panel light gradients,
+     edge light, prism sheen and glow shadows. Never in a color:, a solid
+     background:, a fill, gradient text, or a button hover fill.
+   - Flat roles stay core trio only: navy #0B0E14, orange #FF6B35,
+     teal #2EC4B6 (plus the locked dark ink/soft/faint text tones).
+   - NOT GLASS: no backdrop-filter, no blur, no frosted matte fills,
+     no white-alpha borders.
+   - Panels are STATIC. No animation, no keyframes, no parallax, no idle
+     loops of any kind. The only motion is inherited link/button state
+     transitions from the page's own CSS.
+   - Sheen and scanlines exist ONLY inside a panel (::before), never as
+     page-wide texture.
+   - Radius 10px, panel padding 24px, hero panel padding 32px — the
+     locked panel-hologram / panel-hologram-hero component values.
+
+   CORRECTED EXTRACTION — READ BEFORE FIRST USE:
+   This kit was extracted from the approved staging Space export, then
+   corrected against DESIGN.md v3. The staging file itself does NOT fully
+   conform to the locked fences; the following staging elements were
+   REMOVED, not carried over:
+   1. backdrop-filter: blur(18px) saturate(150%) on .holo and blur(12px)
+      on .btn-ghost  -> barred ("Not glass", DESIGN.md v3).
+   2. Page-wide scanlines (.field::after)  -> texture is panel-only.
+   3. .flow drift animation, 18s infinite alternate  -> decorative loop,
+      barred (panels static by default; nothing loops idly).
+   4. Hero-panel mouse parallax script  -> decorative motion, barred.
+   5. The navy linear-gradient layer in .field  -> base stays solid navy;
+      glow fields below are radial ramp light only.
+   6. White-alpha inset border shadows on .holo  -> no white-alpha borders.
+   The colour-role audit the staging set passed (ramp stops in light
+   roles only) is preserved and is the conformance test in audit_hologram.py.
+
+   HOW TO APPLY (per page, per the deployment plan):
+   - Paste this block into the page's own <style>, inside ONE
+     <style data-hologram-kit="v1"> element placed AFTER the page's base
+     dark-theme rules so it wins on equal specificity.
+   - Add the glow-field div as the first element in <body>
+  <div class="hs-field" aria-hidden="true"></div>:
+       <div class="hs-field" aria-hidden="true"></div>
+   - Add class "hs-holo" to each panel/card that becomes a hologram panel;
+     add "hs-holo-hero" as well for the hero panel. Do NOT rename the
+     page's existing classes — hs-holo is an additive surface class.
+   - CHECK FIRST: hs-holo sets overflow:hidden (for the sheen). Any panel
+     containing a dropdown, sticky child, tooltip or focus outline that
+     must escape the panel must NOT get hs-holo until that is resolved.
+   - Then run audit_hologram.py on the finished page. It must pass clean
+     before the page goes to Freddie's device check.
+   ========================================================================== */
+
+/* ——— Glow field: ramp light over the solid navy base ———
+   Each ramp completes, in glow only:
+   teal #2EC4B6 -> #3ED6C5 -> #38C6D9 -> #4FA8E0 -> steel #5B8DEF
+   orange #FF6B35 -> #FF8E53 -> #FFB25E -> gold #E9B44C
+   (8-digit hex = hex + alpha; the stops stay grep-visible for the audit.) */
+html[data-theme="dark"] .hs-field{
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(720px 480px at 88% 6%,  #3ED6C547, #38C6D924 34%, #4FA8E017 52%, #5B8DEF0F 64%, transparent 78%),
+    radial-gradient(640px 520px at 96% 58%, #FF6B3533, #FF8E531A 32%, #FFB25E12 50%, #E9B44C0D 64%, transparent 78%),
+    radial-gradient(900px 620px at -10% 88%, #2EC4B61F, #38C6D90F 45%, transparent 65%);
+}
+html[data-theme="dark"] body{ background:#0B0E14; }
+
+/* ——— Hologram panel (panel-hologram: padding 24px, radius 10px) ——— */
+html[data-theme="dark"] .hs-holo{
+  position:relative; border-radius:10px; overflow:hidden;
+  background:
+    linear-gradient(135deg, #3ED6C51A, #5B8DEF0D 26%, #0B0E1400 46%, #FF8E5312 82%, #E9B44C0D 100%),
+    linear-gradient(180deg, #141A26, #10141D);
+  border-top:1px solid #2EC4B6A6; border-left:1px solid #2EC4B673;
+  border-bottom:1px solid #FF6B358C; border-right:1px solid #FF6B3566;
+  box-shadow:
+    -12px 0 32px -18px #2EC4B68C,
+     12px 16px 32px -18px #FF6B3573,
+     0 0 24px -8px #2EC4B640;
+}
+/* Prism sheen + scanlines — REMOVED in v1.2 on Freddie's ruling: on his
+   iPhone the sheen rendered as a bright band washing out panel text.
+   Panels ship as edge light + tint fill + glow shadow only. */
+/* Bright top highlight line */
+html[data-theme="dark"] .hs-holo::after{
+  content:""; position:absolute; left:16px; right:16px; top:0; height:1px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, #3ED6C5E6, #F0EEE899, transparent);
+}
+html[data-theme="dark"] .hs-holo > *{ position:relative; z-index:1; }
+
+/* ——— Hero panel (panel-hologram-hero: padding 32px) ——— */
+html[data-theme="dark"] .hs-holo-hero{ padding:32px; }
+
+/* ——— Reduced motion ———
+   The kit defines no animation of its own. This block is the standing
+   guard so a page-level transition added later cannot animate a panel. */
+@media (prefers-reduced-motion: reduce){
+  html[data-theme="dark"] .hs-holo,
+  html[data-theme="dark"] .hs-holo::before,
+  html[data-theme="dark"] .hs-holo::after{ transition:none !important; }
+}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -124,7 +247,7 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
         <h2>Printable Money Packs</h2>
         <p>From Honed Money — “Money makes sense.” Print-at-home PDF packs, in US Letter and A4, sold on Etsy.</p>
         <div class="sh-grid">
-          <a class="sh-card" href="https://www.etsy.com/listing/4601447968/honed-signal-debt-payoff-tracker-pack" target="_blank" rel="noopener">
+          <a class="sh-card hs-holo" href="https://www.etsy.com/listing/4601447968/honed-signal-debt-payoff-tracker-pack" target="_blank" rel="noopener">
             <img src="/shop/images/pack1-debt-payoff.webp" width="640" height="828" alt="Debt Payoff Tracker Pack cover" loading="lazy">
             <span class="sh-body">
               <span class="sh-kicker">Honed Money · Etsy</span>
@@ -134,7 +257,7 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
               <span class="sh-open">Buy on Etsy →</span>
             </span>
           </a>
-          <a class="sh-card" href="https://www.etsy.com/listing/4601448086/honed-signal-budget-planner-pack-printable" target="_blank" rel="noopener">
+          <a class="sh-card hs-holo" href="https://www.etsy.com/listing/4601448086/honed-signal-budget-planner-pack-printable" target="_blank" rel="noopener">
             <img src="/shop/images/pack2-budget-planner.webp" width="640" height="828" alt="Budget Planner Pack cover" loading="lazy">
             <span class="sh-body">
               <span class="sh-kicker">Honed Money · Etsy</span>
@@ -144,7 +267,7 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
               <span class="sh-open">Buy on Etsy →</span>
             </span>
           </a>
-          <a class="sh-card" href="https://www.etsy.com/listing/4601448164/honed-signal-money-starter-bundle-debt" target="_blank" rel="noopener">
+          <a class="sh-card hs-holo" href="https://www.etsy.com/listing/4601448164/honed-signal-money-starter-bundle-debt" target="_blank" rel="noopener">
             <img src="/shop/images/pack3-money-starter-bundle.webp" width="640" height="828" alt="Money Starter Bundle cover" loading="lazy">
             <span class="sh-body">
               <span class="sh-kicker">Honed Money · Etsy · Bundle</span>
@@ -154,7 +277,7 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
               <span class="sh-open">Buy on Etsy →</span>
             </span>
           </a>
-          <a class="sh-card" href="https://www.etsy.com/listing/4606804228/babys-first-year-cost-planner-printable" target="_blank" rel="noopener">
+          <a class="sh-card hs-holo" href="https://www.etsy.com/listing/4606804228/babys-first-year-cost-planner-printable" target="_blank" rel="noopener">
             <img src="/shop/images/pack4-baby-first-year.webp" width="640" height="828" alt="Baby's First Year Pack cover" loading="lazy">
             <span class="sh-body">
               <span class="sh-kicker">Honed Money · Etsy</span>
@@ -164,7 +287,7 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
               <span class="sh-open">Buy on Etsy →</span>
             </span>
           </a>
-          <a class="sh-card" href="https://www.etsy.com/listing/4606804272/tax-prep-organizer-printable-us-letter" target="_blank" rel="noopener">
+          <a class="sh-card hs-holo" href="https://www.etsy.com/listing/4606804272/tax-prep-organizer-printable-us-letter" target="_blank" rel="noopener">
             <img src="/shop/images/pack5-tax-prep.webp" width="640" height="828" alt="Tax Prep Organizer cover" loading="lazy">
             <span class="sh-body">
               <span class="sh-kicker">Honed Money · Etsy</span>
@@ -181,7 +304,7 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
         <h2>Scan Plans</h2>
         <p>Run the free scans on this site first. The paid plans turn your results into a step-by-step action plan — unlock codes are sold on Etsy.</p>
         <div class="sh-grid">
-          <article class="sh-card">
+          <article class="sh-card hs-holo">
             <span class="sh-body">
               <span class="sh-kicker">Honed Money · Debt Scan</span>
               <h3>Debt Payoff Plan</h3>
@@ -192,7 +315,7 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
               <span><a class="sh-open" href="https://www.etsy.com/listing/4610329112/debt-payoff-plan-generator-tracker" target="_blank" rel="noopener">Buy the bundle on Etsy →</a></span>
             </span>
           </article>
-          <article class="sh-card">
+          <article class="sh-card hs-holo">
             <span class="sh-body">
               <span class="sh-kicker">Honed Money · Leak Scan</span>
               <h3>Cut-List Action Plan</h3>
@@ -203,7 +326,7 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
               <span><a class="sh-open" href="https://www.etsy.com/listing/4610308327/cut-list-action-plan-budget-planner" target="_blank" rel="noopener">Buy the bundle on Etsy →</a></span>
             </span>
           </article>
-          <article class="sh-card">
+          <article class="sh-card hs-holo">
             <span class="sh-body">
               <span class="sh-kicker">Creator Site Scan</span>
               <h3>Full Site Report</h3>
@@ -219,7 +342,7 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
         <h2>Books by Honed Flint</h2>
         <p>From Honed Flint — “Sharpen minds.” Paperback books for kids, sold on Amazon.</p>
         <div class="sh-grid">
-          <a class="sh-card" href="https://www.amazon.com/dp/B0HQBWXD3B" target="_blank" rel="noopener">
+          <a class="sh-card hs-holo" href="https://www.amazon.com/dp/B0HQBWXD3B" target="_blank" rel="noopener">
             <img src="/shop/images/book-texas-wildlife.webp" width="640" height="854" alt="How to Draw Texas Wildlife book cover — Rio with an armadillo, horned lizard, longhorn calf, and roadrunner among bluebonnets" loading="lazy">
             <span class="sh-body">
               <span class="sh-kicker">Honed Flint · Amazon · Ages 6–10</span>
@@ -229,7 +352,7 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
               <span class="sh-open">Buy on Amazon →</span>
             </span>
           </a>
-          <article class="sh-card">
+          <article class="sh-card hs-holo">
             <img src="/shop/images/book-texas-wildlife-coloring.webp" width="640" height="834" alt="Texas Wildlife Coloring Book cover" loading="lazy">
             <span class="sh-body">
               <span class="sh-kicker">Honed Flint · Coming soon</span>
@@ -241,7 +364,7 @@ html[data-theme="light"] .sh-dek a { color: #0D7A6E !important; }
         </div>
       </section>
 
-      <section class="sh-note">
+      <section class="sh-note hs-holo">
         <h2>How buying works here</h2>
         <p>Honed Signal doesn't take payments on this site. Every buy button takes you to the product's own page on Etsy or Amazon, where checkout, delivery, and refunds are handled. Printable packs are instant PDF downloads on Etsy; the book is a paperback shipped by Amazon.</p>
       </section>
