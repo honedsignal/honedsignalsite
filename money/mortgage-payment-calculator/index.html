@@ -3,7 +3,7 @@
 <head>
   <link rel="manifest" href="/money/manifest.json" />
   <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b0e14" />
+  <meta name="theme-color" content="#0b1320" />
   <script src="/theme.js"></script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,7 +11,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#0b0e14" />
+  <meta name="theme-color" content="#0b1320" />
   <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
   <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
@@ -24,7 +24,7 @@
       color-scheme:dark;
       --paper:#080b10;--surface:#111720;--surface-2:#1a222d;--ink:#f4f7f9;--muted:#adb8c4;
       --line:#2d3947;--line-strong:#4a5969;--blue:#2ec4b6;--blue-soft:#132e2a;
-      --orange:#ff6b35;--orange-ink:#0b0e14;--orange-soft:#3a2916;--green:#39ff14;
+      --orange:#ff5d2a;--orange-ink:#0b1320;--orange-soft:#3a2916;--green:#39ff14;
       --red:#ff6a70;--grid:rgba(119,168,221,.055);--shadow:0 24px 70px rgba(0,0,0,.38);
     }
     @media(prefers-color-scheme:dark){:root{color-scheme:dark}}
@@ -52,7 +52,7 @@
     input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);padding:11px 9px;font-weight:700;font-variant-numeric:tabular-nums}
     input::-webkit-inner-spin-button{-webkit-appearance:none}input::placeholder{color:color-mix(in srgb,var(--muted) 58%,transparent);font-weight:500}
     .field-help{margin:5px 1px 0;color:var(--muted);font-size:.69rem}
-    .calculate{width:100%;min-height:50px;margin-top:4px;padding:13px 17px;border:1px solid var(--orange);border-radius:5px;background:var(--orange);color:var(--orange-ink);font-weight:800;cursor:pointer;box-shadow:0 6px 0 color-mix(in srgb,var(--orange) 48%,#3b2109);transition:transform .1s,box-shadow .1s}
+    .calculate{width:100%;min-height:50px;margin-top:4px;padding:13px 17px;border:1px solid var(--orange);border-radius:5px;background:#FF5D2A;color:var(--orange-ink);font-weight:800;cursor:pointer;box-shadow:0 6px 0 color-mix(in srgb,var(--orange) 48%,#3b2109);transition:transform .1s,box-shadow .1s}
     .calculate:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--orange) 48%,#3b2109)}
     .error{display:none;margin:14px 0 0;padding:11px 12px;border:1px solid color-mix(in srgb,var(--red) 55%,var(--line));border-radius:5px;background:color-mix(in srgb,var(--red) 10%,var(--surface));color:var(--red);font-size:.78rem;font-weight:700}.error.show{display:block}
     .results-panel{min-width:0;padding:clamp(28px,4vw,48px)}
@@ -64,11 +64,11 @@
     .payment{margin:0;color:var(--green);font:500 clamp(2.65rem,6.8vw,5.8rem)/.98 "DM Mono",monospace;letter-spacing:-.06em;overflow-wrap:anywhere}
     .payment-caption{margin:10px 0 28px;color:var(--muted);font-size:.92rem}
     .cost-strip{display:grid;grid-template-columns:50% 50%;height:48px;margin:0 0 8px;overflow:hidden;border:1px solid var(--line);border-radius:5px}
-    .cost-strip span{display:flex;align-items:center;justify-content:center;min-width:0;padding:0 10px;font:500 .66rem "DM Mono",monospace;white-space:nowrap;overflow:hidden}.cost-strip .principal{background:var(--blue);color:#07111b}.cost-strip .interest{background:var(--orange);color:var(--orange-ink)}
+    .cost-strip span{display:flex;align-items:center;justify-content:center;min-width:0;padding:0 10px;font:500 .66rem "DM Mono",monospace;white-space:nowrap;overflow:hidden}.cost-strip .principal{background:var(--blue);color:#07111b}.cost-strip .interest{background:#FF5D2A;color:var(--orange-ink)}
     .cost-legend{display:flex;justify-content:space-between;gap:12px;margin-bottom:27px;color:var(--muted);font-size:.7rem}.cost-legend span{display:flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%}
     .stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
     .stat{min-width:0;padding:17px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.stat-label{display:block;margin-bottom:6px;color:var(--muted);font-size:.69rem;font-weight:700}.stat-value{display:block;font:500 clamp(.95rem,2vw,1.28rem) "DM Mono",monospace;overflow-wrap:anywhere}.stat-value.interest{color:var(--orange)}
-    .action-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:23px}.action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border:1px solid var(--line-strong);border-radius:5px;background:var(--surface);color:var(--ink);font-size:.75rem;font-weight:800;text-decoration:none;cursor:pointer}.action:hover{border-color:var(--blue);color:var(--blue)}.action.email{border-color:var(--orange);background:var(--orange);color:var(--orange-ink)}.action.email:hover{color:var(--orange-ink);filter:brightness(.95)}
+    .action-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:23px}.action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border:1px solid var(--line-strong);border-radius:5px;background:var(--surface);color:var(--ink);font-size:.75rem;font-weight:800;text-decoration:none;cursor:pointer}.action:hover{border-color:var(--blue);color:var(--blue)}.action.email{border-color:var(--orange);background:#FF5D2A;color:var(--orange-ink)}.action.email:hover{color:var(--orange-ink);filter:brightness(.95)}
     .copy-status{min-height:19px;margin:7px 0 0;color:var(--muted);font-size:.72rem}
     .explanation{margin-top:20px;padding:17px 2px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem;line-height:1.7}.explanation[hidden]{display:none!important}.explanation p{margin:0}
     .method{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.7rem}.method p{margin:0}.method strong{color:var(--ink)}
@@ -119,48 +119,48 @@ html[data-theme="light"] {
   --paper: #FAF8F4;
   --surface: #FFFFFF;
   --surface-2: #EFEDE8;
-  --ink: #14161C;
-  --muted: #5C6572;
+  --ink: #0B1320;
+  --muted: #5F636A;
   --line: #D9D5CC;
   --line-strong: #A39A83;
   --blue: #0D7A6E;
   --blue-soft: #D9F2EE;
-  --orange: #D96E00;
+  --orange: #C44820;
   --orange-soft: #FBEADD;
   --green: #147C36;
   --red: #BD3941;
   --grid: rgba(20,22,28,.06);
-  --shadow: 0 24px 70px rgba(11,14,20,.12);
+  --shadow: 0 24px 70px rgba(11, 19, 32,.12);
 }
 html[data-theme="light"] .cost-strip .principal { color: #FFFFFF; }
 html[data-theme="light"] .hs-next { background: #FFFFFF; border-color: #D9D5CC; }
-html[data-theme="light"] .hs-next h3 { color: #A34E00; }
-html[data-theme="light"] .hs-next a { color: #14161C; }
-html[data-theme="light"] .hs-next a:hover { color: #D96E00; }
-html[data-theme="light"] .hs-next a span.arr { color: #D96E00; }
-html[data-theme="light"] .hs-reviewed { color: #5C6572 !important; }
-html[data-theme="light"] .hs-legal { color: #5C6572 !important; border-top-color: #D9D5CC !important; }
+html[data-theme="light"] .hs-next h3 { color: #9E3A1A; }
+html[data-theme="light"] .hs-next a { color: #0B1320; }
+html[data-theme="light"] .hs-next a:hover { color: #C44820; }
+html[data-theme="light"] .hs-next a span.arr { color: #C44820; }
+html[data-theme="light"] .hs-reviewed { color: #5F636A !important; }
+html[data-theme="light"] .hs-legal { color: #5F636A !important; border-top-color: #D9D5CC !important; }
 html[data-theme="light"] .hs-legal a { color: #0D7A6E !important; }
-html[data-theme="light"] .hm-hint { color: #454A55; background: rgba(217,110,0,.08); border-left-color: #D96E00; }
-html[data-theme="light"] .hm-hint-btn { background: #FFFFFF; border-color: #D96E00; color: #A34E00; }
-html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-btn:focus-visible { background: #D96E00; color: #FFFFFF; outline-color: #D96E00; }
+html[data-theme="light"] .hm-hint { color: #5F636A; background: rgba(196, 72, 32,.08); border-left-color: #C44820; }
+html[data-theme="light"] .hm-hint-btn { background: #FFFFFF; border-color: #C44820; color: #9E3A1A; }
+html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-btn:focus-visible { background: #C44820; color: #FFFFFF; outline-color: #C44820; }
 @media print {
   html[data-theme="dark"] {
     --paper: #FAF8F4 !important;
     --surface: #FFFFFF !important;
     --surface-2: #EFEDE8 !important;
-    --ink: #14161C !important;
-    --muted: #5C6572 !important;
+    --ink: #0B1320 !important;
+    --muted: #5F636A !important;
     --line: #D9D5CC !important;
     --line-strong: #A39A83 !important;
     --blue: #0D7A6E !important;
     --blue-soft: #D9F2EE !important;
-    --orange: #D96E00 !important;
+    --orange: #C44820 !important;
     --orange-soft: #FBEADD !important;
     --green: #147C36 !important;
     --red: #BD3941 !important;
     --grid: rgba(20,22,28,.06) !important;
-    --shadow: 0 24px 70px rgba(11,14,20,.12) !important;
+    --shadow: 0 24px 70px rgba(11, 19, 32,.12) !important;
   }
 }
 </style>
@@ -173,7 +173,7 @@ html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-b
     <style data-hs-hero>
 .hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
 .hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,20,.08) 0%,rgba(11,14,20,.82) 100%)}
+.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
 .hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
 @media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
 </style>
@@ -374,7 +374,7 @@ html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-b
 })();
 </script>
 <p class="hs-reviewed" style="text-align:center;color:#8a93a3;font-size:.75rem;margin:16px auto 0;max-width:640px;padding:0 16px;">Last reviewed: October 2026.</p>
-<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff6b35}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff6b35}.hs-next a span.arr{color:#ff6b35;margin-right:6px}</style>
+<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff5d2a}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff5d2a}.hs-next a span.arr{color:#ff5d2a;margin-right:6px}</style>
 <div class="hs-next"><h3>What's next?</h3><ul><li><a href="/money/mortgage-affordability-calculator/"><span class="arr">→</span>Can you afford it?</a></li><li><a href="/money/extra-mortgage-payment-calculator/"><span class="arr">→</span>Pay it off faster</a></li></ul></div>
 <div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
 <script>

@@ -3,7 +3,7 @@
 <head>
   <link rel="manifest" href="/money/manifest.json" />
   <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b0e14" />
+  <meta name="theme-color" content="#0b1320" />
   <script src="/theme.js"></script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,7 +11,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#0b0e14" />
+  <meta name="theme-color" content="#0b1320" />
   <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
   <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
@@ -22,15 +22,15 @@
   <style>
     :root{
       color-scheme:light dark;
-      --paper:#f3f5f7;--surface:#ffffff;--surface-2:#e8edf1;--ink:#0b0e14;--muted:#566270;
+      --paper:#f3f5f7;--surface:#ffffff;--surface-2:#e8edf1;--ink:#0b1320;--muted:#566270;
       --line:#cbd3dc;--line-strong:#9daab8;--blue:#0d7a6e;--blue-soft:#dbe9f5;
       --orange:#d96d00;--orange-ink:#181108;--orange-soft:#ffead3;--green:#117f31;--green-soft:#ddf2e3;
-      --red:#bd3941;--red-soft:#fbe3e5;--shadow:0 22px 60px rgba(11,14,20,.10);--grid:rgba(71,119,173,.065)
+      --red:#bd3941;--red-soft:#fbe3e5;--shadow:0 22px 60px rgba(11, 19, 32,.10);--grid:rgba(71,119,173,.065)
     }
     html[data-theme="dark"] {
       --paper:#080b10;--surface:#111720;--surface-2:#19222c;--ink:#f5f7f9;--muted:#adb8c4;
       --line:#2c3946;--line-strong:#4a5969;--blue:#2ec4b6;--blue-soft:#172e44;
-      --orange:#ff6b35;--orange-ink:#181108;--orange-soft:#3a2916;--green:#39ff14;--green-soft:#17351b;
+      --orange:#ff5d2a;--orange-ink:#181108;--orange-soft:#3a2916;--green:#39ff14;--green-soft:#17351b;
       --red:#ff6a70;--red-soft:#3a1d23;--shadow:0 24px 70px rgba(0,0,0,.38);--grid:rgba(119,168,221,.055)
     }
     *{box-sizing:border-box}
@@ -63,7 +63,7 @@
     .error{margin:0 0 13px;padding:11px 13px;border-radius:9px;background:var(--red-soft);color:var(--red);font-size:.76rem;font-weight:700}
     .form-actions{display:grid;grid-template-columns:1fr auto;gap:9px}
     .calculate,.clear{min-height:48px;border-radius:10px;font-weight:800;cursor:pointer}
-    .calculate{border:0;background:var(--orange);color:var(--orange-ink);box-shadow:0 6px 0 color-mix(in srgb,var(--orange) 52%,#3d2109);transition:transform .1s,box-shadow .1s}
+    .calculate{border:0;background:#FF5D2A;color:var(--orange-ink);box-shadow:0 6px 0 color-mix(in srgb,var(--orange) 52%,#3d2109);transition:transform .1s,box-shadow .1s}
     .calculate:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--orange) 52%,#3d2109)}
     .clear{padding:0 16px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
     .results{min-width:0}
@@ -75,7 +75,7 @@
     .hidden{display:none!important}
     .result-shell{overflow:hidden;border-radius:6px 22px 22px 22px}
     .hero-result{position:relative;overflow:hidden;padding:31px 31px 29px;background:var(--ink);color:var(--paper)}
-    html[data-theme="dark"] .hero-result {background:#edf2f7;color:#0b0e14}
+    html[data-theme="dark"] .hero-result {background:#edf2f7;color:#0b1320}
     .hero-result:after{content:"";position:absolute;right:-42px;bottom:-58px;width:150px;height:150px;border:22px solid var(--orange);border-radius:50%}
     .eyebrow{margin:0 0 8px;font:500 .67rem "DM Mono",monospace;opacity:.62}
     .net-value{position:relative;z-index:1;margin:0;font:500 clamp(2.7rem,7vw,5.4rem)/.95 "DM Mono",monospace;letter-spacing:-.06em}
@@ -86,7 +86,7 @@
     .actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
     .text-btn{display:inline-flex;align-items:center;justify-content:center;min-height:37px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:.69rem;font-weight:700;text-decoration:none;cursor:pointer}
     .text-btn:hover{border-color:var(--blue);color:var(--blue)}
-    #emailResults{border-color:var(--orange);background:var(--orange);color:var(--orange-ink)}
+    #emailResults{border-color:var(--orange);background:#FF5D2A;color:var(--orange-ink)}
     .explanation{padding:18px 21px;border-bottom:1px solid var(--line);background:var(--orange-soft)}
     .explanation p{margin:0;color:var(--ink);font-size:.84rem;line-height:1.65}
     .explain-mark{display:inline-block;width:1em;margin-left:5px;color:var(--orange);font:500 .85rem "DM Mono",monospace}
@@ -159,7 +159,7 @@
     --paper: #f3f5f7 !important;
     --surface: #ffffff !important;
     --surface-2: #e8edf1 !important;
-    --ink: #0b0e14 !important;
+    --ink: #0b1320 !important;
     --muted: #566270 !important;
     --line: #cbd3dc !important;
     --line-strong: #9daab8 !important;
@@ -172,7 +172,7 @@
     --green-soft: #ddf2e3 !important;
     --red: #bd3941 !important;
     --red-soft: #fbe3e5 !important;
-    --shadow: 0 22px 60px rgba(11,14,20,.10) !important;
+    --shadow: 0 22px 60px rgba(11, 19, 32,.10) !important;
     --grid: rgba(71,119,173,.065) !important;
   }
 }
@@ -186,7 +186,7 @@
     <style data-hs-hero>
 .hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
 .hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,20,.08) 0%,rgba(11,14,20,.82) 100%)}
+.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
 .hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
 @media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
 </style>
@@ -398,7 +398,7 @@
 })();
 </script>
 <p class="hs-reviewed" style="text-align:center;color:#8a93a3;font-size:.75rem;margin:16px auto 0;max-width:640px;padding:0 16px;">Last reviewed: October 2026.</p>
-<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff6b35}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff6b35}.hs-next a span.arr{color:#ff6b35;margin-right:6px}</style>
+<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff5d2a}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff5d2a}.hs-next a span.arr{color:#ff5d2a;margin-right:6px}</style>
 <div class="hs-next"><h3>What's next?</h3><ul><li><a href="/money/rent-vs-buy-calculator/"><span class="arr">→</span>Rent vs buy</a></li></ul></div>
 <div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
 <script>

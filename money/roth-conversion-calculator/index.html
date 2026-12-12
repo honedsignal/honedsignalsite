@@ -3,7 +3,7 @@
 <head>
   <link rel="manifest" href="/money/manifest.json" />
   <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b0e14" />
+  <meta name="theme-color" content="#0b1320" />
   <script src="/theme.js"></script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,7 +11,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#0b0e14">
+  <meta name="theme-color" content="#0b1320">
   <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
   <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
@@ -22,8 +22,8 @@
   <style>
     :root{
       color-scheme:light dark;
-      --bg:#0b0e14;--surface:#131821;--surface-2:#1a202a;--ink:#f5f5f5;--muted:#b8c1cc;
-      --line:#303947;--line-strong:#536171;--orange:#ff6b35;--orange-ink:#0b0e14;
+      --bg:#0b1320;--surface:#131821;--surface-2:#1a202a;--ink:#f5f5f5;--muted:#b8c1cc;
+      --line:#303947;--line-strong:#536171;--orange:#ff5d2a;--orange-ink:#0b1320;
       --green:#39ff14;--green-ink:#071006;--blue:#82b2df;--blue-soft:#14283a;
       --red:#ff737a;--red-soft:#3a1c22;--shadow:0 24px 70px rgba(0,0,0,.34);
       --positive-soft:#153220;
@@ -31,7 +31,7 @@
     @media(prefers-color-scheme:dark){
       :root{
         --bg:#080b10;--surface:#111720;--surface-2:#19212b;--ink:#f7f7f5;--muted:#b7c0ca;
-        --line:#303a47;--line-strong:#536171;--orange:#ff6b35;--orange-ink:#0b0e14;
+        --line:#303a47;--line-strong:#536171;--orange:#ff5d2a;--orange-ink:#0b1320;
         --green:#39ff14;--green-ink:#071006;--blue:#82b2df;--blue-soft:#132839;
         --red:#ff737a;--red-soft:#3a1c22;--shadow:0 24px 70px rgba(0,0,0,.4);
         --positive-soft:#153220;
@@ -75,10 +75,10 @@
     .empty{min-height:650px;display:grid;place-items:center;text-align:center}
     .empty-mark{width:118px;height:118px;margin:0 auto 25px;position:relative;border:1px solid var(--line-strong);display:grid;place-items:center}
     .empty-mark svg{width:60px;color:var(--blue)}
-    .empty-mark:after{content:"R";position:absolute;display:grid;place-items:center;width:43px;height:43px;right:-12px;bottom:-12px;background:var(--orange);color:var(--orange-ink);border-radius:50%;font:600 1.1rem "IBM Plex Mono",monospace}
+    .empty-mark:after{content:"R";position:absolute;display:grid;place-items:center;width:43px;height:43px;right:-12px;bottom:-12px;background:#FF5D2A;color:var(--orange-ink);border-radius:50%;font:600 1.1rem "IBM Plex Mono",monospace}
     .empty h2{margin:0 0 9px;font-size:1.7rem;letter-spacing:-.04em}.empty p{margin:0 auto;max-width:43ch;color:var(--muted);font-size:.9rem}
     .hidden{display:none!important}.error{margin:0;padding:14px 15px;background:var(--red-soft);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 40%,transparent);font-size:.84rem;font-weight:700}
-    .hero-result{position:relative;overflow:hidden;padding:clamp(24px,4vw,40px);background:#f3f5f6;color:#0b0e14}
+    .hero-result{position:relative;overflow:hidden;padding:clamp(24px,4vw,40px);background:#f3f5f6;color:#0b1320}
     .hero-result.negative{background:#f7eded}.hero-result:after{content:"";position:absolute;width:178px;height:178px;right:-70px;bottom:-93px;border:23px solid var(--orange);border-radius:50%}
     .eyebrow{margin:0 0 9px;font:600 .68rem "IBM Plex Mono",monospace;letter-spacing:.08em;color:#4c5665}
     .big-number{position:relative;z-index:1;margin:0;font:600 clamp(2.7rem,6.5vw,5.25rem)/.94 "IBM Plex Mono",monospace;letter-spacing:-.07em}
@@ -93,7 +93,7 @@
     .formula-part{min-width:0}.formula-part span{display:block;color:var(--muted);font-size:.64rem;font-weight:700}.formula-part strong{display:block;margin-top:4px;font:600 .88rem "IBM Plex Mono",monospace;overflow-wrap:anywhere}.operator{color:var(--orange);font:600 1.25rem "IBM Plex Mono",monospace}
     .rule{margin-top:15px;padding:18px 20px;background:var(--surface);border-top:3px solid var(--orange)}.rule h2{margin:0 0 6px;font-size:.94rem}.rule p{margin:0;color:var(--muted);font-size:.78rem}.rule strong{color:var(--ink)}
     .explain{margin-top:15px;border:1px solid var(--line);background:var(--blue-soft)}.explain-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;border:0;background:transparent;padding:16px 18px;cursor:pointer;text-align:left;font-weight:800}.explain-toggle:hover{background:color-mix(in srgb,var(--blue) 9%,transparent)}.explain-toggle svg{width:18px;flex:0 0 auto;color:var(--blue);transition:transform .18s}.explain-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}.explain-copy{margin:0;padding:0 18px 19px;color:var(--muted);font-size:.84rem;line-height:1.68}.explain-copy[hidden]{display:none}
-    .share{margin-top:15px;padding:19px 20px;background:var(--surface);border:1px solid var(--line)}.share-head{display:flex;align-items:center;justify-content:space-between;gap:18px}.share h2{margin:0;font-size:.96rem}.actions{display:flex;gap:8px}.action{display:inline-flex;align-items:center;justify-content:center;min-height:41px;padding:8px 13px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;font-size:.72rem;font-weight:800}.action.email{background:var(--orange);border-color:var(--orange);color:var(--orange-ink)}.calculation{margin:15px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font:.7rem/1.6 "IBM Plex Mono",monospace}.calculation strong{color:var(--ink)}
+    .share{margin-top:15px;padding:19px 20px;background:var(--surface);border:1px solid var(--line)}.share-head{display:flex;align-items:center;justify-content:space-between;gap:18px}.share h2{margin:0;font-size:.96rem}.actions{display:flex;gap:8px}.action{display:inline-flex;align-items:center;justify-content:center;min-height:41px;padding:8px 13px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;font-size:.72rem;font-weight:800}.action.email{background:#FF5D2A;border-color:var(--orange);color:var(--orange-ink)}.calculation{margin:15px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font:.7rem/1.6 "IBM Plex Mono",monospace}.calculation strong{color:var(--ink)}
     .guide{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:28px;background:var(--line);border:1px solid var(--line)}.guide article{padding:clamp(22px,3vw,32px);background:var(--surface)}.guide h2{margin:0 0 10px;font-size:1.05rem}.guide p,.guide li{color:var(--muted);font-size:.79rem}.guide p{margin:0}.guide ul{margin:10px 0 0;padding-left:19px}.guide li+li{margin-top:8px}
     .method{margin-top:24px;padding:clamp(20px,3vw,30px);border:1px solid var(--line);background:var(--surface)}.method h2{margin:0 0 8px;font-size:1rem}.method p{margin:0;color:var(--muted);font-size:.78rem}.method code{color:var(--ink);font:600 .73rem/1.65 "IBM Plex Mono",monospace}.method p+p{margin-top:10px}
     .sources{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:24px;color:var(--muted);font-size:.68rem}.sources p{margin:0;max-width:86ch}.sources a{color:var(--blue)}
@@ -143,11 +143,11 @@ html[data-theme="light"] {
   --bg: #FAF8F4;
   --surface: #FFFFFF;
   --surface-2: #EFEDE8;
-  --ink: #14161C;
-  --muted: #5C6572;
+  --ink: #0B1320;
+  --muted: #5F636A;
   --line: #D9D5CC;
   --line-strong: #A39A83;
-  --orange: #D96E00;
+  --orange: #C44820;
   --orange-ink: #171009;
   --green: #147C36;
   --green-ink: #FFFFFF;
@@ -155,27 +155,27 @@ html[data-theme="light"] {
   --blue-soft: #D9F2EE;
   --red: #BD343B;
   --red-soft: #F9E3E4;
-  --shadow: 0 22px 60px rgba(11,14,20,.12);
+  --shadow: 0 22px 60px rgba(11, 19, 32,.12);
   --positive-soft: #E1F4E6;
 }
 html[data-theme="light"] .hs-next { background: #FFFFFF; border-color: #D9D5CC; }
-html[data-theme="light"] .hs-next h3 { color: #A34E00; }
-html[data-theme="light"] .hs-next a { color: #14161C; }
-html[data-theme="light"] .hs-next a:hover { color: #D96E00; }
-html[data-theme="light"] .hs-next a span.arr { color: #D96E00; }
-html[data-theme="light"] .hs-reviewed { color: #5C6572 !important; }
-html[data-theme="light"] .hs-legal { color: #5C6572 !important; border-top-color: #D9D5CC !important; }
+html[data-theme="light"] .hs-next h3 { color: #9E3A1A; }
+html[data-theme="light"] .hs-next a { color: #0B1320; }
+html[data-theme="light"] .hs-next a:hover { color: #C44820; }
+html[data-theme="light"] .hs-next a span.arr { color: #C44820; }
+html[data-theme="light"] .hs-reviewed { color: #5F636A !important; }
+html[data-theme="light"] .hs-legal { color: #5F636A !important; border-top-color: #D9D5CC !important; }
 html[data-theme="light"] .hs-legal a { color: #0D7A6E !important; }
 @media print {
   html[data-theme="dark"] {
     --bg: #FAF8F4 !important;
     --surface: #FFFFFF !important;
     --surface-2: #EFEDE8 !important;
-    --ink: #14161C !important;
-    --muted: #5C6572 !important;
+    --ink: #0B1320 !important;
+    --muted: #5F636A !important;
     --line: #D9D5CC !important;
     --line-strong: #A39A83 !important;
-    --orange: #D96E00 !important;
+    --orange: #C44820 !important;
     --orange-ink: #171009 !important;
     --green: #147C36 !important;
     --green-ink: #FFFFFF !important;
@@ -183,7 +183,7 @@ html[data-theme="light"] .hs-legal a { color: #0D7A6E !important; }
     --blue-soft: #D9F2EE !important;
     --red: #BD343B !important;
     --red-soft: #F9E3E4 !important;
-    --shadow: 0 22px 60px rgba(11,14,20,.12) !important;
+    --shadow: 0 22px 60px rgba(11, 19, 32,.12) !important;
     --positive-soft: #E1F4E6 !important;
   }
 }
@@ -198,7 +198,7 @@ html[data-theme="light"] .hs-legal a { color: #0D7A6E !important; }
     <div><p class="stamp">Retirement tax planning</p><style data-hs-hero>
 .hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
 .hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,20,.08) 0%,rgba(11,14,20,.82) 100%)}
+.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
 .hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
 @media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
 </style>
@@ -435,7 +435,7 @@ html[data-theme="light"] .hs-legal a { color: #0D7A6E !important; }
 })();
 </script>
 <p class="hs-reviewed" style="text-align:center;color:#8a93a3;font-size:.75rem;margin:16px auto 0;max-width:640px;padding:0 16px;">Last reviewed: October 2026.</p>
-<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff6b35}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff6b35}.hs-next a span.arr{color:#ff6b35;margin-right:6px}</style>
+<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff5d2a}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff5d2a}.hs-next a span.arr{color:#ff5d2a;margin-right:6px}</style>
 <div class="hs-next"><h3>What's next?</h3><ul><li><a href="/money/roth-vs-traditional-ira-calculator/"><span class="arr">→</span>Roth vs traditional</a></li><li><a href="/money/tax-bracket-calculator/"><span class="arr">→</span>Find your tax bracket</a></li></ul></div>
 <div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
 <script>
