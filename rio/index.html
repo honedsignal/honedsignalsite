@@ -56,6 +56,129 @@ html[data-theme="light"] .ns-hero img { mix-blend-mode: multiply; }
   html[data-theme="dark"] nav[aria-label="Back"] a { border-color: #D9D5CC !important; background: #FFFFFF !important; color: #171A21 !important; }
 }
   </style>
+  <style data-hologram-kit="v1.2">
+/* ==========================================================================
+   HONED SIGNAL — HOLOGRAM PORT KIT v1.1 (Phase 0, Dec 12, 2026; v1.1 same day)
+   v1.1 fix (Phase 2 visual check): v1's panel fill was translucent enough
+   that the fixed glow field bled through panels as a broad diagonal wash
+   over text. v1.1 backs the tint gradient with an opaque navy surface
+   layer (glow can no longer show through a panel) and narrows/faints the
+   prism sheen band. Edge light, glow field and all fences unchanged.
+   v1.2 (Dec 12, Freddie's ruling after seeing it on his phone): the sheen
+   still rendered as a bright band on iPhone — KILLED. The ::before sheen/
+   scanline layer is removed entirely; panels are edge light + tint fill +
+   glow shadow only. (DESIGN.md's panel recipe lists a faint sheen; this
+   port ships without it on Freddie's explicit ruling — a DESIGN.md note
+   is owed at Phase 5 close-out.)
+   Canonical surface snippet for the hologram deployment plan.
+   Authority: locked DESIGN.md v3 (DESIGN-locked-2026-12-12-v3.md),
+   "Hologram surface system" section. Freddie approved the deployment plan
+   and Phase 0 on Dec 12, 2026.
+
+   FENCES THIS FILE IS BUILT TO (do not loosen without Freddie's ruling):
+   - Dark theme ONLY. Every rule is scoped under html[data-theme="dark"];
+     light-theme pages keep the locked stepped surfaces, untouched.
+   - Base is solid navy #0B0E14, never a gradient. Glow fields are ramp
+     light layered OVER the navy. Text never sits on a ramp gradient.
+   - Energy ramp stops (#3ED6C5 #38C6D9 #4FA8E0 #5B8DEF #FF8E53 #FFB25E
+     #E9B44C) appear ONLY in: glow-field gradients, panel light gradients,
+     edge light, prism sheen and glow shadows. Never in a color:, a solid
+     background:, a fill, gradient text, or a button hover fill.
+   - Flat roles stay core trio only: navy #0B0E14, orange #FF6B35,
+     teal #2EC4B6 (plus the locked dark ink/soft/faint text tones).
+   - NOT GLASS: no backdrop-filter, no blur, no frosted matte fills,
+     no white-alpha borders.
+   - Panels are STATIC. No animation, no keyframes, no parallax, no idle
+     loops of any kind. The only motion is inherited link/button state
+     transitions from the page's own CSS.
+   - Sheen and scanlines exist ONLY inside a panel (::before), never as
+     page-wide texture.
+   - Radius 10px, panel padding 24px, hero panel padding 32px — the
+     locked panel-hologram / panel-hologram-hero component values.
+
+   CORRECTED EXTRACTION — READ BEFORE FIRST USE:
+   This kit was extracted from the approved staging Space export, then
+   corrected against DESIGN.md v3. The staging file itself does NOT fully
+   conform to the locked fences; the following staging elements were
+   REMOVED, not carried over:
+   1. backdrop-filter: blur(18px) saturate(150%) on .holo and blur(12px)
+      on .btn-ghost  -> barred ("Not glass", DESIGN.md v3).
+   2. Page-wide scanlines (.field::after)  -> texture is panel-only.
+   3. .flow drift animation, 18s infinite alternate  -> decorative loop,
+      barred (panels static by default; nothing loops idly).
+   4. Hero-panel mouse parallax script  -> decorative motion, barred.
+   5. The navy linear-gradient layer in .field  -> base stays solid navy;
+      glow fields below are radial ramp light only.
+   6. White-alpha inset border shadows on .holo  -> no white-alpha borders.
+   The colour-role audit the staging set passed (ramp stops in light
+   roles only) is preserved and is the conformance test in audit_hologram.py.
+
+   HOW TO APPLY (per page, per the deployment plan):
+   - Paste this block into the page's own <style>, inside ONE
+     <style data-hologram-kit="v1"> element placed AFTER the page's base
+     dark-theme rules so it wins on equal specificity.
+   - Add the glow-field div as the first element in <body>
+  <div class="hs-field" aria-hidden="true"></div>:
+       <div class="hs-field" aria-hidden="true"></div>
+   - Add class "hs-holo" to each panel/card that becomes a hologram panel;
+     add "hs-holo-hero" as well for the hero panel. Do NOT rename the
+     page's existing classes — hs-holo is an additive surface class.
+   - CHECK FIRST: hs-holo sets overflow:hidden (for the sheen). Any panel
+     containing a dropdown, sticky child, tooltip or focus outline that
+     must escape the panel must NOT get hs-holo until that is resolved.
+   - Then run audit_hologram.py on the finished page. It must pass clean
+     before the page goes to Freddie's device check.
+   ========================================================================== */
+
+/* ——— Glow field: ramp light over the solid navy base ———
+   Each ramp completes, in glow only:
+   teal #2EC4B6 -> #3ED6C5 -> #38C6D9 -> #4FA8E0 -> steel #5B8DEF
+   orange #FF6B35 -> #FF8E53 -> #FFB25E -> gold #E9B44C
+   (8-digit hex = hex + alpha; the stops stay grep-visible for the audit.) */
+html[data-theme="dark"] .hs-field{
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(720px 480px at 88% 6%,  #3ED6C547, #38C6D924 34%, #4FA8E017 52%, #5B8DEF0F 64%, transparent 78%),
+    radial-gradient(640px 520px at 96% 58%, #FF6B3533, #FF8E531A 32%, #FFB25E12 50%, #E9B44C0D 64%, transparent 78%),
+    radial-gradient(900px 620px at -10% 88%, #2EC4B61F, #38C6D90F 45%, transparent 65%);
+}
+html[data-theme="dark"] body{ background:#0B0E14; }
+
+/* ——— Hologram panel (panel-hologram: padding 24px, radius 10px) ——— */
+html[data-theme="dark"] .hs-holo{
+  position:relative; border-radius:10px; overflow:hidden;
+  background:
+    linear-gradient(135deg, #3ED6C51A, #5B8DEF0D 26%, #0B0E1400 46%, #FF8E5312 82%, #E9B44C0D 100%),
+    linear-gradient(180deg, #141A26, #10141D);
+  border-top:1px solid #2EC4B6A6; border-left:1px solid #2EC4B673;
+  border-bottom:1px solid #FF6B358C; border-right:1px solid #FF6B3566;
+  box-shadow:
+    -12px 0 32px -18px #2EC4B68C,
+     12px 16px 32px -18px #FF6B3573,
+     0 0 24px -8px #2EC4B640;
+}
+/* Prism sheen + scanlines — REMOVED in v1.2 on Freddie's ruling: on his
+   iPhone the sheen rendered as a bright band washing out panel text.
+   Panels ship as edge light + tint fill + glow shadow only. */
+/* Bright top highlight line */
+html[data-theme="dark"] .hs-holo::after{
+  content:""; position:absolute; left:16px; right:16px; top:0; height:1px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, #3ED6C5E6, #F0EEE899, transparent);
+}
+html[data-theme="dark"] .hs-holo > *{ position:relative; z-index:1; }
+
+/* ——— Hero panel (panel-hologram-hero: padding 32px) ——— */
+html[data-theme="dark"] .hs-holo-hero{ padding:32px; }
+
+/* ——— Reduced motion ———
+   The kit defines no animation of its own. This block is the standing
+   guard so a page-level transition added later cannot animate a panel. */
+@media (prefers-reduced-motion: reduce){
+  html[data-theme="dark"] .hs-holo,
+  html[data-theme="dark"] .hs-holo::before,
+  html[data-theme="dark"] .hs-holo::after{ transition:none !important; }
+}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -70,7 +193,7 @@ html[data-theme="light"] .ns-hero img { mix-blend-mode: multiply; }
       <p class="tagline">The cybernetic octopus behind Honed Signal.</p>
     </header>
 
-    <div class="ns-story">
+    <div class="ns-story hs-holo">
       <p><strong>Rio</strong> is named for the river. He comes from Seguin, Texas — river country, where the Guadalupe runs through town. In Spanish, <em>río</em> means river — and <em>rio</em> also means “I laugh,” which suits the guide of the Honed Flint books, where he leads kids through Texas wildlife one drawing at a time. Eight arms, one for every direction the signal can travel — and nine brains to steer them: one in his head and one in every arm, which comes in handy when you're keeping up with fifty animals at once. His circuit faceplate glows with the same teal-to-orange gradient as the brand family — the signal cutting through the noise, made flesh. Or made octopus.</p>
       <p>Here's his story so far, in pictures:</p>
     </div>
@@ -110,7 +233,7 @@ html[data-theme="light"] .ns-hero img { mix-blend-mode: multiply; }
       </figure>
     </div>
 
-    <div class="ns-story">
+    <div class="ns-story hs-holo">
       <h2 style="font-size:clamp(1.4rem,3vw,1.8rem);letter-spacing:-.02em;margin:0 0 .5rem">Rio at work</h2>
       <p>One octopus, four jobs — a portrait for every corner of the Honed family.</p>
     </div>
@@ -138,7 +261,7 @@ html[data-theme="light"] .ns-hero img { mix-blend-mode: multiply; }
       </figure>
     </div>
 
-    <div class="ns-story">
+    <div class="ns-story hs-holo">
       <h2 style="font-size:clamp(1.4rem,3vw,1.8rem);letter-spacing:-.02em;margin:0 0 .5rem">A note on the artwork</h2>
       <p>Rio the character was created with Meta AI, refined through several versions before this design was chosen. The illustrations on this page were generated with Muse in Honed Signal's storybook style — four are the exceptions — the picnic began as a Meta AI illustration, cleaned up with Muse, and Rio in it has since been redrawn in his new design with Muse; the city at night portrait was generated with Meta AI; the sunken ship illustration was generated with ChatGPT, and the Honed Flint classroom portrait was generated with ChatGPT as well. All of it is AI-generated — and every image was selected and approved by a human.</p>
     </div>
