@@ -132,7 +132,7 @@ textarea.edu{width:100%;min-height:150px;border:1px solid var(--line);border-rad
   }
 }
 </style>
-  <style data-hologram-kit="v1.1">
+  <style data-hologram-kit="v1.2">
 /* ==========================================================================
    HONED SIGNAL — HOLOGRAM PORT KIT v1.1 (Phase 0, Dec 12, 2026; v1.1 same day)
    v1.1 fix (Phase 2 visual check): v1's panel fill was translucent enough
@@ -140,6 +140,12 @@ textarea.edu{width:100%;min-height:150px;border:1px solid var(--line);border-rad
    over text. v1.1 backs the tint gradient with an opaque navy surface
    layer (glow can no longer show through a panel) and narrows/faints the
    prism sheen band. Edge light, glow field and all fences unchanged.
+   v1.2 (Dec 12, Freddie's ruling after seeing it on his phone): the sheen
+   still rendered as a bright band on iPhone — KILLED. The ::before sheen/
+   scanline layer is removed entirely; panels are edge light + tint fill +
+   glow shadow only. (DESIGN.md's panel recipe lists a faint sheen; this
+   port ships without it on Freddie's explicit ruling — a DESIGN.md note
+   is owed at Phase 5 close-out.)
    Canonical surface snippet for the hologram deployment plan.
    Authority: locked DESIGN.md v3 (DESIGN-locked-2026-12-12-v3.md),
    "Hologram surface system" section. Freddie approved the deployment plan
@@ -226,13 +232,9 @@ html[data-theme="dark"] .hs-holo{
      12px 16px 32px -18px #FF6B3573,
      0 0 24px -8px #2EC4B640;
 }
-/* Prism sheen + scanlines — panel interior only */
-html[data-theme="dark"] .hs-holo::before{
-  content:""; position:absolute; inset:0; pointer-events:none;
-  background:
-    linear-gradient(115deg, transparent 42%, #F0EEE812 50%, #38C6D90D 54%, transparent 62%),
-    repeating-linear-gradient(0deg, #F0EEE807 0 1px, transparent 1px 6px);
-}
+/* Prism sheen + scanlines — REMOVED in v1.2 on Freddie's ruling: on his
+   iPhone the sheen rendered as a bright band washing out panel text.
+   Panels ship as edge light + tint fill + glow shadow only. */
 /* Bright top highlight line */
 html[data-theme="dark"] .hs-holo::after{
   content:""; position:absolute; left:16px; right:16px; top:0; height:1px; pointer-events:none;
