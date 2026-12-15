@@ -132,114 +132,48 @@ textarea.edu{width:100%;min-height:150px;border:1px solid var(--line);border-rad
   }
 }
 </style>
-  <style data-replica-kit="v1">
+  <style data-navy-kit="v1">
 /* ==========================================================================
-   HONED SIGNAL — REPLICA KIT v1 (Dec 15, 2026) — Flint hub
-   Replica surface system per locked DESIGN.md v9 (Replica surface system
-   section, encoded in v8 from Freddie's approved amendment draft).
-   Canonical implementation: the homepage live pilot, commit 1e61d7a —
-   the field values below are that kit's, verbatim. This block replaces
-   hologram kit v2.1 on this page.
-   - Full-saturation field, moss-heavy balance: teal compressed to the
-     top edge, moss #8A9A5B dominant through the upper-middle, jade as
-     transition, orange/gold lower. Static: no animation, no drift, no
-     parallax, no scanlines.
-   - Panels are genuine glass (backdrop-filter) in BOTH themes.
-   - Contrast fence: white on the field is display headlines only
-     (moss vs white ~3.06:1); body, card and small text stay on the
-     glass panels. Hero descriptors / section intros / footer follow
-     the approved homepage pilot pattern on the field in dark.
-   Glass on the 97 tool cards (.card.hs-holo), as the homepage
-   treated its Start-here cards. The .hs-hero art block and its
-   on-art title are untouched.
+   HONED SIGNAL — SINGLE NAVY KIT v1 (Dec 15, 2026) — FLINT HUB
+   Freddie's ruling, Dec 15, 2026: "Single navy on all 9 pages, headers
+   stay." This block replaces replica kit v1 (the moss-heavy field +
+   glass panels shipped earlier today): Freddie judged the colour
+   background too much on his phone check of the hubs. The field is
+   GONE — no .hs-field element, no gradient/mass/bloom CSS, no glass,
+   no backdrop-filter. Dark theme: solid navy #0B1320 base with opaque
+   stepped panels (surface-1 #0E172C, line #263144) per the locked
+   DESIGN.md v9 dark tokens. Light theme: paper #FAF8F4 base, white
+   panels, line #D9D5CC, soft shadow — the locked light treatment.
+   Panel text and accent colours are NOT overridden here: each page's
+   own themed base CSS governs them again, as it did before the
+   replica pass. The v9 Tier 1 header (hsb-header) is untouched.
+   DESIGN.md is unchanged by this job; the replica system stays on
+   paper unless Freddie rules otherwise.
    ========================================================================== */
 
-/* ——— The field (dark) ——— */
-html[data-theme="dark"] body{ background:#8A9A5B; }
-.hs-field{
-  position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
-  background:linear-gradient(178deg, #2EC4B6 0%, #23B29E 11%, #4E8F5F 20%, #8A9A5B 36%, #8A9A5B 52%, #5F7A45 63%, #7A5A28 79%, #C64A17 92%, #FF5D2A 108%);
-}
-.hs-field .blob{ position:absolute; border-radius:50%; filter:blur(46px); -webkit-filter:blur(46px); }
-.hs-field .b-mint{ width:68vw; height:28vh; left:-14vw; top:-14vh; background:#5EEAD4; opacity:.68; }
-.hs-field .b-teal{ width:58vw; height:26vh; right:-14vw; top:-8vh; background:#2EC4B6; opacity:.72; }
-.hs-field .b-jade{ width:76vw; height:34vh; left:-12vw; top:12vh; background:#7C8F4E; opacity:.72; }
-.hs-field .b-moss{ width:125vw; height:72vh; right:-32vw; top:8vh; background:#8A9A5B; opacity:.97; }
-.hs-field .b-deep{ width:88vw; height:46vh; left:-20vw; top:30vh; background:#5F7A45; opacity:.62; }
-.hs-field .b-org { width:96vw; height:54vh; left:-22vw; bottom:-18vh; background:#FF5D2A; opacity:.96; }
-.hs-field .b-org2{ width:56vw; height:36vh; left:8vw; bottom:6vh; background:#FF7A1A; opacity:.80; }
-.hs-field .b-gold{ width:72vw; height:46vh; right:-18vw; bottom:-14vh; background:#FFB703; opacity:.92; }
-.hs-field .bloom{
-  position:absolute; inset:0;
-  background:
-    radial-gradient(90% 30% at 18% 2%, rgba(94,234,212,.42), transparent 62%),
-    radial-gradient(75% 26% at 86% 8%, rgba(46,196,182,.34), transparent 60%),
-    radial-gradient(95% 48% at 50% 30%, rgba(138,154,91,.88), transparent 68%),
-    radial-gradient(85% 34% at 50% 52%, rgba(138,154,91,.60), transparent 66%),
-    radial-gradient(80% 40% at 6% 102%, rgba(255,93,42,.85), transparent 64%),
-    radial-gradient(70% 38% at 96% 104%, rgba(255,183,3,.8), transparent 62%);
-}
+/* ——— Solid navy base (dark) / paper base (light) ——— */
+html[data-theme="dark"] body{ background:#0B1320; }
+html[data-theme="light"] body{ background:#FAF8F4; }
 
-/* ——— The field (light): parallel washes over paper #FAF8F4 ——— */
-html[data-theme="light"] body{ background:#EAEBDF; }
-html[data-theme="light"] .hs-field{
-  background:linear-gradient(178deg, #D5EFE9 0%, #DFF0E4 12%, #E6EAD3 24%, #EAEBDF 40%, #EAEBDF 55%, #F6E8D2 78%, #FBE2D8 100%);
-}
-html[data-theme="light"] .hs-field .b-mint{ background:#BDE8DD; opacity:.6; }
-html[data-theme="light"] .hs-field .b-teal{ background:#CFEFE7; opacity:.6; }
-html[data-theme="light"] .hs-field .b-jade{ background:#DDE0BE; opacity:.8; }
-html[data-theme="light"] .hs-field .b-moss{ background:#E1E5C6; opacity:.96; }
-html[data-theme="light"] .hs-field .b-deep{ background:#E7EAD0; opacity:.7; }
-html[data-theme="light"] .hs-field .b-org { background:#FBD3C2; opacity:.95; }
-html[data-theme="light"] .hs-field .b-org2{ background:#FBE3C8; opacity:.8; }
-html[data-theme="light"] .hs-field .b-gold{ background:#FBEABF; opacity:.95; }
-html[data-theme="light"] .hs-field .bloom{
-  background:
-    radial-gradient(90% 30% at 18% 2%, rgba(213,239,233,.55), transparent 62%),
-    radial-gradient(75% 26% at 86% 8%, rgba(213,239,233,.45), transparent 60%),
-    radial-gradient(95% 48% at 50% 30%, rgba(227,230,207,.9), transparent 68%),
-    radial-gradient(85% 34% at 50% 52%, rgba(234,235,223,.8), transparent 66%),
-    radial-gradient(80% 40% at 6% 102%, rgba(251,226,216,.95), transparent 64%),
-    radial-gradient(70% 38% at 96% 104%, rgba(251,234,191,.95), transparent 62%);
-}
-
-/* ——— Glass panels (dark) ——— */
+/* ——— Opaque navy panels (dark): stepped surface, no glass ——— */
 html[data-theme="dark"] .hs-holo{
   position:relative; overflow:hidden; border-radius:24px;
-  background:linear-gradient(155deg, rgba(255,255,255,.24), rgba(255,255,255,.09) 55%, rgba(255,255,255,.13));
-  border:1px solid rgba(255,255,255,.38);
-  -webkit-backdrop-filter:blur(20px) saturate(165%); backdrop-filter:blur(20px) saturate(165%);
-  box-shadow:0 18px 44px rgba(2,24,20,.30), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08);
-  color:#EFF6F6;
+  background:#0E172C;
+  border:1px solid #263144;
+  box-shadow:0 10px 28px rgba(0,0,0,.28);
 }
-html[data-theme="dark"] .hs-holo h2,
-html[data-theme="dark"] .hs-holo h3{ color:#EFF6F6; }
-html[data-theme="dark"] .hs-holo p{ color:rgba(239,246,246,.82); }
-html[data-theme="dark"] .hs-holo p strong{ color:#EFF6F6; }
 
-/* ——— Glass panels (light) ——— */
+/* ——— White panels (light): soft shadow, no glass ——— */
 html[data-theme="light"] .hs-holo{
   position:relative; overflow:hidden; border-radius:24px;
-  background:linear-gradient(155deg, rgba(255,255,255,.78), rgba(255,255,255,.55) 55%, rgba(255,255,255,.66));
-  border:1px solid rgba(255,255,255,.85);
-  -webkit-backdrop-filter:blur(20px) saturate(165%); backdrop-filter:blur(20px) saturate(165%);
-  box-shadow:0 18px 40px rgba(90,80,40,.14), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(11,19,32,.04);
+  background:#FFFFFF;
+  border:1px solid #D9D5CC;
+  box-shadow:0 12px 28px rgba(11,19,32,.08);
 }
-html[data-theme="light"] .hs-holo p{ color:rgba(11,19,32,.78); }
-html[data-theme="light"] .hs-holo h2,
-html[data-theme="light"] .hs-holo h3{ color:#0B1320; }
-
-html[data-theme="dark"] .edu-section-head h2{ color:#EFF6F6; text-shadow:0 1px 10px rgba(3,32,27,.38); }
-html[data-theme="light"] .edu-section-head h2{ color:#0B1320; }
-html[data-theme="dark"] .hub-hero > p{ color:rgba(239,246,246,.88); text-shadow:0 1px 6px rgba(3,32,27,.45); }
-html[data-theme="light"] .hub-hero > p{ color:rgba(11,19,32,.78); }
-html[data-theme="dark"] footer.footer{ border-top:1px solid rgba(255,255,255,.38); }
-html[data-theme="dark"] footer.footer p{ color:rgba(239,246,246,.75); text-shadow:0 1px 6px rgba(3,32,27,.45); }
-html[data-theme="dark"] footer.footer a{ color:#EFF6F6; }
 
 /* ——— Reduced motion ———
    The kit defines no animation of its own; this guard keeps a later
-   page-level transition from animating a glass panel. */
+   page-level transition from animating a panel. */
 @media (prefers-reduced-motion: reduce){
   .hs-holo{ transition:none !important; }
 }
@@ -290,7 +224,6 @@ html[data-theme="light"] .hsb-back{border-color:#D9D5CC;background:#FFFFFF;color
 </style>
 </head>
 <body>
-<div class="hs-field" aria-hidden="true"><div class="blob b-mint"></div><div class="blob b-teal"></div><div class="blob b-jade"></div><div class="blob b-moss"></div><div class="blob b-deep"></div><div class="blob b-org"></div><div class="blob b-org2"></div><div class="blob b-gold"></div><div class="bloom"></div></div>
 <header class="hsb-header hsb-t1"><a class="hsb-brand" href="/" aria-label="Honed Signal home"><img src="/assets/logos/honed-signal-mark.png" alt="" width="40" height="40"><span>Honed Signal</span><span class="hsb-dot" aria-hidden="true"></span></a><nav class="hsb-nav" aria-label="Main navigation"><ul><li><a href="/money/"><img src="/assets/logos/honed-money-mark.png" alt="" width="22" height="22">Money</a></li><li><a href="/education/"><img src="/assets/logos/honed-flint-mark.png" alt="" width="22" height="22">Flint</a></li><li><a href="/health/"><img src="/assets/logos/honed-proof-mark.png" alt="" width="22" height="22">Proof</a></li><li><a href="/reports/"><img src="/assets/logos/honed-reports-mark.png" alt="" width="22" height="22">Reports</a></li><li><a href="/shop/">Shop</a></li><li><a href="/#about">About</a></li><li><a href="/#connect">Connect</a></li></ul></nav><div class="hsb-toggle" data-hs-theme-switch><div class="hsb-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></header>
 <main class="page">
   <div class="hub-hero">
