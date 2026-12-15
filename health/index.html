@@ -457,162 +457,167 @@ html[data-theme="light"] {
   }
 }
 </style>
-  <style data-hologram-kit="v2.1">
+  <style data-replica-kit="v1">
 /* ==========================================================================
-   HONED SIGNAL — HOLOGRAM PORT KIT v2.1 (Dec 12, 2026)
-   v2.1 (Dec 12, 2026, Freddie's ruling after his phone check of the
-   Phase 2 hubs): the DARK filled field's strength is raised to the
-   calibration of the filled-field staging page he approved — the v2
-   masses ran at 20–32% alpha over navy and read as flat navy on his
-   phone; v2.1 runs the same masses, same zoning, at staging strength
-   (cores 82–90% alpha). Light washes UNCHANGED: they are the locked
-   v7 paper tints applied at full opacity — their strength is the tint
-   values themselves, and the staging comparison was dark-only.
-   v2 re-bases the kit to DESIGN.md v7 (palette migration Phase 2):
-   - Energy ramps are the v7 ramps: teal #2EC4B6 -> jade #00A86B -> mint
-     #5EEAD4; orange #FF5D2A -> gold #FFB703. The v4 ramp stops, retired
-     amber and steel blue are GONE from this kit entirely — steel blue is
-     confined to the infographic data tier and never appears on web pages
-     (DESIGN.md v7, Freddie's ruling).
-   - The old corner glow field is replaced by the v7 FILLED FIELD: a
-     full-frame soft blended colour wash — teal family (teal / jade /
-     mint) upper, moss #8A9A5B blended through the middle, orange family
-     lower with orange and gold ZONED APART (orange lower-left, gold
-     lower-right, moss / navy depth between). Static. No streaks, no
-     filaments, no sheen, no scanlines, no blur. All text and cards sit
-     on opaque panels over the field — never on the field itself.
-   - A light-theme filled field ships in the same block: the four v7
-     paper-tint washes (wash-teal #D5EFE9 upper, wash-sage #EAEBDF mid,
-     wash-peach #FBE2D8 lower-left, wash-gold #FBEABF lower-right) over
-     the page's warm paper base. Light panels stay the page's own white
-     panels with soft shadow — no edge light, no glow in light mode.
-   - Panels stay opaque-backed, now on the v7 stepped surfaces
-     (#14233C -> #0E172C). Sheen / scanlines stay OUT (v1.2 ruling:
-     Freddie saw the sheen as a bright band on his iPhone and killed it).
-   v1.1 fix (Phase 2 visual check, Dec 12, 2026): panel fill backed with
-   an opaque navy surface layer so the field cannot bleed through panels
-   as a wash over text. Carried into v2 unchanged.
-   Canonical surface snippet for the v6/v7 palette migration, Phase 2.
-   Authority: locked DESIGN.md v7 (DESIGN-locked-2026-12-12-v7.md),
-   "Hologram surface system" + "Filled-field surface system" sections.
-
-   FENCES THIS FILE IS BUILT TO (do not loosen without Freddie's ruling):
-   - Hologram panels are DARK theme ONLY (scoped html[data-theme="dark"]).
-     The filled field exists in both themes; in light it is washes only.
-   - Dark base under the field is solid navy #0B1320. Text never sits on
-     the field or on a ramp gradient — it sits on opaque panels.
-   - Energy ramp stops (jade #00A86B, mint #5EEAD4) appear ONLY in:
-     field gradients, panel light gradients, edge light and glow shadows.
-     Never in a color:, a solid background:, a fill, gradient text, or a
-     button hover fill. Gold #FFB703 is dual-role: ramp light here, and
-     the flat support-caution colour ONLY in a badge that means caution.
-   - Moss #8A9A5B appears ONLY inside the dark .hs-field gradient —
-     field-blend only: never light, flat fill, text or panel colour.
-   - Flat roles stay core trio only: navy #0B1320, orange #FF5D2A,
-     teal #2EC4B6 (plus the locked dark ink/soft/faint text tones).
-   - NOT GLASS: no backdrop-filter, no blur, no frosted matte fills,
-     no white-alpha borders.
-   - Panels are STATIC. No animation, no keyframes, no parallax, no idle
-     loops of any kind. The only motion is inherited link/button state
-     transitions from the page's own CSS.
-   - NO sheen, NO scanlines (v1.2 ruling stands inside the filled field).
-   - Radius 10px, panel padding 24px, hero panel padding 32px — the
-     locked panel-hologram / panel-hologram-hero component values.
-
-   HOW TO APPLY (per page, per the migration plan):
-   - Paste this block into the page's own <style>, inside ONE
-     <style data-hologram-kit="v2.1"> element placed AFTER the page's base
-     dark-theme rules so it wins on equal specificity. Page-local kit
-     additions (Money .hs-band, AI Tools card mitigation / panel padding)
-     stay appended after the canonical rules, inside the same block.
-   - The glow-field div is already in <body> from the v1 port:
-       <div class="hs-field" aria-hidden="true"></div>
-     It carries both the dark filled field and the light washes.
-   - hs-holo stays an additive surface class on the panels/cards the v1
-     port already treats. Do NOT rename the page's existing classes.
-   - CHECK FIRST: hs-holo sets overflow:hidden. Any panel containing a
-     dropdown, sticky child, tooltip or focus outline that must escape
-     the panel must NOT get hs-holo until that is resolved.
-   - Then run audit_hologram.py on the finished page. It must pass clean
-     before the page goes to Freddie's device check.
+   HONED SIGNAL — REPLICA KIT v1 (Dec 15, 2026) — Proof hub
+   Replica surface system per locked DESIGN.md v9 (Replica surface system
+   section, encoded in v8 from Freddie's approved amendment draft).
+   Canonical implementation: the homepage live pilot, commit 1e61d7a —
+   the field values below are that kit's, verbatim. This block replaces
+   hologram kit v2.1 on this page.
+   - Full-saturation field, moss-heavy balance: teal compressed to the
+     top edge, moss #8A9A5B dominant through the upper-middle, jade as
+     transition, orange/gold lower. Static: no animation, no drift, no
+     parallax, no scanlines.
+   - Panels are genuine glass (backdrop-filter) in BOTH themes.
+   - Contrast fence: white on the field is display headlines only
+     (moss vs white ~3.06:1); body, card and small text stay on the
+     glass panels. Hero descriptors / section intros / footer follow
+     the approved homepage pilot pattern on the field in dark.
+   Glass on the Start-here panel (.hs-hero-tool) and the tool
+   cards. The .hs-hero art image is untouched.
    ========================================================================== */
 
-/* ——— Filled field (dark): soft blended colour masses over solid navy ———
-   Teal family upper (mint / jade / teal), moss blended through the
-   middle, orange family lower — orange lower-left, gold lower-right,
-   zoned apart with moss / navy depth between. Static, no streaks.
-   (8-digit hex = hex + alpha; the stops stay grep-visible for the audit.) */
-html[data-theme="dark"] .hs-field{
-  position:fixed; inset:0; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(115% 65% at 16% -10%, #5EEAD4E0, #00A86B80 42%, transparent 68%),
-    radial-gradient(100% 60% at 84% 0%, #00A86BD9, #2EC4B666 45%, transparent 68%),
-    radial-gradient(120% 58% at 50% 44%, #8A9A5B8C, transparent 70%),
-    radial-gradient(108% 62% at 8% 108%, #FF5D2AE6, transparent 64%),
-    radial-gradient(96% 58% at 92% 106%, #FFB703D1, transparent 62%),
-    radial-gradient(80% 50% at 60% 84%, #FF5D2A73, transparent 70%);
+/* ——— The field (dark) ——— */
+html[data-theme="dark"] body{ background:#8A9A5B; }
+.hs-field{
+  position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
+  background:linear-gradient(178deg, #2EC4B6 0%, #23B29E 11%, #4E8F5F 20%, #8A9A5B 36%, #8A9A5B 52%, #5F7A45 63%, #7A5A28 79%, #C64A17 92%, #FF5D2A 108%);
 }
-html[data-theme="dark"] body{ background:#0B1320; }
+.hs-field .blob{ position:absolute; border-radius:50%; filter:blur(46px); -webkit-filter:blur(46px); }
+.hs-field .b-mint{ width:68vw; height:28vh; left:-14vw; top:-14vh; background:#5EEAD4; opacity:.68; }
+.hs-field .b-teal{ width:58vw; height:26vh; right:-14vw; top:-8vh; background:#2EC4B6; opacity:.72; }
+.hs-field .b-jade{ width:76vw; height:34vh; left:-12vw; top:12vh; background:#7C8F4E; opacity:.72; }
+.hs-field .b-moss{ width:125vw; height:72vh; right:-32vw; top:8vh; background:#8A9A5B; opacity:.97; }
+.hs-field .b-deep{ width:88vw; height:46vh; left:-20vw; top:30vh; background:#5F7A45; opacity:.62; }
+.hs-field .b-org { width:96vw; height:54vh; left:-22vw; bottom:-18vh; background:#FF5D2A; opacity:.96; }
+.hs-field .b-org2{ width:56vw; height:36vh; left:8vw; bottom:6vh; background:#FF7A1A; opacity:.80; }
+.hs-field .b-gold{ width:72vw; height:46vh; right:-18vw; bottom:-14vh; background:#FFB703; opacity:.92; }
+.hs-field .bloom{
+  position:absolute; inset:0;
+  background:
+    radial-gradient(90% 30% at 18% 2%, rgba(94,234,212,.42), transparent 62%),
+    radial-gradient(75% 26% at 86% 8%, rgba(46,196,182,.34), transparent 60%),
+    radial-gradient(95% 48% at 50% 30%, rgba(138,154,91,.88), transparent 68%),
+    radial-gradient(85% 34% at 50% 52%, rgba(138,154,91,.60), transparent 66%),
+    radial-gradient(80% 40% at 6% 102%, rgba(255,93,42,.85), transparent 64%),
+    radial-gradient(70% 38% at 96% 104%, rgba(255,183,3,.8), transparent 62%);
+}
 
-/* ——— Filled field (light): the four v7 paper-tint washes ———
-   wash-teal upper, wash-sage mid, wash-peach lower-left, wash-gold
-   lower-right (zoned apart as in the dark field), over the page's own
-   warm paper base. Washes only — no panels, no glow in light mode. */
+/* ——— The field (light): parallel washes over paper #FAF8F4 ——— */
+html[data-theme="light"] body{ background:#EAEBDF; }
 html[data-theme="light"] .hs-field{
-  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(178deg, #D5EFE9 0%, #DFF0E4 12%, #E6EAD3 24%, #EAEBDF 40%, #EAEBDF 55%, #F6E8D2 78%, #FBE2D8 100%);
+}
+html[data-theme="light"] .hs-field .b-mint{ background:#BDE8DD; opacity:.6; }
+html[data-theme="light"] .hs-field .b-teal{ background:#CFEFE7; opacity:.6; }
+html[data-theme="light"] .hs-field .b-jade{ background:#DDE0BE; opacity:.8; }
+html[data-theme="light"] .hs-field .b-moss{ background:#E1E5C6; opacity:.96; }
+html[data-theme="light"] .hs-field .b-deep{ background:#E7EAD0; opacity:.7; }
+html[data-theme="light"] .hs-field .b-org { background:#FBD3C2; opacity:.95; }
+html[data-theme="light"] .hs-field .b-org2{ background:#FBE3C8; opacity:.8; }
+html[data-theme="light"] .hs-field .b-gold{ background:#FBEABF; opacity:.95; }
+html[data-theme="light"] .hs-field .bloom{
   background:
-    radial-gradient(115% 65% at 18% -10%, #D5EFE9, transparent 66%),
-    radial-gradient(120% 58% at 50% 44%, #EAEBDF, transparent 70%),
-    radial-gradient(108% 62% at 8% 108%, #FBE2D8, transparent 64%),
-    radial-gradient(96% 58% at 92% 106%, #FBEABF, transparent 62%);
+    radial-gradient(90% 30% at 18% 2%, rgba(213,239,233,.55), transparent 62%),
+    radial-gradient(75% 26% at 86% 8%, rgba(213,239,233,.45), transparent 60%),
+    radial-gradient(95% 48% at 50% 30%, rgba(227,230,207,.9), transparent 68%),
+    radial-gradient(85% 34% at 50% 52%, rgba(234,235,223,.8), transparent 66%),
+    radial-gradient(80% 40% at 6% 102%, rgba(251,226,216,.95), transparent 64%),
+    radial-gradient(70% 38% at 96% 104%, rgba(251,234,191,.95), transparent 62%);
 }
 
-/* ——— Hologram panel (panel-hologram: padding 24px, radius 10px) ———
-   Opaque-backed: ramp-tint gradient over the v7 stepped surfaces, so
-   the field can never show through a panel. Edge light teal top/left,
-   orange bottom/right; glow shadow in core teal / orange / mint. */
+/* ——— Glass panels (dark) ——— */
 html[data-theme="dark"] .hs-holo{
-  position:relative; border-radius:10px; overflow:hidden;
-  background:
-    linear-gradient(135deg, #5EEAD41A, #00A86B0D 26%, #0B132000 46%, #FF5D2A12 82%, #FFB7030D 100%),
-    linear-gradient(180deg, #14233C, #0E172C);
-  border-top:1px solid #2EC4B6A6; border-left:1px solid #2EC4B673;
-  border-bottom:1px solid #FF5D2A8C; border-right:1px solid #FF5D2A66;
-  box-shadow:
-    -12px 0 32px -18px #2EC4B68C,
-     12px 16px 32px -18px #FF5D2A73,
-     0 0 24px -8px #5EEAD440;
+  position:relative; overflow:hidden; border-radius:24px;
+  background:linear-gradient(155deg, rgba(255,255,255,.24), rgba(255,255,255,.09) 55%, rgba(255,255,255,.13));
+  border:1px solid rgba(255,255,255,.38);
+  -webkit-backdrop-filter:blur(20px) saturate(165%); backdrop-filter:blur(20px) saturate(165%);
+  box-shadow:0 18px 44px rgba(2,24,20,.30), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08);
+  color:#EFF6F6;
 }
-/* Prism sheen + scanlines — REMOVED in v1.2 on Freddie's ruling and
-   still out in v2: on his iPhone the sheen rendered as a bright band
-   washing out panel text. Panels ship as edge light + tint fill +
-   glow shadow only. */
-/* Bright top highlight line */
-html[data-theme="dark"] .hs-holo::after{
-  content:""; position:absolute; left:16px; right:16px; top:0; height:1px; pointer-events:none;
-  background:linear-gradient(90deg, transparent, #5EEAD4E6, #EFF6F699, transparent);
-}
-html[data-theme="dark"] .hs-holo > *{ position:relative; z-index:1; }
+html[data-theme="dark"] .hs-holo h2,
+html[data-theme="dark"] .hs-holo h3{ color:#EFF6F6; }
+html[data-theme="dark"] .hs-holo p{ color:rgba(239,246,246,.82); }
+html[data-theme="dark"] .hs-holo p strong{ color:#EFF6F6; }
 
-/* ——— Hero panel (panel-hologram-hero: padding 32px) ——— */
-html[data-theme="dark"] .hs-holo-hero{ padding:32px; }
+/* ——— Glass panels (light) ——— */
+html[data-theme="light"] .hs-holo{
+  position:relative; overflow:hidden; border-radius:24px;
+  background:linear-gradient(155deg, rgba(255,255,255,.78), rgba(255,255,255,.55) 55%, rgba(255,255,255,.66));
+  border:1px solid rgba(255,255,255,.85);
+  -webkit-backdrop-filter:blur(20px) saturate(165%); backdrop-filter:blur(20px) saturate(165%);
+  box-shadow:0 18px 40px rgba(90,80,40,.14), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(11,19,32,.04);
+}
+html[data-theme="light"] .hs-holo p{ color:rgba(11,19,32,.78); }
+html[data-theme="light"] .hs-holo h2,
+html[data-theme="light"] .hs-holo h3{ color:#0B1320; }
+
+html[data-theme="dark"] .intro h1,
+html[data-theme="dark"] .hs-next-steps h3{ color:#EFF6F6; text-shadow:0 1px 10px rgba(3,32,27,.38); }
+html[data-theme="light"] .intro h1,
+html[data-theme="light"] .hs-next-steps h3{ color:#0B1320; }
+html[data-theme="dark"] .intro-copy{ color:rgba(239,246,246,.88); text-shadow:0 1px 6px rgba(3,32,27,.45); }
+html[data-theme="light"] .intro-copy{ color:rgba(11,19,32,.78); }
 
 /* ——— Reduced motion ———
-   The kit defines no animation of its own. This block is the standing
-   guard so a page-level transition added later cannot animate a panel. */
+   The kit defines no animation of its own; this guard keeps a later
+   page-level transition from animating a glass panel. */
 @media (prefers-reduced-motion: reduce){
-  html[data-theme="dark"] .hs-holo,
-  html[data-theme="dark"] .hs-holo::before,
-  html[data-theme="dark"] .hs-holo::after{ transition:none !important; }
+  .hs-holo{ transition:none !important; }
 }
   </style>
+<style data-hsb-header>
+/* Honed Signal two-tier header (Option B staging) — shared component, spec: honed-header-b/SPEC-DRAFT.md */
+.hsb-header{position:relative;z-index:50;display:flex;align-items:center;gap:24px;height:80px;padding:0 24px;background:#0B1320;border-bottom:1px solid #263144;color:#EFF6F6;font-family:"Space Grotesk","Manrope",system-ui,sans-serif;box-sizing:border-box}
+.hsb-header *{box-sizing:border-box}
+html[data-theme="light"] .hsb-header{background:#FAF8F4;border-bottom-color:#D9D5CC;color:#0B1320}
+.hsb-brand{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:.01em;white-space:nowrap}
+.hsb-brand img{display:block}
+.hsb-dot{width:8px;height:8px;border-radius:50%;background:#FF5D2A;flex:none;margin-left:-4px}
+.hsb-nav{margin:0 auto}
+.hsb-nav ul{display:flex;align-items:center;gap:24px;list-style:none;margin:0;padding:0}
+.hsb-nav a{display:inline-flex;align-items:center;gap:8px;color:#9DB4B8;text-decoration:none;font-size:16px;font-weight:600;white-space:nowrap}
+.hsb-nav a:hover{color:#EFF6F6}
+html[data-theme="light"] .hsb-nav a{color:#5F636A}
+html[data-theme="light"] .hsb-nav a:hover{color:#0B1320}
+.hsb-nav img{display:block}
+.hsb-toggle{margin-left:auto;flex:none}
+.hsb-seg{display:flex;border:1px solid #263144;border-radius:999px;overflow:hidden;background:#0E172C}
+html[data-theme="light"] .hsb-seg{border-color:#D9D5CC;background:#FFFFFF}
+.hsb-seg button{appearance:none;border:0;background:transparent;color:#9DB4B8;font:inherit;font-size:14px;font-weight:600;padding:8px 16px;cursor:pointer}
+.hsb-seg button + button{border-left:1px solid #263144}
+html[data-theme="light"] .hsb-seg button + button{border-left-color:#D9D5CC}
+.hsb-seg button[aria-pressed="true"]{background:#FFFFFF;color:#0B1320}
+html[data-theme="light"] .hsb-seg button{color:#5F636A}
+html[data-theme="light"] .hsb-seg button[aria-pressed="true"]{background:#0B1320;color:#FAF8F4}
+.hsb-back{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1px solid #263144;border-radius:12px;background:#0E172C;color:#EFF6F6;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}
+.hsb-back:hover{border-color:#FF5D2A}
+html[data-theme="light"] .hsb-back{border-color:#D9D5CC;background:#FFFFFF;color:#0B1320}
+.hsb-back-short{display:none}
+.hsb-brand-sm{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:700;font-size:17px;white-space:nowrap}
+@media (max-width:759px){
+  .hsb-t1{flex-wrap:wrap;height:auto;row-gap:0;padding-top:0;padding-bottom:0}
+  .hsb-t1 .hsb-brand{min-height:80px}
+  .hsb-t1 .hsb-nav{order:3;flex:1 1 100%;margin:0 -24px;padding:0 24px;overflow-x:auto;border-top:1px solid #263144;scrollbar-width:none}
+  html[data-theme="light"] .hsb-t1 .hsb-nav{border-top-color:#D9D5CC}
+  .hsb-t1 .hsb-nav ul{flex-wrap:nowrap;padding:10px 0}
+  .hsb-t2{gap:12px;padding:0 12px}
+  .hsb-back-long{display:none}
+  .hsb-back-short{display:inline}
+  .hsb-seg button{padding:8px 10px;font-size:13px}
+}
+@media (max-width:560px){
+  .hsb-t2 .hsb-brand-word{display:none}
+}
+</style>
 </head>
   <body>
-    <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-      <a class="back-link" href="/" target="_top" aria-label="Back to Honed Signal home">← <span>Honed Signal</span></a>
+<div class="hs-field" aria-hidden="true"><div class="blob b-mint"></div><div class="blob b-teal"></div><div class="blob b-jade"></div><div class="blob b-moss"></div><div class="blob b-deep"></div><div class="blob b-org"></div><div class="blob b-org2"></div><div class="blob b-gold"></div><div class="bloom"></div></div>
+    <header class="hsb-header hsb-t1"><a class="hsb-brand" href="/" aria-label="Honed Signal home"><img src="/assets/logos/honed-signal-mark.png" alt="" width="40" height="40"><span>Honed Signal</span><span class="hsb-dot" aria-hidden="true"></span></a><nav class="hsb-nav" aria-label="Main navigation"><ul><li><a href="/money/"><img src="/assets/logos/honed-money-mark.png" alt="" width="22" height="22">Money</a></li><li><a href="/education/"><img src="/assets/logos/honed-flint-mark.png" alt="" width="22" height="22">Flint</a></li><li><a href="/health/"><img src="/assets/logos/honed-proof-mark.png" alt="" width="22" height="22">Proof</a></li><li><a href="/reports/"><img src="/assets/logos/honed-reports-mark.png" alt="" width="22" height="22">Reports</a></li><li><a href="/shop/">Shop</a></li><li><a href="/#about">About</a></li><li><a href="/#connect">Connect</a></li></ul></nav><div class="hsb-toggle" data-hs-theme-switch><div class="hsb-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></header>
+<main class="page">
 
-      <header class="intro">
+      <div class="intro">
         <div>
           <p class="section-label">Health costs</p>
           <h1>Know what care costs.</h1>
@@ -626,7 +631,7 @@ html[data-theme="dark"] .hs-holo-hero{ padding:32px; }
 </div>
         </div>
         <p class="intro-copy"><strong>Evidence + Cost = Clarity.</strong> Thirty-three calculators for the price side of health care — bills, coverage, tax-free accounts, aging, and protecting your family.</p>
-      </header>
+      </div>
 
       <section class="hs-hero-tool hs-holo" aria-label="Start here">
       <span class="hero-badge">Start here</span>
