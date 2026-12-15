@@ -164,12 +164,56 @@ html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-b
   }
 }
 </style>
+
+<style data-hsb-header>
+/* Honed Signal two-tier header (Option B staging) — shared component, spec: honed-header-b/SPEC-DRAFT.md */
+.hsb-header{position:relative;z-index:50;display:flex;align-items:center;gap:24px;height:80px;padding:0 24px;background:#0B1320;border-bottom:1px solid #263144;color:#EFF6F6;font-family:"Space Grotesk","Manrope",system-ui,sans-serif;box-sizing:border-box}
+.hsb-header *{box-sizing:border-box}
+html[data-theme="light"] .hsb-header{background:#FAF8F4;border-bottom-color:#D9D5CC;color:#0B1320}
+.hsb-brand{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:.01em;white-space:nowrap}
+.hsb-brand img{display:block}
+.hsb-dot{width:8px;height:8px;border-radius:50%;background:#FF5D2A;flex:none;margin-left:-4px}
+.hsb-nav{margin:0 auto}
+.hsb-nav ul{display:flex;align-items:center;gap:24px;list-style:none;margin:0;padding:0}
+.hsb-nav a{display:inline-flex;align-items:center;gap:8px;color:#9DB4B8;text-decoration:none;font-size:16px;font-weight:600;white-space:nowrap}
+.hsb-nav a:hover{color:#EFF6F6}
+html[data-theme="light"] .hsb-nav a{color:#5F636A}
+html[data-theme="light"] .hsb-nav a:hover{color:#0B1320}
+.hsb-nav img{display:block}
+.hsb-toggle{margin-left:auto;flex:none}
+.hsb-seg{display:flex;border:1px solid #263144;border-radius:999px;overflow:hidden;background:#0E172C}
+html[data-theme="light"] .hsb-seg{border-color:#D9D5CC;background:#FFFFFF}
+.hsb-seg button{appearance:none;border:0;background:transparent;color:#9DB4B8;font:inherit;font-size:14px;font-weight:600;padding:8px 16px;cursor:pointer}
+.hsb-seg button + button{border-left:1px solid #263144}
+html[data-theme="light"] .hsb-seg button + button{border-left-color:#D9D5CC}
+.hsb-seg button[aria-pressed="true"]{background:#FFFFFF;color:#0B1320}
+html[data-theme="light"] .hsb-seg button{color:#5F636A}
+html[data-theme="light"] .hsb-seg button[aria-pressed="true"]{background:#0B1320;color:#FAF8F4}
+.hsb-back{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1px solid #263144;border-radius:12px;background:#0E172C;color:#EFF6F6;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}
+.hsb-back:hover{border-color:#FF5D2A}
+html[data-theme="light"] .hsb-back{border-color:#D9D5CC;background:#FFFFFF;color:#0B1320}
+.hsb-back-short{display:none}
+.hsb-brand-sm{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:700;font-size:17px;white-space:nowrap}
+@media (max-width:759px){
+  .hsb-t1{flex-wrap:wrap;height:auto;row-gap:0;padding-top:0;padding-bottom:0}
+  .hsb-t1 .hsb-brand{min-height:80px}
+  .hsb-t1 .hsb-nav{order:3;flex:1 1 100%;margin:0 -24px;padding:0 24px;overflow-x:auto;border-top:1px solid #263144;scrollbar-width:none}
+  html[data-theme="light"] .hsb-t1 .hsb-nav{border-top-color:#D9D5CC}
+  .hsb-t1 .hsb-nav ul{flex-wrap:nowrap;padding:10px 0}
+  .hsb-t2{gap:12px;padding:0 12px}
+  .hsb-back-long{display:none}
+  .hsb-back-short{display:inline}
+  .hsb-seg button{padding:8px 10px;font-size:13px}
+}
+@media (max-width:560px){
+  .hsb-t2 .hsb-brand-word{display:none}
+}
+</style>
 </head>
 <body>
+<header class="hsb-header hsb-t2"><a class="hsb-back" href="/money/"><span class="hsb-back-long">&larr; Honed Money</span><span class="hsb-back-short">&larr; Money</span></a><a class="hsb-brand-sm" href="/" aria-label="Honed Signal home"><img src="/assets/logos/honed-signal-mark.png" alt="" width="36" height="36"><span class="hsb-brand-word">Honed Signal</span></a><div class="hsb-toggle" data-hs-theme-switch><div class="hsb-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></header>
 <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-  <a class="home-link" href="/money/" aria-label="Back to Honed Money">← Honed Money</a>
-  <header class="intro">
+  <section class="intro">
     <style data-hs-hero>
 .hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
 .hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -183,7 +227,7 @@ html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-b
   <h1 class="hs-hero-title">See what the loan <span>really costs.</span></h1>
 </div>
     <p>Estimate your monthly principal and interest payment, then see how much interest you would pay over the full loan.</p>
-  </header>
+  </section>
 
   <section class="workbench" aria-label="Mortgage payment calculator">
     <form class="input-panel" id="calcForm" novalidate>
