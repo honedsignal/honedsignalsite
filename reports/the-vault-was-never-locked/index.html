@@ -190,6 +190,23 @@ html[data-theme="dark"]{--bg:#faf8f4;--bg2:#efede8;--panel:#ffffff;--panel2:#efe
 .sheet{display:none}
 }
 
+
+      /* ---------- Media block (ABF format, rollout 2026-12-22) ---------- */
+      .media-block { margin: 0 0 44px; font-family: "Space Grotesk", system-ui, sans-serif; }
+      .media-block h2 { font-size: clamp(20px, 3vw, 26px); margin: 28px 0 0; }
+      .ai-disclosure { margin: 6px 0 0; font-size: 14px; color: var(--inksoft); }
+      .podcast-facade { margin: 10px 0 0; }
+      .podcast-load { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 120px; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); cursor: pointer; text-align: left; font-family: inherit; }
+      .podcast-load:hover { border-color: var(--orange); }
+      .podcast-load:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+      .podcast-load-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; background: var(--orange); color: #14100c; }
+      .podcast-load-icon svg { width: 22px; height: 22px; margin-left: 3px; fill: currentColor; }
+      .podcast-load-text { display: flex; flex-direction: column; gap: 3px; }
+      .podcast-load-text strong { font-size: 17px; font-weight: 600; }
+      .podcast-load-text span { font-size: 14px; color: var(--inksoft); }
+      .podcast-embed { display: block; width: 100%; height: 202px; border: 0; border-radius: 12px; background: var(--panel); }
+      .podcast-listen { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; }
+      .podcast-listen a { color: var(--orange); font-weight: 600; }
 .hs-hero{margin:0 0 8px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
 .hs-hero img{display:block;width:100%;height:auto;aspect-ratio:2096/1184}
 .hs-hero figcaption{margin:0;padding:14px 16px;font-size:14.5px;line-height:1.55;color:var(--inksoft)}
@@ -251,12 +268,31 @@ html[data-theme="dark"]{--bg:#faf8f4;--bg2:#efede8;--panel:#ffffff;--panel2:#efe
   <p class="sub">Ten years of Americans trying to pry open the cost of healthcare, 2016–2026</p>
   <p class="brandline">Honed Proof — Checked. Traced. Honed.</p>
   <div class="byline"><span>Research by Muse · Edited by Freddie Avalos</span><span>5 sections</span><span>About 51 min read</span></div>
-<p class="listen"><a href="https://rss.com/podcasts/honed-reports/3370406/">Listen to this report — Honed Reports podcast, Episode 6 (46:49)</a></p>
 </div>
 <figure class="hs-hero">
   <img src="images/hero-freddie.webp" width="2096" height="1184" style="aspect-ratio:2096/1184" alt="A glowing red pill bottle labeled '$ CAPITALISM' pouring cash onto a huge pile of money in front of an open bank vault, with a small shocked Freddie character in green glasses and a navy t-shirt at lower right" fetchpriority="high" />
   <figcaption>Hero image: Meta AI. Freddie character correction by ChatGPT.</figcaption>
 </figure>
+<div class="media-block">
+  <div class="podcast-block" id="audio">
+    <h2>Podcast</h2>
+    <div class="podcast-facade" data-src="https://player.rss.com/honed-reports/3370406?theme=default&amp;v=3" data-title="Episode 6: The Vault Was Never Locked by One Man">
+      <button type="button" class="podcast-load">
+        <span class="podcast-load-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"></path></svg></span>
+        <span class="podcast-load-text"><strong>Play the Episode 6 podcast</strong><span>Loads the player from RSS.com</span></span>
+      </button>
+      <noscript><a href="https://rss.com/podcasts/honed-reports/3370406/" rel="noopener">Listen on RSS.com</a></noscript>
+    </div>
+    <p class="podcast-listen">
+      <a href="https://podcasts.apple.com/podcast/id6844636699" target="_blank" rel="noopener">Listen on Apple Podcasts</a>
+      <a href="https://open.spotify.com/show/6egPVqLi8BZXBiZFeFqL0x" target="_blank" rel="noopener">Listen on Spotify</a>
+      <a href="https://music.amazon.com/podcasts/ec6a07b4-bab3-4c54-9cde-3684f0b8d14b/honed-reports" target="_blank" rel="noopener">Listen on Amazon Music</a>
+      <a href="https://rss.com/podcasts/honed-reports/3370406/" target="_blank" rel="noopener">Listen on RSS.com</a>
+    </p>
+    <p class="ai-disclosure">This episode is narrated with an AI voice.</p>
+  </div>
+</div>
+
 <section id="intro">
 <p>Mark Cuban did not start this fight. He arrived in the middle of it.</p>
 <p>When Cost Plus Drugs launched in January 2022 — a pharmacy that posts its math in public: what the drug cost, a 15% markup, a pharmacist's fee, shipping [1] — it looked like a billionaire had single-handedly declared war on American drug prices. The truth this report documents is longer and more interesting. By the time Cuban's pharmacy opened, a radiologist had already founded it, hospitals had already built their own drug factory, a dying patient had already built a national movement, one state employee had already forced every hospital in Montana to accept a set price, and Congress had already passed the law that ended surprise medical bills.</p>
@@ -584,5 +620,27 @@ var obs=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIn
 document.querySelectorAll('main section[id]').forEach(function(s){obs.observe(s)});
 })();
 </script>
+
+    <script>
+      (function () {
+        document.querySelectorAll(".podcast-facade").forEach(function (box) {
+          var btn = box.querySelector(".podcast-load");
+          if (!btn) return;
+          btn.addEventListener("click", function () {
+            var iframe = document.createElement("iframe");
+            iframe.className = "podcast-embed";
+            iframe.src = box.getAttribute("data-src");
+            iframe.title = box.getAttribute("data-title") || "Podcast episode";
+            iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+            iframe.setAttribute("allowfullscreen", "");
+            iframe.setAttribute("scrolling", "no");
+            iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+            box.innerHTML = "";
+            box.appendChild(iframe);
+            iframe.focus();
+          });
+        });
+      })();
+    </script>
 </body>
 </html>

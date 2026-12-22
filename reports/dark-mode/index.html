@@ -199,6 +199,23 @@
       }
       .verdict-chip .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent-bright); box-shadow: 0 0 0 4px var(--accent-soft); }
       .report-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+
+      /* ---------- Media block (ABF format, rollout 2026-12-22) ---------- */
+      .media-block { margin: 0 0 44px; font-family: "Space Grotesk", system-ui, sans-serif; }
+      .media-block h2 { font-size: clamp(20px, 3vw, 26px); margin: 28px 0 0; }
+      .ai-disclosure { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); }
+      .podcast-facade { margin: 10px 0 0; }
+      .podcast-load { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 120px; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; font-family: inherit; }
+      .podcast-load:hover { border-color: var(--accent-bright); }
+      .podcast-load:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+      .podcast-load-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; background: var(--accent-bright); color: #14100c; }
+      .podcast-load-icon svg { width: 22px; height: 22px; margin-left: 3px; fill: currentColor; }
+      .podcast-load-text { display: flex; flex-direction: column; gap: 3px; }
+      .podcast-load-text strong { font-size: 17px; font-weight: 600; }
+      .podcast-load-text span { font-size: 14px; color: var(--ink-soft); }
+      .podcast-embed { display: block; width: 100%; height: 202px; border: 0; border-radius: 12px; background: var(--surface); }
+      .podcast-listen { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; }
+      .podcast-listen a { color: var(--accent); font-weight: 600; }
       .listen-row {
         margin-top: 16px;
         font-family: "Manrope", system-ui, sans-serif;
@@ -480,9 +497,6 @@
           <h1>Is dark mode <em>oversaturated?</em></h1>
           <p class="lede">Your iPhone and Mac live in dark mode, and it feels like every website followed them there. Five years of adoption data, usability research, and trend reporting say the feeling is half right: <strong>devices went dark — websites mostly didn’t.</strong> Dark is the uniform in the rooms a tech and finance brand competes in, and still a minority choice on the web as a whole.</p>
           <p class="prose">Confidence is <strong>high</strong> for the measurements within the large website corpora examined, and <strong>medium</strong> for category-level saturation, which relies on smaller curated samples and trend commentary. Throughout, <span class="tag tag-data">Data</span> marks measurements and peer-reviewed or NN/g research; <span class="tag tag-opinion">Opinion / Trend</span> marks designer commentary — useful signals, not evidence.</p>
-          <div class="listen-row">
-            <a href="https://rss.com/podcasts/honed-reports/3369705/">Listen to this report — Honed Reports podcast, Episode 5 (39:01)</a>
-          </div>
         </div>
         <aside class="scoreboard" aria-label="Headline numbers">
           <h2>The gap that decides the question</h2>
@@ -510,6 +524,26 @@
         <figure class="hero-figure">
           <img src="images/hero.webp" width="1774" height="887" alt="Overhead view of a man dressed in black with black glasses lying diagonally in a ball pit filled edge to edge with bright neon-colored balls, gazing up past the camera with a contemplative, unsmiling expression." fetchpriority="high" />
         </figure>
+        <div class="media-block">
+          <div class="podcast-block" id="audio">
+            <h2>Podcast</h2>
+            <div class="podcast-facade" data-src="https://player.rss.com/honed-reports/3369705?theme=default&amp;v=3" data-title="Episode 5: Is dark mode oversaturated?">
+              <button type="button" class="podcast-load">
+                <span class="podcast-load-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"></path></svg></span>
+                <span class="podcast-load-text"><strong>Play the Episode 5 podcast</strong><span>Loads the player from RSS.com</span></span>
+              </button>
+              <noscript><a href="https://rss.com/podcasts/honed-reports/3369705/" rel="noopener">Listen on RSS.com</a></noscript>
+            </div>
+            <p class="podcast-listen">
+              <a href="https://podcasts.apple.com/podcast/id6844636699" target="_blank" rel="noopener">Listen on Apple Podcasts</a>
+              <a href="https://open.spotify.com/show/6egPVqLi8BZXBiZFeFqL0x" target="_blank" rel="noopener">Listen on Spotify</a>
+              <a href="https://music.amazon.com/podcasts/ec6a07b4-bab3-4c54-9cde-3684f0b8d14b/honed-reports" target="_blank" rel="noopener">Listen on Amazon Music</a>
+              <a href="https://rss.com/podcasts/honed-reports/3369705/" target="_blank" rel="noopener">Listen on RSS.com</a>
+            </p>
+            <p class="ai-disclosure">This episode is narrated with an AI voice.</p>
+          </div>
+        </div>
+
       </div>
     </header>
 
@@ -1156,6 +1190,28 @@
           }
         }
         renderLab();
+      })();
+    </script>
+  
+    <script>
+      (function () {
+        document.querySelectorAll(".podcast-facade").forEach(function (box) {
+          var btn = box.querySelector(".podcast-load");
+          if (!btn) return;
+          btn.addEventListener("click", function () {
+            var iframe = document.createElement("iframe");
+            iframe.className = "podcast-embed";
+            iframe.src = box.getAttribute("data-src");
+            iframe.title = box.getAttribute("data-title") || "Podcast episode";
+            iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+            iframe.setAttribute("allowfullscreen", "");
+            iframe.setAttribute("scrolling", "no");
+            iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+            box.innerHTML = "";
+            box.appendChild(iframe);
+            iframe.focus();
+          });
+        });
       })();
     </script>
   </body>
