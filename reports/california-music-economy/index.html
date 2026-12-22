@@ -160,6 +160,34 @@
       .accent-o { color: var(--orange-strong); }
       .accent-t { color: var(--teal-strong); }
 
+
+      /* ---------- Media block (ABF format, pilot 2026-12-22) ---------- */
+      .media-block { margin: 0 0 44px; font-family: "Space Grotesk", system-ui, sans-serif; }
+      .media-block h2 { font-size: clamp(20px, 3vw, 26px); margin: 28px 0 0; }
+      .video-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0b0e14; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+      .video-embed img, .video-embed iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+      .video-embed iframe { object-fit: unset; }
+      .video-embed .play-btn { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+      .video-embed .play-icon { display: flex; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 50%; background: var(--orange); color: #14100c; }
+      .video-embed .play-icon svg { width: 30px; height: 30px; margin-left: 4px; fill: currentColor; }
+      .video-embed .play-btn:hover .play-icon, .video-embed .play-btn:focus-visible .play-icon { background: var(--teal); }
+      .video-embed .play-btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+      .video-embed noscript a { position: absolute; left: 12px; bottom: 12px; color: #fff; background: #0b0e14; padding: 8px 12px; border-radius: 8px; }
+      .media-links { margin: 12px 0 0; font-size: 15px; }
+      .media-links a { color: var(--orange-strong); font-weight: 600; }
+      .ai-disclosure { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); }
+      .podcast-facade { margin: 10px 0 0; }
+      .podcast-load { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 120px; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; font-family: inherit; }
+      .podcast-load:hover { border-color: var(--orange); }
+      .podcast-load:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+      .podcast-load-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; background: var(--orange); color: #14100c; }
+      .podcast-load-icon svg { width: 22px; height: 22px; margin-left: 3px; fill: currentColor; }
+      .podcast-load-text { display: flex; flex-direction: column; gap: 3px; }
+      .podcast-load-text strong { font-size: 17px; font-weight: 600; }
+      .podcast-load-text span { font-size: 14px; color: var(--ink-soft); }
+      .podcast-embed { display: block; width: 100%; height: 202px; border: 0; border-radius: 12px; background: var(--surface); }
+      .podcast-listen { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; }
+      .podcast-listen a { color: var(--orange-strong); font-weight: 600; }
       .hs-hero { margin: 0 0 44px; }
       .hs-hero img {
         display: block; width: 100%; height: auto;
@@ -296,9 +324,6 @@
           <span><strong>Research by Muse</strong> · Edited by Freddie Avalos</span>
           <span>Research current as of October 31, 2026 · Updated December 3, 2026</span>
         </div>
-        <div class="listen-row">
-          <a href="https://rss.com/podcasts/honed-reports/3356476/">Listen to this report — Honed Reports podcast, Episode 1 (12:23)</a>
-        </div>
       </div>
     </header>
 
@@ -308,6 +333,40 @@
         <figure class="hs-hero">
           <img src="/reports/images/california-music-economy-hero.webp" width="2048" height="1152" alt="A young street musician with a guitar faces a glowing teal holographic performer made of light and musical notes, on a small stage at golden hour with palm trees and the Los Angeles skyline behind them" />
         </figure>
+
+        <div class="media-block">
+          <div class="video-embed" data-youtube="ZjixgoLQ3jg" data-title="What AI Is Actually Doing to California's Music Economy">
+            <img src="/reports/images/california-music-economy-hero.webp" width="2048" height="1152" alt="What AI Is Actually Doing to California's Music Economy — video" />
+            <button type="button" class="play-btn" aria-label="Play the video: What AI Is Actually Doing to California's Music Economy">
+              <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"></path></svg></span>
+            </button>
+            <noscript><a href="https://www.youtube.com/watch?v=ZjixgoLQ3jg" rel="noopener">Watch on YouTube</a></noscript>
+          </div>
+          <p class="media-links">
+            <a href="https://www.youtube.com/watch?v=ZjixgoLQ3jg" rel="noopener">Long-form on YouTube</a>
+            &middot;
+            <a href="https://www.youtube.com/shorts/6xgK97OHZa4" rel="noopener">Short</a>
+          </p>
+          <p class="ai-disclosure">This video is narrated with an AI voice.</p>
+
+          <div class="podcast-block" id="audio">
+            <h2>Podcast</h2>
+            <div class="podcast-facade" data-src="https://player.rss.com/honed-reports/3356476?theme=default&amp;v=3" data-title="Episode 1: What AI Is Actually Doing to California's Music Economy">
+              <button type="button" class="podcast-load">
+                <span class="podcast-load-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"></path></svg></span>
+                <span class="podcast-load-text"><strong>Play the Episode 1 podcast</strong><span>Loads the player from RSS.com</span></span>
+              </button>
+              <noscript><a href="https://rss.com/podcasts/honed-reports/3356476/" rel="noopener">Listen on RSS.com</a></noscript>
+            </div>
+            <p class="podcast-listen">
+              <a href="https://podcasts.apple.com/podcast/id6844636699" target="_blank" rel="noopener">Listen on Apple Podcasts</a>
+              <a href="https://open.spotify.com/show/6egPVqLi8BZXBiZFeFqL0x" target="_blank" rel="noopener">Listen on Spotify</a>
+              <a href="https://music.amazon.com/podcasts/ec6a07b4-bab3-4c54-9cde-3684f0b8d14b/honed-reports" target="_blank" rel="noopener">Listen on Amazon Music</a>
+              <a href="https://rss.com/podcasts/honed-reports/3356476/" target="_blank" rel="noopener">Listen on RSS.com</a>
+            </p>
+            <p class="ai-disclosure">This episode is narrated with an AI voice.</p>
+          </div>
+        </div>
 
         <figure class="hs-poster">
           <img src="/reports/gallery/images/california-music-war-poster.webp" width="1024" height="1536" alt="California Music War movie poster in the style of a Japanese 1970s crime one-sheet: Freddie Avalos in a dark suit and bright green glasses holds a vintage microphone and a case file stamped CA AI Music Report — Evidence, with the Los Angeles skyline, Hollywood sign and musicians behind him" />
@@ -450,6 +509,44 @@
           function done() { btn.textContent = 'Copied ✓'; setTimeout(function () { btn.textContent = 'Copy link'; }, 2000); }
           if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, done); }
           else { window.prompt('Copy this link:', url); }
+        });
+      })();
+    </script>
+  
+    <script>
+      (function () {
+        document.querySelectorAll(".video-embed").forEach(function (box) {
+          var btn = box.querySelector(".play-btn");
+          if (!btn) return;
+          btn.addEventListener("click", function () {
+            var id = box.getAttribute("data-youtube");
+            if (!id) return;
+            var iframe = document.createElement("iframe");
+            iframe.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1";
+            iframe.title = box.getAttribute("data-title") || "Video";
+            iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+            iframe.setAttribute("allowfullscreen", "");
+            iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+            box.innerHTML = "";
+            box.appendChild(iframe);
+          });
+        });
+        document.querySelectorAll(".podcast-facade").forEach(function (box) {
+          var btn = box.querySelector(".podcast-load");
+          if (!btn) return;
+          btn.addEventListener("click", function () {
+            var iframe = document.createElement("iframe");
+            iframe.className = "podcast-embed";
+            iframe.src = box.getAttribute("data-src");
+            iframe.title = box.getAttribute("data-title") || "Podcast episode";
+            iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+            iframe.setAttribute("allowfullscreen", "");
+            iframe.setAttribute("scrolling", "no");
+            iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+            box.innerHTML = "";
+            box.appendChild(iframe);
+            iframe.focus();
+          });
         });
       })();
     </script>
