@@ -157,6 +157,17 @@
       /* ---------- Media block (ABF format, rollout 2026-12-22) ---------- */
       .media-block { margin: 0 0 44px; font-family: "Space Grotesk", system-ui, sans-serif; }
       .media-block h2 { font-size: clamp(20px, 3vw, 26px); margin: 28px 0 0; }
+      .video-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0b0e14; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+      .video-embed img, .video-embed iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+      .video-embed iframe { object-fit: unset; }
+      .video-embed .play-btn { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+      .video-embed .play-icon { display: flex; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 50%; background: var(--orange); color: #14100c; }
+      .video-embed .play-icon svg { width: 30px; height: 30px; margin-left: 4px; fill: currentColor; }
+      .video-embed .play-btn:hover .play-icon, .video-embed .play-btn:focus-visible .play-icon { background: var(--teal); }
+      .video-embed .play-btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+      .video-embed noscript a { position: absolute; left: 12px; bottom: 12px; color: #fff; background: #0b0e14; padding: 8px 12px; border-radius: 8px; }
+      .media-links { margin: 12px 0 0; font-size: 15px; }
+      .media-links a { color: var(--orange-strong); font-weight: 600; }
       .ai-disclosure { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); }
       .podcast-facade { margin: 10px 0 0; }
       .podcast-load { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 120px; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; font-family: inherit; }
@@ -465,11 +476,19 @@
     <div class="wrap">
       <article>
 
-        <figure class="hs-hero">
-          <img src="/reports/exactly-8-arms/images/hero.webp" width="1672" height="941" style="aspect-ratio:1672/941" alt="Huxley, a glossy red octopus with darker red spots, gold eyes and silver headphones, sitting centered on a lit platform in a clean-room laboratory with exactly eight spiral-curled arms spread in a single symmetric row, while five scientists in white lab coats study him with clipboards and a tablet — the scientist in the foreground counting on his raised fingers" />
-          <figcaption><span class="tag tag-pass">Hero · Pass · 8 arms — trace-checked (corrected version)</span><strong>The specimen passes — after correction</strong>Huxley — the editor’s Muse assistant, in his octopus form — under study in a clean-room lab, to the editor’s brief: diverse scientists in white coats with clipboards and tablets, and — foreground, left — one scientist counting on his own fingers. Traced under this report’s rule: 8 tips, 8 emergences, every segment traceable continuously to the body, no ninth segment and no chopped arm. The original image did not pass; this corrected version does pass. Even a corrected pass does not make any generator able to promise 8 on the next frame — which is the finding below. Credit: original generation by Muse; correction by ChatGPT; supplied by Freddie Avalos, 13 November 2026.</figcaption>
-        </figure>
         <div class="media-block">
+          <div class="video-embed" data-youtube="OGRV1v8ZUKc" data-title="Exactly 8 Arms: Can AI Actually Promise It?">
+            <img src="/reports/exactly-8-arms/images/hero.webp" width="1672" height="941" alt="Exactly 8 Arms: Can AI Actually Promise It? — video" />
+            <button type="button" class="play-btn" aria-label="Play the video: Exactly 8 Arms: Can AI Actually Promise It?">
+              <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"></path></svg></span>
+            </button>
+            <noscript><a href="https://www.youtube.com/watch?v=OGRV1v8ZUKc" rel="noopener">Watch on YouTube</a></noscript>
+          </div>
+          <p class="media-links">
+            <a href="https://www.youtube.com/watch?v=OGRV1v8ZUKc" rel="noopener">Long-form on YouTube</a>
+          </p>
+          <p class="ai-disclosure">This video is narrated with an AI voice.</p>
+
           <div class="podcast-block" id="audio">
             <h2>Podcast</h2>
             <div class="podcast-facade" data-src="https://player.rss.com/honed-reports/3458211?theme=default&amp;v=3" data-title="Episode 7: Exactly 8 Arms — Can AI Promise It?">
@@ -1065,6 +1084,22 @@
     </script>
     <script>
       (function () {
+        document.querySelectorAll(".video-embed").forEach(function (box) {
+          var btn = box.querySelector(".play-btn");
+          if (!btn) return;
+          btn.addEventListener("click", function () {
+            var id = box.getAttribute("data-youtube");
+            if (!id) return;
+            var iframe = document.createElement("iframe");
+            iframe.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1";
+            iframe.title = box.getAttribute("data-title") || "Video";
+            iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+            iframe.setAttribute("allowfullscreen", "");
+            iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+            box.innerHTML = "";
+            box.appendChild(iframe);
+          });
+        });
         document.querySelectorAll(".podcast-facade").forEach(function (box) {
           var btn = box.querySelector(".podcast-load");
           if (!btn) return;
