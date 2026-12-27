@@ -1,507 +1,120 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="icon" type="image/png" sizes="32x32" href="/health/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/health/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/health/icons/apple-touch-icon.png" />
-  <meta property="og:image" content="https://honedsignal.com/health/images/honed-proof-og.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="Log HSA-qualified medical expenses for future tax-free reimbursement — no deadline under current IRS rules. Free tracker; data stays in your browser." />
-  <link rel="canonical" href="https://honedsignal.com/health/hsa-receipt-vault/" />
-  <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"HSA Receipt Vault","applicationCategory":"HealthApplication","operatingSystem":"Any","url":"https://honedsignal.com/health/hsa-receipt-vault/","description":"Log HSA-qualified medical expenses for future tax-free reimbursement, with totals, category and year breakdowns.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-  </script>
-  <title>HSA Receipt Vault: Track Expenses for Future Reimbursement | Honed Proof</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root{--bg:#0b1320;--surface:#121722;--surface-2:#1a2230;--ink:#f5f5f5;--muted:#9aa3b5;--line:#232c3d;--blue:#2ec4b6;--orange:#ff5d2a;--orange-soft:#3b2813;--orange-ink:#171009;--green:#39ff14;--green-soft:#183a16;--teal:#2ec4b6;--shadow:0 10px 30px rgba(0,0,0,.35)}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;background:var(--bg);color:var(--ink);font-family:Manrope,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}
-    .back-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font-size:1rem;font-weight:600;text-decoration:none;text-underline-offset:4px}
-    .back-link:hover,.back-link:focus-visible{color:var(--ink);text-decoration:underline}
-    .back-link .brand-mark{width:30px;height:30px;border-radius:8px;flex:none}
-    .page{width:min(1220px,calc(100% - 40px));margin:0 auto;padding:28px 0 70px}
-    .intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:44px;align-items:end;padding:0 0 31px;border-bottom:1px solid var(--line)}
-    h1{margin:0;max-width:850px;font-size:clamp(2.35rem,5.6vw,5.45rem);line-height:.96;letter-spacing:-.058em;font-weight:800}
-    .accent{color:var(--teal)}
-    .intro p{margin:0 0 7px;color:var(--muted);font-size:clamp(1rem,1.5vw,1.14rem);max-width:37ch}
-    .workbench{display:grid;grid-template-columns:minmax(340px,435px) minmax(0,1fr);align-items:start;gap:22px;margin-top:32px}
-    .panel{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
-    .inputs{padding:25px;border-radius:22px 6px 22px 22px}
-    .section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:22px 0 14px}
-    .section-head:first-child{margin-top:0}
-    .section-head h2{margin:0;font-size:1.03rem;letter-spacing:-.02em}
-    .step{font:500 .7rem "DM Mono",monospace;color:var(--orange)}
-    .field{margin-bottom:12px}
-    .field label{display:block;margin:0 0 5px;color:var(--muted);font-size:.72rem;font-weight:700}
-    .text-input{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-    .text-input:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-    .text-input input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 10px;font-weight:600}
-    .text-input input[type="date"]{color-scheme:dark}
-    .select-wrap{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-    .select-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-    .select-wrap select{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 10px;font-weight:600;appearance:none;cursor:pointer}
-    .select-wrap select option{background:var(--surface);color:var(--ink)}
-    .select-wrap:after{content:"▾";position:absolute;right:12px;color:var(--muted);pointer-events:none}
-    .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .money-input{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);transition:border-color .16s,box-shadow .16s}
-    .money-input:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-    .money-input span{padding-left:10px;color:var(--muted);font:500 .74rem "DM Mono",monospace}
-    .money-input input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 9px 9px 5px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-    input::-webkit-inner-spin-button{-webkit-appearance:none}
-    .calculate{width:100%;margin-top:19px;border:0;border-radius:10px;min-height:48px;padding:14px 18px;background:var(--teal);color:#071009;font-weight:800;cursor:pointer;box-shadow:0 6px 0 color-mix(in srgb,var(--teal) 45%,#09200d);transition:transform .1s,box-shadow .1s}
-    .calculate:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--teal) 45%,#09200d)}
-    .hint{margin:14px 1px 0;color:var(--muted);font-size:.68rem}
-    .results{min-width:0}
-    .empty{min-height:420px;border:1px dashed var(--line);border-radius:6px 22px 22px 22px;display:grid;place-items:center;text-align:center;padding:38px;background:color-mix(in srgb,var(--surface) 74%,transparent)}
-    .empty h2{margin:0 0 7px;font-size:1.45rem;letter-spacing:-.035em}
-    .empty p{margin:0 auto;color:var(--muted);max-width:40ch}
-    .hidden{display:none!important}
-    .result-top{position:relative;overflow:hidden;padding:30px;border-radius:6px 22px 22px 22px;background:var(--ink);color:var(--bg)}
-    .result-top:after{content:"";position:absolute;width:155px;height:155px;right:-65px;bottom:-72px;border:22px solid var(--teal);border-radius:50%}
-    .eyebrow{margin:0 0 8px;font:500 .68rem "DM Mono",monospace;opacity:.62}
-    .target{position:relative;z-index:1;margin:0;font:500 clamp(2.45rem,5vw,4.4rem)/1 "DM Mono",monospace;letter-spacing:-.065em}
-    .target-note{position:relative;z-index:1;margin:12px 0 0;max-width:52ch;font-size:.85rem;opacity:.72}
-    .roadmap{padding:24px;border-radius:22px;margin-top:10px}
-    .road-head{margin-bottom:14px}
-    .road-head h2{margin:0;font-size:1.08rem;letter-spacing:-.025em}
-    .road-head p{margin:4px 0 0;color:var(--muted);font-size:.72rem}
-    .plan{display:grid;grid-template-columns:1.12fr .88fr;gap:10px;margin-top:10px}
-    .plan-block{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:19px}
-    .plan-block h3{margin:0 0 12px;font-size:.9rem}
-    .plan-block dl{display:grid;grid-template-columns:1fr auto;gap:8px 14px;margin:0;font-size:.73rem}
-    .plan-block dt{color:var(--muted)}
-    .plan-block dd{margin:0;font:500 .73rem "DM Mono",monospace;text-align:right}
-    .nudge{background:var(--orange-soft);border-color:color-mix(in srgb,var(--orange) 38%,var(--line))}
-    .nudge ul{margin:0;padding-left:18px;color:var(--muted);font-size:.73rem;line-height:1.7}
-    .nudge li{margin-bottom:6px}
-    .nudge li strong{color:var(--ink)}
-    .break-row{display:grid;grid-template-columns:1fr auto;gap:8px 14px;padding:8px 4px;border-top:1px solid var(--line);font-size:.78rem}
-    .break-row:first-child{border-top:0}
-    .break-row .bname{font-weight:700}
-    .break-row .bname small{display:block;font-weight:400;color:var(--muted);font-size:.66rem}
-    .break-row .bval{font:500 .78rem "DM Mono",monospace;text-align:right}
-    .break-row.dim{opacity:.55}
-    .log-list{display:grid;gap:8px}
-    .log-row{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;display:grid;gap:8px}
-    .log-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-    .log-top .lamt{font:700 1rem "DM Mono",monospace}
-    .log-top .ldate{color:var(--muted);font:500 .72rem "DM Mono",monospace}
-    .log-mid{font-size:.82rem}
-    .log-mid .lprov{font-weight:700}
-    .log-mid .ldesc{color:var(--muted)}
-    .badge{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:20px;font:600 .64rem "DM Mono",monospace;background:var(--surface-2);color:var(--teal);border:1px solid var(--line)}
-    .log-note{font-size:.72rem;color:var(--muted);font-style:italic}
-    .log-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
-    .reimb{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:.78rem;font-weight:700;color:var(--muted);cursor:pointer}
-    .reimb input{width:22px;height:22px;accent-color:var(--teal);cursor:pointer}
-    .log-row.is-reimbursed{opacity:.55}
-    .log-row.is-reimbursed .lamt{text-decoration:line-through}
-    .btn-ghost{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--muted);min-height:44px;padding:8px 16px;font-size:.76rem;font-weight:700;cursor:pointer}
-    .btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
-    .btn-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-    .btn-row .btn-ghost{flex:1;min-width:140px}
-    .explanation{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
-    .explain-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;border:0;background:transparent;color:var(--ink);padding:15px 18px;cursor:pointer;text-align:left;font-size:.78rem;font-weight:800;min-height:48px}
-    .explain-toggle:hover{color:var(--blue)}
-    .explain-toggle:after{content:"+";flex:0 0 auto;color:var(--orange);font:500 1.15rem/1 "DM Mono",monospace}
-    .explain-toggle[aria-expanded="true"]:after{content:"\2212"}
-    .explain-copy{margin:0;padding:0 18px 18px;color:var(--muted);font-size:.8rem;line-height:1.65}
-    .explain-copy ul{margin:0;padding-left:18px}
-    .explain-copy li{margin-bottom:8px}
-    .explain-copy strong{color:var(--ink)}
-    .footer{display:flex;justify-content:space-between;gap:28px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.68rem}
-    .footer p{margin:0;max-width:79ch}
-    @media(max-width:880px){.page{width:min(100% - 28px,700px)}.intro{grid-template-columns:1fr;gap:15px}.workbench{grid-template-columns:1fr}.inputs{border-radius:22px}.empty,.result-top{border-radius:22px}.plan{grid-template-columns:1fr}}
-    @media(max-width:560px){.page{width:min(100% - 22px,520px)}.intro{padding-bottom:23px}h1{font-size:clamp(2.3rem,13vw,3.75rem)}.intro p{font-size:.94rem}.inputs,.result-top,.roadmap{padding:19px}.duo{grid-template-columns:1fr}.footer{flex-direction:column;gap:8px}}
-  </style>
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-5p">
-/* Theme kit (tranche 5P): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --bg: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-2: #EFEDE8;
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --line: #D9D5CC;
-  --blue: #0D7A6E;
-  --teal: #0D7A6E;
-  --orange: #C44820;
-  --orange-soft: #FBEADD;
-  --orange-ink: #171009;
-  --green: #147C36;
-  --green-soft: #E1F4E6;
-  --shadow: 0 18px 48px rgba(11, 19, 32,.09);
-}
-html[data-theme="light"] .hm-hint { color: #5F636A; background: rgba(196, 72, 32,.08); border-left-color: #C44820; }
-html[data-theme="light"] .hm-hint-btn { background: #FFFFFF; border-color: #C44820; color: #9E3A1A; }
-html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-btn:focus-visible { background: #C44820; color: #FFFFFF; outline-color: #C44820; }
-@media print {
-  html[data-theme="dark"] {
-    --bg: #FAF8F4 !important;
-    --surface: #FFFFFF !important;
-    --surface-2: #EFEDE8 !important;
-    --ink: #0B1320 !important;
-    --muted: #5F636A !important;
-    --line: #D9D5CC !important;
-    --blue: #0D7A6E !important;
-    --teal: #0D7A6E !important;
-    --orange: #C44820 !important;
-    --orange-soft: #FBEADD !important;
-    --orange-ink: #171009 !important;
-    --green: #147C36 !important;
-    --green-soft: #E1F4E6 !important;
-    --shadow: 0 18px 48px rgba(11, 19, 32,.09) !important;
-  }
-}
-</style>
-</head>
-<body>
-  <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-    <a class="back-link" href="/health/" target="_top" aria-label="Back to Honed Proof">← <img class="brand-mark" src="/health/images/honed-proof-logo.png" alt="" width="30" height="30" /><span>Honed Proof</span></a>
-
-    <header class="intro" style="margin-top:18px">
-      <div>
-        <h1>Pay now. <span class="accent">Reimburse yourself later</span> — tax-free.</h1>
-      </div>
-      <p>There's no deadline to reimburse yourself from an HSA. Pay out of pocket today, let the HSA keep growing, and take your money back years from now. The catch: you need the receipts. This vault logs them.</p>
-    </header>
-
-    <section class="workbench" aria-label="HSA receipt vault">
-      <form class="panel inputs" id="hsaForm" novalidate>
-        <div class="section-head"><h2>Log an expense</h2><span class="step">01 / ADD</span></div>
-        <div class="duo">
-          <div class="field">
-            <label for="expDate">Date paid</label>
-            <div class="text-input"><input id="expDate" type="date" required /></div>
-          </div>
-          <div class="field">
-            <label for="expAmount">Amount</label>
-            <div class="money-input"><span>$</span><input id="expAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required aria-label="Amount paid" /></div>
-          </div>
-        </div>
-        <div class="field">
-          <label for="expCategory">Category</label>
-          <div class="select-wrap">
-            <select id="expCategory" aria-label="Expense category">
-              <option value="Medical">Medical</option>
-              <option value="Dental">Dental</option>
-              <option value="Vision">Vision</option>
-              <option value="Pharmacy">Pharmacy</option>
-              <option value="Mental health">Mental health</option>
-              <option value="Other qualified">Other qualified</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label for="expProvider">Provider</label>
-          <div class="text-input"><input id="expProvider" type="text" placeholder="e.g. City Dental Associates" autocomplete="off" /></div>
-        </div>
-        <div class="field">
-          <label for="expDesc">Description</label>
-          <div class="text-input"><input id="expDesc" type="text" placeholder="e.g. crown on molar" autocomplete="off" /></div>
-        </div>
-        <div class="field">
-          <label for="expNote">Receipt note</label>
-          <div class="text-input"><input id="expNote" type="text" placeholder="e.g. photo saved in Drive folder" autocomplete="off" /></div>
-        </div>
-
-        <button class="calculate" type="submit">Add to vault</button>
-        <p class="hint">Entries save in this browser automatically. Nothing leaves your device — there is no account and no cloud.</p>
-
-        <div class="section-head"><h2>Data</h2><span class="step">02 / MANAGE</span></div>
-        <div class="btn-row" style="margin-top:0">
-          <button class="btn-ghost" id="exportCsv" type="button">Export CSV</button>
-          <button class="btn-ghost" id="clearAll" type="button">Clear all</button>
-        </div>
-      </form>
-
-      <div class="results">
-        <div class="empty" id="emptyState">
-          <div>
-            <h2>Your vault is empty</h2>
-            <p>Log your first qualified expense on the left. It'll show up here with your running totals.</p>
-          </div>
-        </div>
-        <div id="resultState" class="hidden" aria-live="polite">
-          <section class="result-top">
-            <p class="eyebrow">AVAILABLE TO REIMBURSE</p>
-            <p class="target" id="availTotal">$0</p>
-            <p class="target-note" id="availNote"></p>
-          </section>
-          <div class="plan">
-            <section class="plan-block">
-              <h3>Totals</h3>
-              <dl>
-                <dt>Qualified expenses logged</dt><dd id="dLogged">—</dd>
-                <dt>Already reimbursed</dt><dd id="dReimbursed">—</dd>
-                <dt>Available to reimburse</dt><dd id="dAvailable" style="color:var(--teal);font-weight:700">—</dd>
-              </dl>
-            </section>
-            <section class="plan-block nudge">
-              <h3>How the no-deadline rule works</h3>
-              <ul>
-                <li><strong>Pay out of pocket now</strong> and keep the receipt — your HSA balance keeps growing tax-free.</li>
-                <li><strong>Reimburse yourself whenever:</strong> next year, in ten years, in retirement. Under current IRS rules there is no time limit.</li>
-                <li><strong>Keep the actual receipts</strong> somewhere safe. This vault is an index — it can't replace the receipt if the IRS asks.</li>
-                <li><strong>Mark entries reimbursed</strong> as you pay yourself back so your available total stays honest.</li>
-              </ul>
-            </section>
-          </div>
-          <section class="panel roadmap" aria-label="Breakdown by category">
-            <div class="road-head">
-              <div><h2>By category</h2><p>Available to reimburse per category.</p></div>
-            </div>
-            <div id="catBreakdown"></div>
-          </section>
-          <section class="panel roadmap" aria-label="Breakdown by year">
-            <div class="road-head">
-              <div><h2>By year</h2><p>When the expense was paid.</p></div>
-            </div>
-            <div id="yearBreakdown"></div>
-          </section>
-          <section class="panel roadmap" aria-label="Expense log">
-            <div class="road-head">
-              <div><h2>Expense log</h2><p>Newest first. Check &ldquo;Reimbursed&rdquo; when you've paid yourself back.</p></div>
-            </div>
-            <div class="log-list" id="expenseList"></div>
-          </section>
-          <section class="explanation" aria-label="Important notes">
-            <button class="explain-toggle" id="explainToggle" type="button" aria-expanded="false" aria-controls="explainCopy">Important notes</button>
-            <div class="explain-copy hidden" id="explainCopy">
-              <ul>
-                <li><strong>No time limit — for now.</strong> Under current IRS rules there is no deadline to reimburse yourself for qualified HSA expenses. Tax rules can change, so verify before relying on this years from now.</li>
-                <li><strong>Only qualified expenses count.</strong> The expense must be a qualified medical expense incurred <em>after</em> your HSA was established. Expenses from before you opened the HSA don't qualify.</li>
-                <li><strong>This log is an index, not a receipt.</strong> Keep the actual receipts — paper or photos — somewhere safe. If the IRS asks for proof, this log alone won't cut it.</li>
-                <li><strong>Don't confuse this with an FSA.</strong> Flexible Spending Accounts generally have use-it-or-lose-it deadlines. HSAs don't work that way — but only if you keep the records.</li>
-                <li><strong>This is not tax advice.</strong> It's a record-keeping tool. For your situation, talk to a tax professional.</li>
-              </ul>
-            </div>
-          </section>
-        </div>
-      </div>
-    </section>
-
-    <footer class="footer">
-      <p><strong>Honed Proof.</strong> Evidence + Cost = Clarity.</p>
-      <p>Last reviewed: October 2026.</p>
-    </footer>
-  </main>
-
-  <div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Proof provides health information for general purposes only &mdash; not medical advice, diagnosis, or treatment, and not tax advice. Always talk to a qualified health professional about your own care, and a tax professional about your HSA.</div>
-
-  <script>
-  (function () {
-    'use strict';
-    var KEY = 'honedProofHsaVault';
-    var CATS = ['Medical', 'Dental', 'Vision', 'Pharmacy', 'Mental health', 'Other qualified'];
-
-    function $(id) { return document.getElementById(id); }
-    function fmt(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-    function esc(s) {
-      return String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-    function yearOf(d) { return (d && d.length >= 4) ? d.slice(0, 4) : '—'; }
-
-    function load() {
-      try {
-        var raw = localStorage.getItem(KEY);
-        var arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) { return []; }
-    }
-    function save(entries) {
-      try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch (e) { /* storage unavailable */ }
-    }
-
-    function totals(entries) {
-      var logged = 0, reimbursed = 0;
-      for (var i = 0; i < entries.length; i++) {
-        logged += entries[i].amount;
-        if (entries[i].reimbursed) reimbursed += entries[i].amount;
-      }
-      return { logged: logged, reimbursed: reimbursed, available: logged - reimbursed };
-    }
-
-    function render(entries) {
-      var t = totals(entries);
-      var empty = entries.length === 0;
-      $('emptyState').classList.toggle('hidden', !empty);
-      $('resultState').classList.toggle('hidden', empty);
-      if (empty) return;
-
-      $('availTotal').textContent = fmt(t.available);
-      $('availNote').textContent = t.available > 0
-        ? 'Across ' + entries.length + ' logged expense' + (entries.length === 1 ? '' : 's') + ', you could reimburse yourself ' + fmt(t.available) + ' from your HSA today — tax-free.'
-        : 'Everything logged has been reimbursed. Your vault is settled up.';
-
-      $('dLogged').textContent = fmt(t.logged);
-      $('dReimbursed').textContent = fmt(t.reimbursed);
-      $('dAvailable').textContent = fmt(t.available);
-
-      // Category breakdown (available = unreimbursed per category)
-      var ch = '';
-      for (var c = 0; c < CATS.length; c++) {
-        var loggedC = 0, availC = 0, n = 0;
-        for (var i = 0; i < entries.length; i++) {
-          if (entries[i].category === CATS[c]) {
-            loggedC += entries[i].amount; n++;
-            if (!entries[i].reimbursed) availC += entries[i].amount;
-          }
-        }
-        if (n === 0) continue;
-        ch += '<div class="break-row' + (availC === 0 ? ' dim' : '') + '">' +
-          '<span class="bname">' + esc(CATS[c]) + '<small>' + n + ' expense' + (n === 1 ? '' : 's') + '</small></span>' +
-          '<span class="bval">' + fmt(availC) + '</span></div>';
-      }
-      $('catBreakdown').innerHTML = ch || '<p class="hint" style="margin:0">No entries yet.</p>';
-
-      // Year breakdown (available = unreimbursed per year)
-      var years = {};
-      for (var j = 0; j < entries.length; j++) {
-        var y = yearOf(entries[j].date);
-        if (!years[y]) years[y] = { n: 0, avail: 0 };
-        years[y].n++;
-        if (!entries[j].reimbursed) years[y].avail += entries[j].amount;
-      }
-      var ykeys = Object.keys(years).sort().reverse();
-      var yh = '';
-      for (var k = 0; k < ykeys.length; k++) {
-        var yy = years[ykeys[k]];
-        yh += '<div class="break-row' + (yy.avail === 0 ? ' dim' : '') + '">' +
-          '<span class="bname">' + esc(ykeys[k]) + '<small>' + yy.n + ' expense' + (yy.n === 1 ? '' : 's') + '</small></span>' +
-          '<span class="bval">' + fmt(yy.avail) + '</span></div>';
-      }
-      $('yearBreakdown').innerHTML = yh;
-
-      // Expense log, newest first
-      var sorted = entries.slice().sort(function (a, b) {
-        return (b.date || '').localeCompare(a.date || '');
-      });
-      var lh = '';
-      for (var m = 0; m < sorted.length; m++) {
-        var e = sorted[m];
-        var title = esc(e.provider) + (e.desc ? ' <span class="ldesc">— ' + esc(e.desc) + '</span>' : '');
-        lh += '<div class="log-row' + (e.reimbursed ? ' is-reimbursed' : '') + '" data-entry="' + e.id + '">' +
-          '<div class="log-top"><span class="ldate">' + esc(e.date || 'No date') + '</span><span class="lamt">' + fmt(e.amount) + '</span></div>' +
-          '<div class="log-mid"><span class="lprov">' + title + '</span><br /><span class="badge">' + esc(e.category) + '</span></div>' +
-          (e.note ? '<div class="log-note">🧾 ' + esc(e.note) + '</div>' : '') +
-          '<div class="log-actions">' +
-            '<label class="reimb"><input type="checkbox" data-act="reimb"' + (e.reimbursed ? ' checked' : '') + ' /> Reimbursed</label>' +
-            '<button class="btn-ghost" type="button" data-act="remove">Remove</button>' +
-          '</div></div>';
-      }
-      $('expenseList').innerHTML = lh;
-    }
-
-    function bindLog(entries) {
-      $('expenseList').addEventListener('click', function (ev) {
-        var btn = ev.target.closest('[data-act="remove"]');
-        if (!btn) return;
-        var row = btn.closest('.log-row');
-        var id = row.getAttribute('data-entry');
-        for (var i = 0; i < entries.length; i++) {
-          if (String(entries[i].id) === id) { entries.splice(i, 1); break; }
-        }
-        save(entries); render(entries);
-      });
-      $('expenseList').addEventListener('change', function (ev) {
-        var box = ev.target.closest('[data-act="reimb"]');
-        if (!box) return;
-        var row = box.closest('.log-row');
-        var id = row.getAttribute('data-entry');
-        for (var i = 0; i < entries.length; i++) {
-          if (String(entries[i].id) === id) { entries[i].reimbursed = box.checked; break; }
-        }
-        save(entries); render(entries);
-      });
-    }
-
-    function csvCell(v) {
-      var s = String(v == null ? '' : v);
-      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    }
-
-    function doExport(entries) {
-      if (!entries.length) return;
-      var rows = [['Date', 'Provider', 'Description', 'Category', 'Amount', 'Reimbursed', 'Receipt note']];
-      var sorted = entries.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
-      for (var i = 0; i < sorted.length; i++) {
-        var e = sorted[i];
-        rows.push([e.date, e.provider, e.desc, e.category, e.amount.toFixed(2), e.reimbursed ? 'Yes' : 'No', e.note]);
-      }
-      var csv = rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
-      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'hsa-receipt-vault.csv';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    }
-
-    var entries = load();
-
-    $('hsaForm').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var date = $('expDate').value;
-      var amount = parseFloat($('expAmount').value);
-      if (!date) { $('expDate').focus(); return; }
-      if (!isFinite(amount) || amount <= 0) { $('expAmount').focus(); return; }
-      entries.push({
-        id: Date.now() + '-' + Math.floor(Math.random() * 1e6),
-        date: date,
-        provider: $('expProvider').value.trim(),
-        desc: $('expDesc').value.trim(),
-        amount: Math.round(amount * 100) / 100,
-        category: $('expCategory').value,
-        note: $('expNote').value.trim(),
-        reimbursed: false
-      });
-      save(entries);
-      $('expDate').value = ''; $('expAmount').value = '';
-      $('expProvider').value = ''; $('expDesc').value = ''; $('expNote').value = '';
-      $('expCategory').selectedIndex = 0;
-      render(entries);
-      $('resultState').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    $('exportCsv').addEventListener('click', function () { doExport(entries); });
-
-    $('clearAll').addEventListener('click', function () {
-      if (!entries.length) return;
-      if (window.confirm('Delete all ' + entries.length + ' logged expense(s)? This cannot be undone.')) {
-        entries = [];
-        save(entries);
-        render(entries);
-      }
-    });
-
-    $('explainToggle').addEventListener('click', function () {
-      var open = this.getAttribute('aria-expanded') === 'true';
-      this.setAttribute('aria-expanded', open ? 'false' : 'true');
-      $('explainCopy').classList.toggle('hidden', open);
-    });
-
-    bindLog(entries);
-    render(entries);
-  })();
-  </script>
-  <script src="/money/input-hints.js" defer></script>
-</body>
-</html>
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/24d_meqy9_ctw.js" async=""></script><title>HSA Receipt Vault: Track Expenses for Future Reimbursement | Honed Proof</title><meta name="description" content="Log HSA-qualified medical expenses for future tax-free reimbursement — no deadline under current IRS rules. Free tracker; data stays in your browser."/><link rel="canonical" href="https://honedsignal.com/health/hsa-receipt-vault/"/><meta property="og:title" content="HSA Receipt Vault: Track Expenses for Future Reimbursement | Honed Proof"/><meta property="og:description" content="Log HSA-qualified medical expenses for future tax-free reimbursement — no deadline under current IRS rules. Free tracker; data stays in your browser."/><meta property="og:image" content="https://honedsignal.com/health/images/honed-proof-og.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="HSA Receipt Vault: Track Expenses for Future Reimbursement | Honed Proof"/><meta name="twitter:description" content="Log HSA-qualified medical expenses for future tax-free reimbursement — no deadline under current IRS rules. Free tracker; data stays in your browser."/><meta name="twitter:image" content="https://honedsignal.com/health/images/honed-proof-og.png"/><meta name="twitter:image:width" content="1200"/><meta name="twitter:image:height" content="630"/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="stone" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Signal" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Signal</h3></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/reports/">Reports</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/">Money</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Tools</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/ai-tools/">AI Tools</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_7ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_7ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark · Gothic</span></label></div></div></div><a class="astryx-button x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x16bblx1 x1wfwxd8 x13aywxo x1n2onr6 x3nfvp2 x6s0dn4 xl56j7k x1txdalj xce4md1 xrrkdod x1jxw6zd xjb2p0i xcr08ib x1kq96og x1e4wzip xuxw1ft xeuugli x193iq5w x1ypdohk x16khyan xrafxwg xrkqygm xuedmi6 x12w9bfk xlr8y92 x7xd7g3 x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr xif6eam x1ocadqd x1ukh9kf xrkptjy xjscm90 x1kec4ew x13r5q6d x1dn949c xw7rim2 xr9xsjc x1bxn267 x1osot8d xbkwwzw x10t12yn x1dn5vsf x1inm0ov x393ysl x11b6s13 x1f78atu x3f84ok x7ngsy6 x10ogxw0 xubczrd x18xnkjv xmvprkv x10lwrn7 x185jm4b x1hl2dhg x3hmg27 x3oybdh xbiifmh xych14d xs6o4ra x15gsocy x158we7d x1gnnqk1 x5lc8pv x29za5g x17c51d2 xj9ilry xc342km x13rsnn2 xng3xce xx61lck x1ylmb6m x1ewilqj x17wrial x1kbggj7 xysjls1" data-variant="primary" data-size="sm" data-elevation="none" data-astryx-pressable="" href="/reports/"><span class="x78zum5 x1iyjqo2 xs83m0k xdl72j9 xkh2ocl x1beo9mf x18qz0cn x1h91t0o xarpa2k x14kbac9 xeuugli xsmms64 x1fjtqre x7b72wb xo0cnzw x1fbdyvt xyna70s x61ux7j xlqkc9d"><span dir="ltr" class="xb3r6kr xlyipyv xeuugli x16pb8o4">Latest Report</span></span><span role="status" aria-live="polite" class="x10l6tqk x1i1rx1s xjm9jq1 xkdpibf x1717udv xb3r6kr xzpqnlu xuxw1ft xng3xce x13vifvy x1o0tod x47corl x87ps6o"></span></a></div></div></nav><div class="hsp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HSA Receipt Vault","applicationCategory":"HealthApplication","operatingSystem":"Any","url":"https://honedsignal.com/health/hsa-receipt-vault/","description":"Log HSA-qualified medical expenses for future tax-free reimbursement, with totals, category and year breakdowns.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><h1 class="astryx-heading x1tgivj0 xcg7oai xfmsba7 x1v68xuy x1lliihq xh015us" data-level="1" data-color="primary"><span>Pay now. <span class="accent">Reimburse yourself later</span> — tax-free.</span></h1><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">There&#x27;s no deadline to reimburse yourself from an HSA. Pay out of pocket today, let the HSA keep growing, and take your money back years from now. The catch: you need the receipts. This vault logs them.</span></div><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a aria-label="Back to Honed Proof" class="back-link" href="/health/" target="_top">← <img alt="" class="brand-mark" height="30" src="/health/images/honed-proof-logo.png" width="30"/><span>Honed Proof</span></a></p></div><div class="hs-raw"><section aria-label="HSA receipt vault" class="workbench">
+<form class="panel inputs" id="hsaForm" novalidate="">
+<div class="section-head"><h2>Log an expense</h2><span class="step">01 / ADD</span></div>
+<div class="duo">
+<div class="field">
+<label for="expDate">Date paid</label>
+<div class="text-input"><input id="expDate" required="" type="date"/></div>
+</div>
+<div class="field">
+<label for="expAmount">Amount</label>
+<div class="money-input"><span>$</span><input aria-label="Amount paid" id="expAmount" inputmode="decimal" min="0.01" placeholder="0.00" required="" step="0.01" type="number"/></div>
+</div>
+</div>
+<div class="field">
+<label for="expCategory">Category</label>
+<div class="select-wrap">
+<select aria-label="Expense category" id="expCategory">
+<option value="Medical">Medical</option>
+<option value="Dental">Dental</option>
+<option value="Vision">Vision</option>
+<option value="Pharmacy">Pharmacy</option>
+<option value="Mental health">Mental health</option>
+<option value="Other qualified">Other qualified</option>
+</select>
+</div>
+</div>
+<div class="field">
+<label for="expProvider">Provider</label>
+<div class="text-input"><input autocomplete="off" id="expProvider" placeholder="e.g. City Dental Associates" type="text"/></div>
+</div>
+<div class="field">
+<label for="expDesc">Description</label>
+<div class="text-input"><input autocomplete="off" id="expDesc" placeholder="e.g. crown on molar" type="text"/></div>
+</div>
+<div class="field">
+<label for="expNote">Receipt note</label>
+<div class="text-input"><input autocomplete="off" id="expNote" placeholder="e.g. photo saved in Drive folder" type="text"/></div>
+</div>
+<button class="calculate" type="submit">Add to vault</button>
+<p class="hint">Entries save in this browser automatically. Nothing leaves your device — there is no account and no cloud.</p>
+<div class="section-head"><h2>Data</h2><span class="step">02 / MANAGE</span></div>
+<div class="btn-row" style="margin-top:0">
+<button class="btn-ghost" id="exportCsv" type="button">Export CSV</button>
+<button class="btn-ghost" id="clearAll" type="button">Clear all</button>
+</div>
+</form>
+<div class="results">
+<div class="empty" id="emptyState">
+<div>
+<h2>Your vault is empty</h2>
+<p>Log your first qualified expense on the left. It'll show up here with your running totals.</p>
+</div>
+</div>
+<div aria-live="polite" class="hidden" id="resultState">
+<section class="result-top">
+<p class="eyebrow">AVAILABLE TO REIMBURSE</p>
+<p class="target" id="availTotal">$0</p>
+<p class="target-note" id="availNote"></p>
+</section>
+<div class="plan">
+<section class="plan-block">
+<h3>Totals</h3>
+<dl>
+<dt>Qualified expenses logged</dt><dd id="dLogged">—</dd>
+<dt>Already reimbursed</dt><dd id="dReimbursed">—</dd>
+<dt>Available to reimburse</dt><dd id="dAvailable" style="color:var(--teal);font-weight:700">—</dd>
+</dl>
+</section>
+<section class="plan-block nudge">
+<h3>How the no-deadline rule works</h3>
+<ul>
+<li><strong>Pay out of pocket now</strong> and keep the receipt — your HSA balance keeps growing tax-free.</li>
+<li><strong>Reimburse yourself whenever:</strong> next year, in ten years, in retirement. Under current IRS rules there is no time limit.</li>
+<li><strong>Keep the actual receipts</strong> somewhere safe. This vault is an index — it can't replace the receipt if the IRS asks.</li>
+<li><strong>Mark entries reimbursed</strong> as you pay yourself back so your available total stays honest.</li>
+</ul>
+</section>
+</div>
+<section aria-label="Breakdown by category" class="panel roadmap">
+<div class="road-head">
+<div><h2>By category</h2><p>Available to reimburse per category.</p></div>
+</div>
+<div id="catBreakdown"></div>
+</section>
+<section aria-label="Breakdown by year" class="panel roadmap">
+<div class="road-head">
+<div><h2>By year</h2><p>When the expense was paid.</p></div>
+</div>
+<div id="yearBreakdown"></div>
+</section>
+<section aria-label="Expense log" class="panel roadmap">
+<div class="road-head">
+<div><h2>Expense log</h2><p>Newest first. Check “Reimbursed” when you've paid yourself back.</p></div>
+</div>
+<div class="log-list" id="expenseList"></div>
+</section>
+<section aria-label="Important notes" class="explanation">
+<button aria-controls="explainCopy" aria-expanded="false" class="explain-toggle" id="explainToggle" type="button">Important notes</button>
+<div class="explain-copy hidden" id="explainCopy">
+<ul>
+<li><strong>No time limit — for now.</strong> Under current IRS rules there is no deadline to reimburse yourself for qualified HSA expenses. Tax rules can change, so verify before relying on this years from now.</li>
+<li><strong>Only qualified expenses count.</strong> The expense must be a qualified medical expense incurred <em>after</em> your HSA was established. Expenses from before you opened the HSA don't qualify.</li>
+<li><strong>This log is an index, not a receipt.</strong> Keep the actual receipts — paper or photos — somewhere safe. If the IRS asks for proof, this log alone won't cut it.</li>
+<li><strong>Don't confuse this with an FSA.</strong> Flexible Spending Accounts generally have use-it-or-lose-it deadlines. HSAs don't work that way — but only if you keep the records.</li>
+<li><strong>This is not tax advice.</strong> It's a record-keeping tool. For your situation, talk to a tax professional.</li>
+</ul>
+</div>
+</section>
+</div>
+</div>
+</section></div><div><p class="hs-p"><strong>Honed Proof.</strong> Evidence + Cost = Clarity.</p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Last reviewed: October 2026.</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment, and not tax advice. Always talk to a qualified health professional about your own care, and a tax professional about your HSA.</span></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x6s0dn4 x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx x2mo6ok xt0psk2 xh015us" data-type="body" data-color="primary">Honed Signal</span><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">No hype. No noise.</span></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Content is for informational and educational purposes only and does not constitute investment advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/standards/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Standards &amp; Corrections</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/sift/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">SIFT Method</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/terms/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Terms</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/accessibility/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Accessibility</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Research by Muse • Edited by Freddie Avalos • Artwork by Muse</span><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">© 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"SiteThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/24d_meqy9_ctw.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"SiteHeader\"]\n1e:\"ViewportBoundary\"\n1f:I[97367,[\"$2\"],\"$1e\"]\n21:\"MetadataBoundary\"\n22:I[97367,[\"$2\"],\"$21\"]\n23:\"$Sreact.suspense\"\n25:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HC[\"/\",\"\"]\n19:X\n1c:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":\"$L1d\",\"p\":false,\"v\":null}}]]\n1a:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"hsa-receipt-vault\",\"s\":[\"er-vs-urgent-care-guide\",\"whats-new-in-medicine\"]},\"h\":512,\"d\":{\"r\":\"$L1b\",\"p\":false,\"v\":\"$19\"},\"c\":\"$Q1c\"}]]\n17:[[\"children\",{\"s\":\"health\",\"h\":512,\"d\":{\"r\":\"$L18\",\"p\":false,\"v\":\"$19\"},\"c\":\"$Q1a\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"(site)\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],\"$L14\",\"$L15\"]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],\"$L16\"]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"health\",\"hsa-receipt-vault\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1f\",null,{\"children\":\"$L20\"}],[\"$\",\"$L22\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$23\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L24\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$25\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"hcvVNiKNH-3Z51J3E69Nn\"}\n"])</script><script>self.__next_f.push([1,"26:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"SiteFooter\"]\n28:I[97367,[\"$2\"],\"OutletBoundary\"]\n14:[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}]\n15:[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]\n16:[\"$\",\"$L26\",null,{}]\n18:[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]\n1b:[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]\n1d:[\"$\",\"$1\",\"c\",{\"children\":[\"$L27\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/24d_meqy9_ctw.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L28\",null,{\"children\":[\"$\",\"$23\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@29\"}]}]]}]\n"])</script><script>self.__next_f.push([1,"2a:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n2b:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n2c:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n19:C\n2d:T14f7,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"HSA receipt vault\" class=\"workbench\"\u003e\n\u003cform class=\"panel inputs\" id=\"hsaForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eLog an expense\u003c/h2\u003e\u003cspan class=\"step\"\u003e01 / ADD\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"duo\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expDate\"\u003eDate paid\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput id=\"expDate\" required=\"\" type=\"date\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expAmount\"\u003eAmount\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Amount paid\" id=\"expAmount\" inputmode=\"decimal\" min=\"0.01\" placeholder=\"0.00\" required=\"\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expCategory\"\u003eCategory\u003c/label\u003e\n\u003cdiv class=\"select-wrap\"\u003e\n\u003cselect aria-label=\"Expense category\" id=\"expCategory\"\u003e\n\u003coption value=\"Medical\"\u003eMedical\u003c/option\u003e\n\u003coption value=\"Dental\"\u003eDental\u003c/option\u003e\n\u003coption value=\"Vision\"\u003eVision\u003c/option\u003e\n\u003coption value=\"Pharmacy\"\u003ePharmacy\u003c/option\u003e\n\u003coption value=\"Mental health\"\u003eMental health\u003c/option\u003e\n\u003coption value=\"Other qualified\"\u003eOther qualified\u003c/option\u003e\n\u003c/select\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expProvider\"\u003eProvider\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"expProvider\" placeholder=\"e.g. City Dental Associates\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expDesc\"\u003eDescription\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"expDesc\" placeholder=\"e.g. crown on molar\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expNote\"\u003eReceipt note\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"expNote\" placeholder=\"e.g. photo saved in Drive folder\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eAdd to vault\u003c/button\u003e\n\u003cp class=\"hint\"\u003eEntries save in this browser automatically. Nothing leaves your device — there is no account and no cloud.\u003c/p\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eData\u003c/h2\u003e\u003cspan class=\"step\"\u003e02 / MANAGE\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"btn-row\" style=\"margin-top:0\"\u003e\n\u003cbutton class=\"btn-ghost\" id=\"exportCsv\" type=\"button\"\u003eExport CSV\u003c/button\u003e\n\u003cbutton class=\"btn-ghost\" id=\"clearAll\" type=\"button\"\u003eClear all\u003c/button\u003e\n\u003c/div\u003e\n\u003c/form\u003e\n\u003cdiv class=\"results\"\u003e\n\u003cdiv class=\"empty\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003ch2\u003eYour vault is empty\u003c/h2\u003e\n\u003cp\u003eLog your first qualified expense on the left. It'll show up here with your running totals.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"hidden\" id=\"resultState\"\u003e\n\u003csection class=\"result-top\"\u003e\n\u003cp class=\"eyebrow\"\u003eAVAILABLE TO REIMBURSE\u003c/p\u003e\n\u003cp class=\"target\" id=\"availTotal\"\u003e$0\u003c/p\u003e\n\u003cp class=\"target-note\" id=\"availNote\"\u003e\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv class=\"plan\"\u003e\n\u003csection class=\"plan-block\"\u003e\n\u003ch3\u003eTotals\u003c/h3\u003e\n\u003cdl\u003e\n\u003cdt\u003eQualified expenses logged\u003c/dt\u003e\u003cdd id=\"dLogged\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eAlready reimbursed\u003c/dt\u003e\u003cdd id=\"dReimbursed\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eAvailable to reimburse\u003c/dt\u003e\u003cdd id=\"dAvailable\" style=\"color:var(--teal);font-weight:700\"\u003e—\u003c/dd\u003e\n\u003c/dl\u003e\n\u003c/section\u003e\n\u003csection class=\"plan-block nudge\"\u003e\n\u003ch3\u003eHow the no-deadline rule works\u003c/h3\u003e\n\u003cul\u003e\n\u003cli\u003e\u003cstrong\u003ePay out of pocket now\u003c/strong\u003e and keep the receipt — your HSA balance keeps growing tax-free.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eReimburse yourself whenever:\u003c/strong\u003e next year, in ten years, in retirement. Under current IRS rules there is no time limit.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eKeep the actual receipts\u003c/strong\u003e somewhere safe. This vault is an index — it can't replace the receipt if the IRS asks.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eMark entries reimbursed\u003c/strong\u003e as you pay yourself back so your available total stays honest.\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003csection aria-label=\"Breakdown by category\" class=\"panel roadmap\"\u003e\n\u003cdiv class=\"road-head\"\u003e\n\u003cdiv\u003e\u003ch2\u003eBy category\u003c/h2\u003e\u003cp\u003eAvailable to reimburse per category.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv id=\"catBreakdown\"\u003e\u003c/div\u003e\n\u003c/section\u003e\n\u003csection aria-label=\"Breakdown by year\" class=\"panel roadmap\"\u003e\n\u003cdiv class=\"road-head\"\u003e\n\u003cdiv\u003e\u003ch2\u003eBy year\u003c/h2\u003e\u003cp\u003eWhen the expense was paid.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv id=\"yearBreakdown\"\u003e\u003c/div\u003e\n\u003c/section\u003e\n\u003csection aria-label=\"Expense log\" class=\"panel roadmap\"\u003e\n\u003cdiv class=\"road-head\"\u003e\n\u003cdiv\u003e\u003ch2\u003eExpense log\u003c/h2\u003e\u003cp\u003eNewest first. Check “Reimbursed” when you've paid yourself back.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"log-list\" id=\"expenseList\"\u003e\u003c/div\u003e\n\u003c/section\u003e\n\u003csection aria-label=\"Important notes\" class=\"explanation\"\u003e\n\u003cbutton aria-controls=\"explainCopy\" aria-expanded=\"false\" class=\"explain-toggle\" id=\"explainToggle\" type=\"button\"\u003eImportant notes\u003c/button\u003e\n\u003cdiv class=\"explain-copy hidden\" id=\"explainCopy\"\u003e\n\u003cul\u003e\n\u003cli\u003e\u003cstrong\u003eNo time limit — for now.\u003c/strong\u003e Under current IRS rules there is no deadline to reimburse yourself for qualified HSA expenses. Tax rules can change, so verify before relying on this years from now.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eOnly qualified expenses count.\u003c/strong\u003e The expense must be a qualified medical expense incurred \u003cem\u003eafter\u003c/em\u003e your HSA was established. Expenses from before you opened the HSA don't qualify.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eThis log is an index, not a receipt.\u003c/strong\u003e Keep the actual receipts — paper or photos — somewhere safe. If the IRS asks for proof, this log alone won't cut it.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eDon't confuse this with an FSA.\u003c/strong\u003e Flexible Spending Accounts generally have use-it-or-lose-it deadlines. HSAs don't work that way — but only if you keep the records.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eThis is not tax advice.\u003c/strong\u003e It's a record-keeping tool. For your situation, talk to a tax professional.\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"27:[\"$\",\"div\",null,{\"className\":\"hsp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\\"name\\\":\\\"HSA Receipt Vault\\\",\\\"applicationCategory\\\":\\\"HealthApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\\"url\\\":\\\"https://honedsignal.com/health/hsa-receipt-vault/\\\",\\\"description\\\":\\\"Log HSA-qualified medical expenses for future tax-free reimbursement, with totals, category and year breakdowns.\\\",\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\"}}],null,[\"$\",\"$L2a\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"$L2b\",\"0\",{\"level\":1,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Pay now. \u003cspan class=\\\"accent\\\"\u003eReimburse yourself later\u003c/span\u003e — tax-free.\"}}]}],[\"$\",\"$L2c\",\"1\",{\"children\":\"There's no deadline to reimburse yourself from an HSA. Pay out of pocket today, let the HSA keep growing, and take your money back years from now. The catch: you need the receipts. This vault logs them.\"}]]}],null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Back to Honed Proof\\\" class=\\\"back-link\\\" href=\\\"/health/\\\" target=\\\"_top\\\"\u003e← \u003cimg alt=\\\"\\\" class=\\\"brand-mark\\\" height=\\\"30\\\" src=\\\"/health/images/honed-proof-logo.png\\\" width=\\\"30\\\"/\u003e\u003cspan\u003eHoned Proof\u003c/span\u003e\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$2d\"}}],\"$L2e\",\"$L2f\",\"$L30\"]}]]}],\"$L31\"]}],\"$L32\"]}]\n"])</script><script>self.__next_f.push([1,"33:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n34:I[25527,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"HealthWiring\"]\n2e:[\"$\",\"div\",\"2\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003cstrong\u003eHoned Proof.\u003c/strong\u003e Evidence + Cost = Clarity.\u003c/p\u003e\"}}]\n2f:[\"$\",\"$L2c\",\"3\",{\"children\":\"Last reviewed: October 2026.\"}]\n30:[\"$\",\"$L2c\",\"4\",{\"children\":\"Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment, and not tax advice. Always talk to a qualified health professional about your own care, and a tax professional about your HSA.\"}]\n31:[\"$\",\"$L33\",null,{}]\n35:T14f7,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"HSA receipt vault\" class=\"workbench\"\u003e\n\u003cform class=\"panel inputs\" id=\"hsaForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eLog an expense\u003c/h2\u003e\u003cspan class=\"step\"\u003e01 / ADD\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"duo\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expDate\"\u003eDate paid\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput id=\"expDate\" required=\"\" type=\"date\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expAmount\"\u003eAmount\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Amount paid\" id=\"expAmount\" inputmode=\"decimal\" min=\"0.01\" placeholder=\"0.00\" required=\"\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expCategory\"\u003eCategory\u003c/label\u003e\n\u003cdiv class=\"select-wrap\"\u003e\n\u003cselect aria-label=\"Expense category\" id=\"expCategory\"\u003e\n\u003coption value=\"Medical\"\u003eMedical\u003c/option\u003e\n\u003coption value=\"Dental\"\u003eDental\u003c/option\u003e\n\u003coption value=\"Vision\"\u003eVision\u003c/option\u003e\n\u003coption value=\"Pharmacy\"\u003ePharmacy\u003c/option\u003e\n\u003coption value=\"Mental health\"\u003eMental health\u003c/option\u003e\n\u003coption value=\"Other qualified\"\u003eOther qualified\u003c/option\u003e\n\u003c/select\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expProvider\"\u003eProvider\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"expProvider\" placeholder=\"e.g. City Dental Associates\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expDesc\"\u003eDescription\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"expDesc\" placeholder=\"e.g. crown on molar\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"expNote\"\u003eReceipt note\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"expNote\" placeholder=\"e.g. photo saved in Drive folder\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eAdd to vault\u003c/button\u003e\n\u003cp class=\"hint\"\u003eEntries save in this browser automatically. Nothing leaves your device — there is no account and no cloud.\u003c/p\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eData\u003c/h2\u003e\u003cspan class=\"step\"\u003e02 / MANAGE\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"btn-row\" style=\"margin-top:0\"\u003e\n\u003cbutton class=\"btn-ghost\" id=\"exportCsv\" type=\"button\"\u003eExport CSV\u003c/button\u003e\n\u003cbutton class=\"btn-ghost\" id=\"clearAll\" type=\"button\"\u003eClear all\u003c/button\u003e\n\u003c/div\u003e\n\u003c/form\u003e\n\u003cdiv class=\"results\"\u003e\n\u003cdiv class=\"empty\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003ch2\u003eYour vault is empty\u003c/h2\u003e\n\u003cp\u003eLog your first qualified expense on the left. It'll show up here with your running totals.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"hidden\" id=\"resultState\"\u003e\n\u003csection class=\"result-top\"\u003e\n\u003cp class=\"eyebrow\"\u003eAVAILABLE TO REIMBURSE\u003c/p\u003e\n\u003cp class=\"target\" id=\"availTotal\"\u003e$0\u003c/p\u003e\n\u003cp class=\"target-note\" id=\"availNote\"\u003e\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv class=\"plan\"\u003e\n\u003csection class=\"plan-block\"\u003e\n\u003ch3\u003eTotals\u003c/h3\u003e\n\u003cdl\u003e\n\u003cdt\u003eQualified expenses logged\u003c/dt\u003e\u003cdd id=\"dLogged\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eAlready reimbursed\u003c/dt\u003e\u003cdd id=\"dReimbursed\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eAvailable to reimburse\u003c/dt\u003e\u003cdd id=\"dAvailable\" style=\"color:var(--teal);font-weight:700\"\u003e—\u003c/dd\u003e\n\u003c/dl\u003e\n\u003c/section\u003e\n\u003csection class=\"plan-block nudge\"\u003e\n\u003ch3\u003eHow the no-deadline rule works\u003c/h3\u003e\n\u003cul\u003e\n\u003cli\u003e\u003cstrong\u003ePay out of pocket now\u003c/strong\u003e and keep the receipt — your HSA balance keeps growing tax-free.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eReimburse yourself whenever:\u003c/strong\u003e next year, in ten years, in retirement. Under current IRS rules there is no time limit.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eKeep the actual receipts\u003c/strong\u003e somewhere safe. This vault is an index — it can't replace the receipt if the IRS asks.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eMark entries reimbursed\u003c/strong\u003e as you pay yourself back so your available total stays honest.\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003csection aria-label=\"Breakdown by category\" class=\"panel roadmap\"\u003e\n\u003cdiv class=\"road-head\"\u003e\n\u003cdiv\u003e\u003ch2\u003eBy category\u003c/h2\u003e\u003cp\u003eAvailable to reimburse per category.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv id=\"catBreakdown\"\u003e\u003c/div\u003e\n\u003c/section\u003e\n\u003csection aria-label=\"Breakdown by year\" class=\"panel roadmap\"\u003e\n\u003cdiv class=\"road-head\"\u003e\n\u003cdiv\u003e\u003ch2\u003eBy year\u003c/h2\u003e\u003cp\u003eWhen the expense was paid.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv id=\"yearBreakdown\"\u003e\u003c/div\u003e\n\u003c/section\u003e\n\u003csection aria-label=\"Expense log\" class=\"panel roadmap\"\u003e\n\u003cdiv class=\"road-head\"\u003e\n\u003cdiv\u003e\u003ch2\u003eExpense log\u003c/h2\u003e\u003cp\u003eNewest first. Check “Reimbursed” when you've paid yourself back.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"log-list\" id=\"expenseList\"\u003e\u003c/div\u003e\n\u003c/section\u003e\n\u003csection aria-label=\"Important notes\" class=\"explanation\"\u003e\n\u003cbutton aria-controls=\"explainCopy\" aria-expanded=\"false\" class=\"explain-toggle\" id=\"explainToggle\" type=\"button\"\u003eImportant notes\u003c/button\u003e\n\u003cdiv class=\"explain-copy hidden\" id=\"explainCopy\"\u003e\n\u003cul\u003e\n\u003cli\u003e\u003cstrong\u003eNo time limit — for now.\u003c/strong\u003e Under current IRS rules there is no deadline to reimburse yourself for qualified HSA expenses. Tax rules can change, so verify before relying on this years from now.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eOnly qualified expenses count.\u003c/strong\u003e The expense must be a qualified medical expense incurred \u003cem\u003eafter\u003c/em\u003e your HSA was established. Expenses from before you opened the HSA don't qualify.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eThis log is an index, not a receipt.\u003c/strong\u003e Keep the actual receipts — paper or photos — somewhere safe. If the IRS asks for proof, this log alone won't cut it.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eDon't confuse this with an FSA.\u003c/strong\u003e Flexible Spending Accounts generally have use-it-or-lose-it deadlines. HSAs don't work that way — but only if you keep the records.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eThis is not tax advice.\u003c/strong\u003e It's a record-keeping tool. For your situation, talk to a tax professional.\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"36:T218a,"])</script><script>self.__next_f.push([1,"\n  (function () {\n    'use strict';\n    var KEY = 'honedProofHsaVault';\n    var CATS = ['Medical', 'Dental', 'Vision', 'Pharmacy', 'Mental health', 'Other qualified'];\n\n    function $(id) { return document.getElementById(id); }\n    function fmt(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }\n    function esc(s) {\n      return String(s == null ? '' : s)\n        .replace(/\u0026/g, '\u0026amp;').replace(/\u003c/g, '\u0026lt;').replace(/\u003e/g, '\u0026gt;')\n        .replace(/\"/g, '\u0026quot;').replace(/'/g, '\u0026#39;');\n    }\n    function yearOf(d) { return (d \u0026\u0026 d.length \u003e= 4) ? d.slice(0, 4) : '—'; }\n\n    function load() {\n      try {\n        var raw = localStorage.getItem(KEY);\n        var arr = raw ? JSON.parse(raw) : [];\n        return Array.isArray(arr) ? arr : [];\n      } catch (e) { return []; }\n    }\n    function save(entries) {\n      try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch (e) { /* storage unavailable */ }\n    }\n\n    function totals(entries) {\n      var logged = 0, reimbursed = 0;\n      for (var i = 0; i \u003c entries.length; i++) {\n        logged += entries[i].amount;\n        if (entries[i].reimbursed) reimbursed += entries[i].amount;\n      }\n      return { logged: logged, reimbursed: reimbursed, available: logged - reimbursed };\n    }\n\n    function render(entries) {\n      var t = totals(entries);\n      var empty = entries.length === 0;\n      $('emptyState').classList.toggle('hidden', !empty);\n      $('resultState').classList.toggle('hidden', empty);\n      if (empty) return;\n\n      $('availTotal').textContent = fmt(t.available);\n      $('availNote').textContent = t.available \u003e 0\n        ? 'Across ' + entries.length + ' logged expense' + (entries.length === 1 ? '' : 's') + ', you could reimburse yourself ' + fmt(t.available) + ' from your HSA today — tax-free.'\n        : 'Everything logged has been reimbursed. Your vault is settled up.';\n\n      $('dLogged').textContent = fmt(t.logged);\n      $('dReimbursed').textContent = fmt(t.reimbursed);\n      $('dAvailable').textContent = fmt(t.available);\n\n      // Category breakdown (available = unreimbursed per category)\n      var ch = '';\n      for (var c = 0; c \u003c CATS.length; c++) {\n        var loggedC = 0, availC = 0, n = 0;\n        for (var i = 0; i \u003c entries.length; i++) {\n          if (entries[i].category === CATS[c]) {\n            loggedC += entries[i].amount; n++;\n            if (!entries[i].reimbursed) availC += entries[i].amount;\n          }\n        }\n        if (n === 0) continue;\n        ch += '\u003cdiv class=\"break-row' + (availC === 0 ? ' dim' : '') + '\"\u003e' +\n          '\u003cspan class=\"bname\"\u003e' + esc(CATS[c]) + '\u003csmall\u003e' + n + ' expense' + (n === 1 ? '' : 's') + '\u003c/small\u003e\u003c/span\u003e' +\n          '\u003cspan class=\"bval\"\u003e' + fmt(availC) + '\u003c/span\u003e\u003c/div\u003e';\n      }\n      $('catBreakdown').innerHTML = ch || '\u003cp class=\"hint\" style=\"margin:0\"\u003eNo entries yet.\u003c/p\u003e';\n\n      // Year breakdown (available = unreimbursed per year)\n      var years = {};\n      for (var j = 0; j \u003c entries.length; j++) {\n        var y = yearOf(entries[j].date);\n        if (!years[y]) years[y] = { n: 0, avail: 0 };\n        years[y].n++;\n        if (!entries[j].reimbursed) years[y].avail += entries[j].amount;\n      }\n      var ykeys = Object.keys(years).sort().reverse();\n      var yh = '';\n      for (var k = 0; k \u003c ykeys.length; k++) {\n        var yy = years[ykeys[k]];\n        yh += '\u003cdiv class=\"break-row' + (yy.avail === 0 ? ' dim' : '') + '\"\u003e' +\n          '\u003cspan class=\"bname\"\u003e' + esc(ykeys[k]) + '\u003csmall\u003e' + yy.n + ' expense' + (yy.n === 1 ? '' : 's') + '\u003c/small\u003e\u003c/span\u003e' +\n          '\u003cspan class=\"bval\"\u003e' + fmt(yy.avail) + '\u003c/span\u003e\u003c/div\u003e';\n      }\n      $('yearBreakdown').innerHTML = yh;\n\n      // Expense log, newest first\n      var sorted = entries.slice().sort(function (a, b) {\n        return (b.date || '').localeCompare(a.date || '');\n      });\n      var lh = '';\n      for (var m = 0; m \u003c sorted.length; m++) {\n        var e = sorted[m];\n        var title = esc(e.provider) + (e.desc ? ' \u003cspan class=\"ldesc\"\u003e— ' + esc(e.desc) + '\u003c/span\u003e' : '');\n        lh += '\u003cdiv class=\"log-row' + (e.reimbursed ? ' is-reimbursed' : '') + '\" data-entry=\"' + e.id + '\"\u003e' +\n          '\u003cdiv class=\"log-top\"\u003e\u003cspan class=\"ldate\"\u003e' + esc(e.date || 'No date') + '\u003c/span\u003e\u003cspan class=\"lamt\"\u003e' + fmt(e.amount) + '\u003c/span\u003e\u003c/div\u003e' +\n          '\u003cdiv class=\"log-mid\"\u003e\u003cspan class=\"lprov\"\u003e' + title + '\u003c/span\u003e\u003cbr /\u003e\u003cspan class=\"badge\"\u003e' + esc(e.category) + '\u003c/span\u003e\u003c/div\u003e' +\n          (e.note ? '\u003cdiv class=\"log-note\"\u003e🧾 ' + esc(e.note) + '\u003c/div\u003e' : '') +\n          '\u003cdiv class=\"log-actions\"\u003e' +\n            '\u003clabel class=\"reimb\"\u003e\u003cinput type=\"checkbox\" data-act=\"reimb\"' + (e.reimbursed ? ' checked' : '') + ' /\u003e Reimbursed\u003c/label\u003e' +\n            '\u003cbutton class=\"btn-ghost\" type=\"button\" data-act=\"remove\"\u003eRemove\u003c/button\u003e' +\n          '\u003c/div\u003e\u003c/div\u003e';\n      }\n      $('expenseList').innerHTML = lh;\n    }\n\n    function bindLog(entries) {\n      $('expenseList').addEventListener('click', function (ev) {\n        var btn = ev.target.closest('[data-act=\"remove\"]');\n        if (!btn) return;\n        var row = btn.closest('.log-row');\n        var id = row.getAttribute('data-entry');\n        for (var i = 0; i \u003c entries.length; i++) {\n          if (String(entries[i].id) === id) { entries.splice(i, 1); break; }\n        }\n        save(entries); render(entries);\n      });\n      $('expenseList').addEventListener('change', function (ev) {\n        var box = ev.target.closest('[data-act=\"reimb\"]');\n        if (!box) return;\n        var row = box.closest('.log-row');\n        var id = row.getAttribute('data-entry');\n        for (var i = 0; i \u003c entries.length; i++) {\n          if (String(entries[i].id) === id) { entries[i].reimbursed = box.checked; break; }\n        }\n        save(entries); render(entries);\n      });\n    }\n\n    function csvCell(v) {\n      var s = String(v == null ? '' : v);\n      return /[\",\\n]/.test(s) ? '\"' + s.replace(/\"/g, '\"\"') + '\"' : s;\n    }\n\n    function doExport(entries) {\n      if (!entries.length) return;\n      var rows = [['Date', 'Provider', 'Description', 'Category', 'Amount', 'Reimbursed', 'Receipt note']];\n      var sorted = entries.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });\n      for (var i = 0; i \u003c sorted.length; i++) {\n        var e = sorted[i];\n        rows.push([e.date, e.provider, e.desc, e.category, e.amount.toFixed(2), e.reimbursed ? 'Yes' : 'No', e.note]);\n      }\n      var csv = rows.map(function (r) { return r.map(csvCell).join(','); }).join('\\r\\n');\n      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });\n      var a = document.createElement('a');\n      a.href = URL.createObjectURL(blob);\n      a.download = 'hsa-receipt-vault.csv';\n      document.body.appendChild(a);\n      a.click();\n      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);\n    }\n\n    var entries = load();\n\n    $('hsaForm').addEventListener('submit', function (ev) {\n      ev.preventDefault();\n      var date = $('expDate').value;\n      var amount = parseFloat($('expAmount').value);\n      if (!date) { $('expDate').focus(); return; }\n      if (!isFinite(amount) || amount \u003c= 0) { $('expAmount').focus(); return; }\n      entries.push({\n        id: Date.now() + '-' + Math.floor(Math.random() * 1e6),\n        date: date,\n        provider: $('expProvider').value.trim(),\n        desc: $('expDesc').value.trim(),\n        amount: Math.round(amount * 100) / 100,\n        category: $('expCategory').value,\n        note: $('expNote').value.trim(),\n        reimbursed: false\n      });\n      save(entries);\n      $('expDate').value = ''; $('expAmount').value = '';\n      $('expProvider').value = ''; $('expDesc').value = ''; $('expNote').value = '';\n      $('expCategory').selectedIndex = 0;\n      render(entries);\n      $('resultState').scrollIntoView({ behavior: 'smooth', block: 'start' });\n    });\n\n    $('exportCsv').addEventListener('click', function () { doExport(entries); });\n\n    $('clearAll').addEventListener('click', function () {\n      if (!entries.length) return;\n      if (window.confirm('Delete all ' + entries.length + ' logged expense(s)? This cannot be undone.')) {\n        entries = [];\n        save(entries);\n        render(entries);\n      }\n    });\n\n    $('explainToggle').addEventListener('click', function () {\n      var open = this.getAttribute('aria-expanded') === 'true';\n      this.setAttribute('aria-expanded', open ? 'false' : 'true');\n      $('explainCopy').classList.toggle('hidden', open);\n    });\n\n    bindLog(entries);\n    render(entries);\n  })();\n  "])</script><script>self.__next_f.push([1,"32:[\"$\",\"$L34\",null,{\"page\":{\"url\":\"/health/hsa-receipt-vault/\",\"title\":\"HSA Receipt Vault: Track Expenses for Future Reimbursement | Honed Proof\",\"description\":\"Log HSA-qualified medical expenses for future tax-free reimbursement — no deadline under current IRS rules. Free tracker; data stays in your browser.\",\"og\":{\"image\":\"https://honedsignal.com/health/images/honed-proof-og.png\",\"image:width\":\"1200\",\"image:height\":\"630\"},\"twitter\":{},\"canonical\":\"https://honedsignal.com/health/hsa-receipt-vault/\",\"tools\":null,\"toc\":null,\"hero\":[{\"type\":\"heading\",\"level\":1,\"html\":\"Pay now. \u003cspan class=\\\"accent\\\"\u003eReimburse yourself later\u003c/span\u003e — tax-free.\"},{\"type\":\"para\",\"html\":\"There's no deadline to reimburse yourself from an HSA. Pay out of pocket today, let the HSA keep growing, and take your money back years from now. The catch: you need the receipts. This vault logs them.\"}],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Back to Honed Proof\\\" class=\\\"back-link\\\" href=\\\"/health/\\\" target=\\\"_top\\\"\u003e← \u003cimg alt=\\\"\\\" class=\\\"brand-mark\\\" height=\\\"30\\\" src=\\\"/health/images/honed-proof-logo.png\\\" width=\\\"30\\\"/\u003e\u003cspan\u003eHoned Proof\u003c/span\u003e\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"$35\"},{\"type\":\"para\",\"html\":\"\u003cstrong\u003eHoned Proof.\u003c/strong\u003e Evidence + Cost = Clarity.\"},{\"type\":\"para\",\"html\":\"Last reviewed: October 2026.\"},{\"type\":\"para\",\"html\":\"Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment, and not tax advice. Always talk to a qualified health professional about your own care, and a tax professional about your HSA.\"}],\"images\":[\"/health/images/honed-proof-logo.png\",\"/health/images/honed-proof-og.png\"],\"scripts\":[\"$36\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\\"name\\\":\\\"HSA Receipt Vault\\\",\\\"applicationCategory\\\":\\\"HealthApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\\"url\\\":\\\"https://honedsignal.com/health/hsa-receipt-vault/\\\",\\\"description\\\":\\\"Log HSA-qualified medical expenses for future tax-free reimbursement, with totals, category and year breakdowns.\\\",\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\",\"printCss\":null,\"printCssDropped\":1,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\",\"/money/input-hints.js\"],\"inputHints\":true}}]\n"])</script><script>self.__next_f.push([1,"20:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"24:[[\"$\",\"title\",\"0\",{\"children\":\"HSA Receipt Vault: Track Expenses for Future Reimbursement | Honed Proof\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Log HSA-qualified medical expenses for future tax-free reimbursement — no deadline under current IRS rules. Free tracker; data stays in your browser.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/health/hsa-receipt-vault/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"HSA Receipt Vault: Track Expenses for Future Reimbursement | Honed Proof\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Log HSA-qualified medical expenses for future tax-free reimbursement — no deadline under current IRS rules. Free tracker; data stays in your browser.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:image\",\"content\":\"https://honedsignal.com/health/images/honed-proof-og.png\"}],[\"$\",\"meta\",\"6\",{\"property\":\"og:image:width\",\"content\":\"1200\"}],[\"$\",\"meta\",\"7\",{\"property\":\"og:image:height\",\"content\":\"630\"}],[\"$\",\"meta\",\"8\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"9\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"10\",{\"name\":\"twitter:title\",\"content\":\"HSA Receipt Vault: Track Expenses for Future Reimbursement | Honed Proof\"}],[\"$\",\"meta\",\"11\",{\"name\":\"twitter:description\",\"content\":\"Log HSA-qualified medical expenses for future tax-free reimbursement — no deadline under current IRS rules. Free tracker; data stays in your browser.\"}],[\"$\",\"meta\",\"12\",{\"name\":\"twitter:image\",\"content\":\"https://honedsignal.com/health/images/honed-proof-og.png\"}],[\"$\",\"meta\",\"13\",{\"name\":\"twitter:image:width\",\"content\":\"1200\"}],[\"$\",\"meta\",\"14\",{\"name\":\"twitter:image:height\",\"content\":\"630\"}]]\n"])</script><script>self.__next_f.push([1,"29:null\n"])</script></body></html>

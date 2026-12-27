@@ -1,424 +1,121 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="icon" type="image/png" sizes="32x32" href="/health/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/health/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/health/icons/apple-touch-icon.png" />
-  <meta property="og:image" content="https://honedsignal.com/health/images/honed-proof-og.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="Compare the cash/self-pay price against your insurance cost for a medical service. Free comparator from Honed Proof — plain-English results, no signup." />
-  <link rel="canonical" href="https://honedsignal.com/health/cash-vs-insurance-comparator/" />
-  <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Cash vs Insurance Price Comparator","applicationCategory":"HealthApplication","operatingSystem":"Any","url":"https://honedsignal.com/health/cash-vs-insurance-comparator/","description":"Compare a medical service's cash price against your out-of-pocket cost through insurance.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-  </script>
-  <title>Cash vs Insurance: Which Way Is Cheaper? | Honed Proof</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root{--bg:#0b1320;--surface:#121722;--surface-2:#1a2230;--ink:#f5f5f5;--muted:#9aa3b5;--line:#232c3d;--blue:#2ec4b6;--orange:#ff5d2a;--orange-soft:#3b2813;--orange-ink:#171009;--green:#39ff14;--green-soft:#183a16;--teal:#2ec4b6;--shadow:0 10px 30px rgba(0,0,0,.35)}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;background:var(--bg);color:var(--ink);font-family:Manrope,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}
-    .back-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font-size:1rem;font-weight:600;text-decoration:none;text-underline-offset:4px}
-    .back-link:hover,.back-link:focus-visible{color:var(--ink);text-decoration:underline}
-    .back-link .brand-mark{width:30px;height:30px;border-radius:8px;flex:none}
-    .page{width:min(1220px,calc(100% - 40px));margin:0 auto;padding:28px 0 70px}
-    .intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:44px;align-items:end;padding:0 0 31px;border-bottom:1px solid var(--line)}
-    h1{margin:0;max-width:850px;font-size:clamp(2.35rem,5.6vw,5.45rem);line-height:.96;letter-spacing:-.058em;font-weight:800}
-    .accent{color:var(--teal)}
-    .intro p{margin:0 0 7px;color:var(--muted);font-size:clamp(1rem,1.5vw,1.14rem);max-width:37ch}
-    .workbench{display:grid;grid-template-columns:minmax(340px,435px) minmax(0,1fr);align-items:start;gap:22px;margin-top:32px}
-    .panel{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
-    .inputs{padding:25px;border-radius:22px 6px 22px 22px}
-    .section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:22px 0 14px}
-    .section-head:first-child{margin-top:0}
-    .section-head h2{margin:0;font-size:1.03rem;letter-spacing:-.02em}
-    .step{font:500 .7rem "DM Mono",monospace;color:var(--orange)}
-    .field{margin-bottom:12px}
-    .field label{display:block;margin:0 0 5px;color:var(--muted);font-size:.72rem;font-weight:700}
-    .text-input{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-    .text-input:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-    .text-input input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 10px;min-height:44px;font-weight:600}
-    .goal-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .money-input{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);transition:border-color .16s,box-shadow .16s}
-    .money-input:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-    .money-input span{padding-left:10px;color:var(--muted);font:500 .74rem "DM Mono",monospace}
-    .money-input input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 9px 9px 5px;min-height:44px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-    .pct-input{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-    .pct-input:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-    .pct-input input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 5px 9px 10px;min-height:44px;font-weight:700;font-variant-numeric:tabular-nums}
-    .pct-input span{padding-right:10px;color:var(--muted);font:500 .74rem "DM Mono",monospace}
-    input::-webkit-inner-spin-button{-webkit-appearance:none}
-    .calculate{width:100%;margin-top:19px;border:0;border-radius:10px;padding:14px 18px;background:var(--teal);color:#071009;font-weight:800;cursor:pointer;box-shadow:0 6px 0 color-mix(in srgb,var(--teal) 45%,#09200d);transition:transform .1s,box-shadow .1s}
-    .calculate:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--teal) 45%,#09200d)}
-    .ghost{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px 18px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
-    .ghost:hover{color:var(--ink);border-color:var(--blue)}
-    .hint{margin:14px 1px 0;color:var(--muted);font-size:.68rem}
-    .proxy-note{margin:6px 1px 0;color:var(--orange);font-size:.68rem;display:none}
-    .results{min-width:0}
-    .empty{min-height:420px;border:1px dashed var(--line);border-radius:6px 22px 22px 22px;display:grid;place-items:center;text-align:center;padding:38px;background:color-mix(in srgb,var(--surface) 74%,transparent)}
-    .empty h2{margin:0 0 7px;font-size:1.45rem;letter-spacing:-.035em}
-    .empty p{margin:0 auto;color:var(--muted);max-width:40ch}
-    .hidden{display:none!important}
-    .result-top{position:relative;overflow:hidden;padding:30px;border-radius:6px 22px 22px 22px;background:var(--ink);color:var(--bg)}
-    .result-top:after{content:"";position:absolute;width:155px;height:155px;right:-65px;bottom:-72px;border:22px solid var(--teal);border-radius:50%}
-    .eyebrow{margin:0 0 8px;font:500 .68rem "DM Mono",monospace;opacity:.62}
-    .target{position:relative;z-index:1;margin:0;font:500 clamp(2.45rem,5vw,4.4rem)/1 "DM Mono",monospace;letter-spacing:-.065em}
-    .target-note{position:relative;z-index:1;margin:12px 0 0;max-width:52ch;font-size:.85rem;opacity:.72}
-    .versus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-    .vs-card{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:19px;text-align:center}
-    .vs-card.winner{border-color:color-mix(in srgb,var(--teal) 55%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--teal) 55%,transparent)}
-    .vs-card h3{margin:0 0 6px;font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-    .vs-card .amount{margin:0;font:700 1.9rem "DM Mono",monospace;letter-spacing:-.03em}
-    .vs-card.winner .amount{color:var(--teal)}
-    .vs-card p{margin:8px 0 0;font-size:.7rem;color:var(--muted)}
-    .plan{display:grid;grid-template-columns:1.12fr .88fr;gap:10px;margin-top:10px}
-    .plan-block{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:19px}
-    .plan-block h3{margin:0 0 12px;font-size:.9rem}
-    .plan-block dl{display:grid;grid-template-columns:1fr auto;gap:8px 14px;margin:0;font-size:.73rem}
-    .plan-block dt{color:var(--muted)}
-    .plan-block dd{margin:0;font:500 .73rem "DM Mono",monospace;text-align:right}
-    .nudge{background:var(--orange-soft);border-color:color-mix(in srgb,var(--orange) 38%,var(--line))}
-    .nudge ul{margin:0;padding-left:18px;color:var(--muted);font-size:.73rem;line-height:1.7}
-    .nudge li{margin-bottom:6px}
-    .nudge li strong{color:var(--ink)}
-    .explanation{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
-    .explain-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;border:0;background:transparent;color:var(--ink);padding:15px 18px;cursor:pointer;text-align:left;font-size:.78rem;font-weight:800;min-height:44px}
-    .explain-toggle:hover{color:var(--blue)}
-    .explain-toggle:after{content:"+";flex:0 0 auto;color:var(--orange);font:500 1.15rem/1 "DM Mono",monospace}
-    .explain-toggle[aria-expanded="true"]:after{content:"\2212"}
-    .explain-copy{margin:0;padding:0 18px 18px;color:var(--muted);font-size:.8rem;line-height:1.65}
-    .footer{display:flex;justify-content:space-between;gap:28px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.68rem}
-    .footer p{margin:0;max-width:79ch}
-    .print-sheet{display:none}
-    @media(max-width:880px){.page{width:min(100% - 28px,700px)}.intro{grid-template-columns:1fr;gap:15px}.workbench{grid-template-columns:1fr}.inputs{border-radius:22px}.empty,.result-top{border-radius:22px}.plan{grid-template-columns:1fr}}
-    @media(max-width:560px){.page{width:min(100% - 22px,520px)}.intro{padding-bottom:23px}h1{font-size:clamp(2.3rem,13vw,3.75rem)}.intro p{font-size:.94rem}.inputs,.result-top,.roadmap{padding:19px}.goal-fields{grid-template-columns:1fr}.versus{grid-template-columns:1fr}.footer{flex-direction:column;gap:8px}}
-    @media print{
-      .back-link,.intro,.inputs,.footer,.hs-legal,.no-print{display:none!important}
-      body{background:#fff;color:#111}
-      .page{width:100%;padding:0}
-      .workbench{display:block}
-      .print-sheet{display:block;color:#111;font-size:12px}
-      .print-sheet h2{margin:0 0 8px;font-size:18px}
-      .print-sheet table{border-collapse:collapse;width:100%;margin:10px 0}
-      .print-sheet th,.print-sheet td{border:1px solid #999;padding:6px 8px;text-align:left}
-      .print-sheet .ps-note{color:#444;font-size:11px}
-    }
-  </style>
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-5o">
-/* Theme kit (tranche 5O): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --bg: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-2: #EFEDE8;
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --line: #D9D5CC;
-  --blue: #0D7A6E;
-  --teal: #0D7A6E;
-  --orange: #C44820;
-  --orange-soft: #FBEADD;
-  --orange-ink: #171009;
-  --green: #147C36;
-  --green-soft: #E1F4E6;
-  --shadow: 0 18px 48px rgba(11, 19, 32,.09);
-}
-html[data-theme="light"] .hm-hint { color: #5F636A; background: rgba(196, 72, 32,.08); border-left-color: #C44820; }
-html[data-theme="light"] .hm-hint-btn { background: #FFFFFF; border-color: #C44820; color: #9E3A1A; }
-html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-btn:focus-visible { background: #C44820; color: #FFFFFF; outline-color: #C44820; }
-@media print {
-  html[data-theme="dark"] {
-    --bg: #FAF8F4 !important;
-    --surface: #FFFFFF !important;
-    --surface-2: #EFEDE8 !important;
-    --ink: #0B1320 !important;
-    --muted: #5F636A !important;
-    --line: #D9D5CC !important;
-    --blue: #0D7A6E !important;
-    --teal: #0D7A6E !important;
-    --orange: #C44820 !important;
-    --orange-soft: #FBEADD !important;
-    --orange-ink: #171009 !important;
-    --green: #147C36 !important;
-    --green-soft: #E1F4E6 !important;
-    --shadow: 0 18px 48px rgba(11, 19, 32,.09) !important;
-  }
-}
-</style>
-</head>
-<body>
-  <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-    <a class="back-link" href="/health/" target="_top" aria-label="Back to Honed Proof">← <img class="brand-mark" src="/health/images/honed-proof-logo.png" alt="" width="30" height="30" /><span>Honed Proof</span></a>
-
-    <header class="intro" style="margin-top:18px">
-      <div>
-        <h1>Cash <span class="accent">vs</span> insurance: which way is cheaper?</h1>
-      </div>
-      <p>Sometimes paying cash is cheaper than running it through insurance — especially with a high deductible. Compare before you book.</p>
-    </header>
-
-    <section class="workbench" aria-label="Cash versus insurance price comparator">
-      <form class="panel inputs" id="cmpForm" novalidate>
-        <div class="section-head"><h2>The service</h2><span class="step">01 / SERVICE</span></div>
-        <div class="field">
-          <label for="svc">Service / procedure name</label>
-          <div class="text-input"><input id="svc" type="text" placeholder="e.g. MRI of knee" autocomplete="off" /></div>
-        </div>
-        <div class="field">
-          <label for="cashPrice">Cash / self-pay price you were quoted</label>
-          <div class="money-input"><span>$</span><input id="cashPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Cash or self-pay price quoted" /></div>
-        </div>
-
-        <div class="section-head"><h2>Your plan</h2><span class="step">02 / PLAN</span></div>
-        <div class="goal-fields">
-          <div class="field">
-            <label for="remDed">Remaining deductible</label>
-            <div class="money-input"><span>$</span><input id="remDed" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Remaining deductible" /></div>
-          </div>
-          <div class="field">
-            <label for="coins">Coinsurance after deductible</label>
-            <div class="pct-input"><input id="coins" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="20" aria-label="Coinsurance percent after deductible" /><span>%</span></div>
-          </div>
-        </div>
-        <div class="goal-fields">
-          <div class="field">
-            <label for="copay">Copay for this service type (if any)</label>
-            <div class="money-input"><span>$</span><input id="copay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Copay for this service type" /></div>
-          </div>
-          <div class="field">
-            <label for="allowed">Insurer's allowed amount (optional)</label>
-            <div class="money-input"><span>$</span><input id="allowed" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Insurer negotiated allowed amount, optional" /></div>
-          </div>
-        </div>
-        <p class="proxy-note" id="proxyNote">No allowed amount entered — using the cash price as a rough proxy. The real allowed amount may be higher or lower; check your plan's cost estimator.</p>
-
-        <button class="calculate" type="submit">Compare cash vs insurance</button>
-        <button class="ghost no-print" type="button" id="resetBtn">Start over</button>
-        <p class="hint">Your entries are saved in this browser only. Nothing is sent anywhere.</p>
-      </form>
-
-      <div class="results">
-        <div class="empty" id="emptyState">
-          <div>
-            <h2>Enter your numbers to compare</h2>
-            <p>Add the cash price and your plan details, and see which path costs you less out of pocket.</p>
-          </div>
-        </div>
-        <div id="resultState" class="hidden" aria-live="polite">
-          <section class="result-top">
-            <p class="eyebrow" id="verdictEyebrow">VERDICT</p>
-            <p class="target" id="verdictAmount">$0</p>
-            <p class="target-note" id="verdictNote"></p>
-          </section>
-          <div class="versus">
-            <section class="vs-card" id="cashCard" aria-label="Cash path cost">
-              <h3>Pay cash</h3>
-              <p class="amount" id="vsCash">$0</p>
-              <p id="vsCashNote">Self-pay price, no insurance involved.</p>
-            </section>
-            <section class="vs-card" id="insCard" aria-label="Insurance path cost">
-              <h3>Use insurance</h3>
-              <p class="amount" id="vsIns">$0</p>
-              <p id="vsInsNote">Your estimated out-of-pocket through the plan.</p>
-            </section>
-          </div>
-          <div class="plan">
-            <section class="plan-block">
-              <h3>How the insurance number is built</h3>
-              <dl>
-                <dt>Allowed amount</dt><dd id="bAllowed">—</dd>
-                <dt>Applied to deductible</dt><dd id="bToDed">—</dd>
-                <dt>Coinsurance share</dt><dd id="bCoins">—</dd>
-                <dt>Copay</dt><dd id="bCopay">—</dd>
-                <dt><strong>Insurance total</strong></dt><dd id="bIns" style="font-weight:700">—</dd>
-                <dt><strong>Cash total</strong></dt><dd id="bCash" style="font-weight:700">—</dd>
-                <dt style="color:var(--teal);font-weight:700">Difference</dt><dd id="bDiff" style="color:var(--teal);font-weight:700">—</dd>
-              </dl>
-            </section>
-            <section class="plan-block nudge">
-              <h3>Before you decide</h3>
-              <ul>
-                <li><strong>Cash usually doesn't count toward your deductible.</strong> If you're close to meeting it, the insurance path may win even when it looks pricier today.</li>
-                <li><strong>Get the cash price in writing</strong> before the appointment — quotes over the phone have a way of changing.</li>
-                <li><strong>HSA or FSA funds</strong> can pay either way, so the tax advantage doesn't pick a side.</li>
-                <li><strong>Near your out-of-pocket max?</strong> Run it through insurance — every covered dollar gets you closer to $0 cost-sharing.</li>
-              </ul>
-            </section>
-          </div>
-          <section class="explanation" aria-label="About these results">
-            <button class="explain-toggle no-print" id="explainToggle" type="button" aria-expanded="false" aria-controls="explainCopy">About these results</button>
-            <p class="explain-copy hidden" id="explainCopy">This compares two estimates: the cash price you enter and your out-of-pocket cost through insurance (remaining deductible, then your coinsurance share of the allowed amount, plus any copay). Plans vary — some apply the copay instead of the deductible, some count cash payments toward the deductible, and the real allowed amount may differ from the estimate. Confirm the details with your insurer and the provider before you book. This is a planning aid, not insurance advice.</p>
-          </section>
-          <button class="ghost no-print" type="button" id="printBtn" style="margin-top:10px">Print summary</button>
-        </div>
-      </div>
-    </section>
-
-    <div class="print-sheet" aria-hidden="true">
-      <h2>Cash vs Insurance — <span id="psSvc">Service</span></h2>
-      <table>
-        <tr><th>Cash price</th><td id="psCash">—</td></tr>
-        <tr><th>Insurance out-of-pocket (est.)</th><td id="psIns">—</td></tr>
-        <tr><th>Difference</th><td id="psDiff">—</td></tr>
-        <tr><th>Cheaper path</th><td id="psWinner">—</td></tr>
-      </table>
-      <p class="ps-note">Estimate only — confirm with your insurer and provider. Cash payments usually do not count toward your deductible. Printed from Honed Proof.</p>
-    </div>
-
-    <footer class="footer">
-      <p><strong>Honed Proof.</strong> Evidence + Cost = Clarity.</p>
-      <p>Last reviewed: October 2026.</p>
-    </footer>
-  </main>
-
-  <div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Proof provides health information for general purposes only &mdash; not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.</div>
-
-  <script>
-  (function () {
-    'use strict';
-    var KEY = 'honedProofCashVsInsurance';
-    var CLOSE_CALL = 25; // below this dollar gap, call it too close
-
-    function $(id) { return document.getElementById(id); }
-    function num(id) { var v = parseFloat($(id).value); return (isFinite(v) && v >= 0) ? v : 0; }
-    function fmt(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-    function fmt0(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
-
-    function compute(cash, remDed, coinsPct, copay, allowedRaw) {
-      var proxy = !(allowedRaw > 0);
-      var allowed = proxy ? cash : allowedRaw;
-      var toDed = Math.min(remDed, allowed);
-      var afterDed = Math.max(0, allowed - toDed);
-      var coinsAmt = (coinsPct / 100) * afterDed;
-      var ins = toDed + coinsAmt + copay;
-      var diff = cash - ins; // positive => insurance cheaper
-      var verdict;
-      if (diff >= CLOSE_CALL) verdict = 'ins';
-      else if (diff <= -CLOSE_CALL) verdict = 'cash';
-      else verdict = 'close';
-      return { allowed: allowed, proxy: proxy, toDed: toDed, coinsAmt: coinsAmt, copay: copay, ins: ins, cash: cash, diff: diff, verdict: verdict };
-    }
-
-    function save() {
-      var data = {
-        svc: $('svc').value, cashPrice: $('cashPrice').value, remDed: $('remDed').value,
-        coins: $('coins').value, copay: $('copay').value, allowed: $('allowed').value
-      };
-      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
-    }
-
-    function restore() {
-      var data = null;
-      try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-      if (!data) return;
-      $('svc').value = data.svc || '';
-      $('cashPrice').value = data.cashPrice || '';
-      $('remDed').value = data.remDed || '';
-      $('coins').value = data.coins || '';
-      $('copay').value = data.copay || '';
-      $('allowed').value = data.allowed || '';
-      updateProxyNote();
-    }
-
-    function updateProxyNote() {
-      var allowedRaw = parseFloat($('allowed').value);
-      $('proxyNote').style.display = !(allowedRaw > 0) ? 'block' : 'none';
-    }
-
-    function render(r) {
-      var svc = $('svc').value.trim() || 'This service';
-      $('emptyState').classList.add('hidden');
-      $('resultState').classList.remove('hidden');
-
-      var label, note;
-      if (r.verdict === 'cash') {
-        label = 'Cash saves you about ' + fmt0(Math.abs(r.diff));
-        note = svc + ': the self-pay price beats your estimated insurance cost. Ask for it in writing before you book.';
-        $('verdictEyebrow').textContent = 'VERDICT — CASH WINS';
-      } else if (r.verdict === 'ins') {
-        label = 'Insurance is cheaper by about ' + fmt0(r.diff);
-        note = svc + ': running it through your plan costs less out of pocket — and it counts toward your deductible.';
-        $('verdictEyebrow').textContent = 'VERDICT — INSURANCE WINS';
-      } else {
-        label = 'Too close to call';
-        note = svc + ': the two paths are within ' + fmt0(CLOSE_CALL) + ' of each other. With a gap this small, the insurance path has the edge — it counts toward your deductible and out-of-pocket max.';
-        $('verdictEyebrow').textContent = 'VERDICT — TOSS-UP';
-      }
-      $('verdictAmount').textContent = label;
-      $('verdictNote').textContent = note;
-
-      $('vsCash').textContent = fmt(r.cash);
-      $('vsIns').textContent = fmt(r.ins);
-      $('cashCard').classList.toggle('winner', r.verdict === 'cash');
-      $('insCard').classList.toggle('winner', r.verdict === 'ins');
-
-      $('bAllowed').textContent = fmt(r.allowed) + (r.proxy ? ' (proxy)' : '');
-      $('bToDed').textContent = fmt(r.toDed);
-      $('bCoins').textContent = fmt(r.coinsAmt);
-      $('bCopay').textContent = fmt(r.copay);
-      $('bIns').textContent = fmt(r.ins);
-      $('bCash').textContent = fmt(r.cash);
-      $('bDiff').textContent = (r.diff >= 0 ? 'Insurance −' : 'Cash −') + fmt(Math.abs(r.diff));
-
-      $('psSvc').textContent = svc;
-      $('psCash').textContent = fmt(r.cash);
-      $('psIns').textContent = fmt(r.ins);
-      $('psDiff').textContent = fmt(Math.abs(r.diff));
-      $('psWinner').textContent = r.verdict === 'cash' ? 'Cash' : (r.verdict === 'ins' ? 'Insurance' : 'Too close to call');
-
-      $('resultState').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    $('allowed').addEventListener('input', updateProxyNote);
-
-    var fields = ['svc', 'cashPrice', 'remDed', 'coins', 'copay', 'allowed'];
-    fields.forEach(function (id) {
-      $(id).addEventListener('input', save);
-    });
-
-    $('cmpForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var cash = num('cashPrice');
-      if (!(cash > 0)) {
-        $('cashPrice').focus();
-        return;
-      }
-      var r = compute(cash, num('remDed'), num('coins'), num('copay'), parseFloat($('allowed').value));
-      save();
-      render(r);
-    });
-
-    $('resetBtn').addEventListener('click', function () {
-      fields.forEach(function (id) { $(id).value = ''; });
-      try { localStorage.removeItem(KEY); } catch (e) {}
-      updateProxyNote();
-      $('resultState').classList.add('hidden');
-      $('emptyState').classList.remove('hidden');
-      $('svc').focus();
-    });
-
-    $('printBtn').addEventListener('click', function () { window.print(); });
-
-    $('explainToggle').addEventListener('click', function () {
-      var open = this.getAttribute('aria-expanded') === 'true';
-      this.setAttribute('aria-expanded', open ? 'false' : 'true');
-      $('explainCopy').classList.toggle('hidden', open);
-    });
-
-    restore();
-  })();
-  </script>
-  <script src="/money/input-hints.js" defer></script>
-</body>
-</html>
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/24d_meqy9_ctw.js" async=""></script><title>Cash vs Insurance: Which Way Is Cheaper? | Honed Proof</title><meta name="description" content="Compare the cash/self-pay price against your insurance cost for a medical service. Free comparator from Honed Proof — plain-English results, no signup."/><link rel="canonical" href="https://honedsignal.com/health/cash-vs-insurance-comparator/"/><meta property="og:title" content="Cash vs Insurance: Which Way Is Cheaper? | Honed Proof"/><meta property="og:description" content="Compare the cash/self-pay price against your insurance cost for a medical service. Free comparator from Honed Proof — plain-English results, no signup."/><meta property="og:image" content="https://honedsignal.com/health/images/honed-proof-og.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Cash vs Insurance: Which Way Is Cheaper? | Honed Proof"/><meta name="twitter:description" content="Compare the cash/self-pay price against your insurance cost for a medical service. Free comparator from Honed Proof — plain-English results, no signup."/><meta name="twitter:image" content="https://honedsignal.com/health/images/honed-proof-og.png"/><meta name="twitter:image:width" content="1200"/><meta name="twitter:image:height" content="630"/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="stone" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Signal" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Signal</h3></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/reports/">Reports</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/">Money</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Tools</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/ai-tools/">AI Tools</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_7ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_7ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark · Gothic</span></label></div></div></div><a class="astryx-button x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x16bblx1 x1wfwxd8 x13aywxo x1n2onr6 x3nfvp2 x6s0dn4 xl56j7k x1txdalj xce4md1 xrrkdod x1jxw6zd xjb2p0i xcr08ib x1kq96og x1e4wzip xuxw1ft xeuugli x193iq5w x1ypdohk x16khyan xrafxwg xrkqygm xuedmi6 x12w9bfk xlr8y92 x7xd7g3 x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr xif6eam x1ocadqd x1ukh9kf xrkptjy xjscm90 x1kec4ew x13r5q6d x1dn949c xw7rim2 xr9xsjc x1bxn267 x1osot8d xbkwwzw x10t12yn x1dn5vsf x1inm0ov x393ysl x11b6s13 x1f78atu x3f84ok x7ngsy6 x10ogxw0 xubczrd x18xnkjv xmvprkv x10lwrn7 x185jm4b x1hl2dhg x3hmg27 x3oybdh xbiifmh xych14d xs6o4ra x15gsocy x158we7d x1gnnqk1 x5lc8pv x29za5g x17c51d2 xj9ilry xc342km x13rsnn2 xng3xce xx61lck x1ylmb6m x1ewilqj x17wrial x1kbggj7 xysjls1" data-variant="primary" data-size="sm" data-elevation="none" data-astryx-pressable="" href="/reports/"><span class="x78zum5 x1iyjqo2 xs83m0k xdl72j9 xkh2ocl x1beo9mf x18qz0cn x1h91t0o xarpa2k x14kbac9 xeuugli xsmms64 x1fjtqre x7b72wb xo0cnzw x1fbdyvt xyna70s x61ux7j xlqkc9d"><span dir="ltr" class="xb3r6kr xlyipyv xeuugli x16pb8o4">Latest Report</span></span><span role="status" aria-live="polite" class="x10l6tqk x1i1rx1s xjm9jq1 xkdpibf x1717udv xb3r6kr xzpqnlu xuxw1ft xng3xce x13vifvy x1o0tod x47corl x87ps6o"></span></a></div></div></nav><div class="hsp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cash vs Insurance Price Comparator","applicationCategory":"HealthApplication","operatingSystem":"Any","url":"https://honedsignal.com/health/cash-vs-insurance-comparator/","description":"Compare a medical service's cash price against your out-of-pocket cost through insurance.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>@media print {
+.hsp .back-link, .hsp .intro, .hsp .inputs, .hsp .footer, .hsp .hs-legal, .hsp .no-print { display:none!important }
+.hsp { background:#fff;color:#111 }
+.hsp { width:100%;padding:0 }
+.hsp .workbench { display:block }
+.hsp .print-sheet { display:block;color:#111;font-size:12px }
+.hsp .print-sheet h2 { margin:0 0 8px;font-size:18px }
+.hsp .print-sheet table { border-collapse:collapse;width:100%;margin:10px 0 }
+.hsp .print-sheet th, .hsp .print-sheet td { border:1px solid #999;padding:6px 8px;text-align:left }
+.hsp .print-sheet .ps-note { color:#444;font-size:11px }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><h1 class="astryx-heading x1tgivj0 xcg7oai xfmsba7 x1v68xuy x1lliihq xh015us" data-level="1" data-color="primary"><span>Cash <span class="accent">vs</span> insurance: which way is cheaper?</span></h1><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Sometimes paying cash is cheaper than running it through insurance — especially with a high deductible. Compare before you book.</span></div><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a aria-label="Back to Honed Proof" class="back-link" href="/health/" target="_top">← <img alt="" class="brand-mark" height="30" src="/health/images/honed-proof-logo.png" width="30"/><span>Honed Proof</span></a></p></div><div class="hs-raw"><section aria-label="Cash versus insurance price comparator" class="workbench">
+<form class="panel inputs" id="cmpForm" novalidate="">
+<div class="section-head"><h2>The service</h2><span class="step">01 / SERVICE</span></div>
+<div class="field">
+<label for="svc">Service / procedure name</label>
+<div class="text-input"><input autocomplete="off" id="svc" placeholder="e.g. MRI of knee" type="text"/></div>
+</div>
+<div class="field">
+<label for="cashPrice">Cash / self-pay price you were quoted</label>
+<div class="money-input"><span>$</span><input aria-label="Cash or self-pay price quoted" id="cashPrice" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<div class="section-head"><h2>Your plan</h2><span class="step">02 / PLAN</span></div>
+<div class="goal-fields">
+<div class="field">
+<label for="remDed">Remaining deductible</label>
+<div class="money-input"><span>$</span><input aria-label="Remaining deductible" id="remDed" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<div class="field">
+<label for="coins">Coinsurance after deductible</label>
+<div class="pct-input"><input aria-label="Coinsurance percent after deductible" id="coins" inputmode="numeric" max="100" min="0" placeholder="20" step="1" type="number"/><span>%</span></div>
+</div>
+</div>
+<div class="goal-fields">
+<div class="field">
+<label for="copay">Copay for this service type (if any)</label>
+<div class="money-input"><span>$</span><input aria-label="Copay for this service type" id="copay" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<div class="field">
+<label for="allowed">Insurer's allowed amount (optional)</label>
+<div class="money-input"><span>$</span><input aria-label="Insurer negotiated allowed amount, optional" id="allowed" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+</div>
+<p class="proxy-note" id="proxyNote">No allowed amount entered — using the cash price as a rough proxy. The real allowed amount may be higher or lower; check your plan's cost estimator.</p>
+<button class="calculate" type="submit">Compare cash vs insurance</button>
+<button class="ghost no-print" id="resetBtn" type="button">Start over</button>
+<p class="hint">Your entries are saved in this browser only. Nothing is sent anywhere.</p>
+</form>
+<div class="results">
+<div class="empty" id="emptyState">
+<div>
+<h2>Enter your numbers to compare</h2>
+<p>Add the cash price and your plan details, and see which path costs you less out of pocket.</p>
+</div>
+</div>
+<div aria-live="polite" class="hidden" id="resultState">
+<section class="result-top">
+<p class="eyebrow" id="verdictEyebrow">VERDICT</p>
+<p class="target" id="verdictAmount">$0</p>
+<p class="target-note" id="verdictNote"></p>
+</section>
+<div class="versus">
+<section aria-label="Cash path cost" class="vs-card" id="cashCard">
+<h3>Pay cash</h3>
+<p class="amount" id="vsCash">$0</p>
+<p id="vsCashNote">Self-pay price, no insurance involved.</p>
+</section>
+<section aria-label="Insurance path cost" class="vs-card" id="insCard">
+<h3>Use insurance</h3>
+<p class="amount" id="vsIns">$0</p>
+<p id="vsInsNote">Your estimated out-of-pocket through the plan.</p>
+</section>
+</div>
+<div class="plan">
+<section class="plan-block">
+<h3>How the insurance number is built</h3>
+<dl>
+<dt>Allowed amount</dt><dd id="bAllowed">—</dd>
+<dt>Applied to deductible</dt><dd id="bToDed">—</dd>
+<dt>Coinsurance share</dt><dd id="bCoins">—</dd>
+<dt>Copay</dt><dd id="bCopay">—</dd>
+<dt><strong>Insurance total</strong></dt><dd id="bIns" style="font-weight:700">—</dd>
+<dt><strong>Cash total</strong></dt><dd id="bCash" style="font-weight:700">—</dd>
+<dt style="color:var(--teal);font-weight:700">Difference</dt><dd id="bDiff" style="color:var(--teal);font-weight:700">—</dd>
+</dl>
+</section>
+<section class="plan-block nudge">
+<h3>Before you decide</h3>
+<ul>
+<li><strong>Cash usually doesn't count toward your deductible.</strong> If you're close to meeting it, the insurance path may win even when it looks pricier today.</li>
+<li><strong>Get the cash price in writing</strong> before the appointment — quotes over the phone have a way of changing.</li>
+<li><strong>HSA or FSA funds</strong> can pay either way, so the tax advantage doesn't pick a side.</li>
+<li><strong>Near your out-of-pocket max?</strong> Run it through insurance — every covered dollar gets you closer to $0 cost-sharing.</li>
+</ul>
+</section>
+</div>
+<section aria-label="About these results" class="explanation">
+<button aria-controls="explainCopy" aria-expanded="false" class="explain-toggle no-print" id="explainToggle" type="button">About these results</button>
+<p class="explain-copy hidden" id="explainCopy">This compares two estimates: the cash price you enter and your out-of-pocket cost through insurance (remaining deductible, then your coinsurance share of the allowed amount, plus any copay). Plans vary — some apply the copay instead of the deductible, some count cash payments toward the deductible, and the real allowed amount may differ from the estimate. Confirm the details with your insurer and the provider before you book. This is a planning aid, not insurance advice.</p>
+</section>
+<button class="ghost no-print" id="printBtn" style="margin-top:10px" type="button">Print summary</button>
+</div>
+</div>
+</section></div><div class="hs-raw"><div aria-hidden="true" class="print-sheet">
+<h2>Cash vs Insurance — <span id="psSvc">Service</span></h2>
+<table>
+<tr><th>Cash price</th><td id="psCash">—</td></tr>
+<tr><th>Insurance out-of-pocket (est.)</th><td id="psIns">—</td></tr>
+<tr><th>Difference</th><td id="psDiff">—</td></tr>
+<tr><th>Cheaper path</th><td id="psWinner">—</td></tr>
+</table>
+<p class="ps-note">Estimate only — confirm with your insurer and provider. Cash payments usually do not count toward your deductible. Printed from Honed Proof.</p>
+</div></div><div><p class="hs-p"><strong>Honed Proof.</strong> Evidence + Cost = Clarity.</p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Last reviewed: October 2026.</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.</span></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x6s0dn4 x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx x2mo6ok xt0psk2 xh015us" data-type="body" data-color="primary">Honed Signal</span><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">No hype. No noise.</span></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Content is for informational and educational purposes only and does not constitute investment advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/standards/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Standards &amp; Corrections</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/sift/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">SIFT Method</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/terms/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Terms</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/accessibility/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Accessibility</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Research by Muse • Edited by Freddie Avalos • Artwork by Muse</span><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">© 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"SiteThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/24d_meqy9_ctw.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"SiteHeader\"]\n1e:\"ViewportBoundary\"\n1f:I[97367,[\"$2\"],\"$1e\"]\n21:\"MetadataBoundary\"\n22:I[97367,[\"$2\"],\"$21\"]\n23:\"$Sreact.suspense\"\n25:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HC[\"/\",\"\"]\n19:X\n1c:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":\"$L1d\",\"p\":false,\"v\":null}}]]\n1a:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"cash-vs-insurance-comparator\",\"s\":[\"er-vs-urgent-care-guide\",\"whats-new-in-medicine\"]},\"h\":512,\"d\":{\"r\":\"$L1b\",\"p\":false,\"v\":\"$19\"},\"c\":\"$Q1c\"}]]\n17:[[\"children\",{\"s\":\"health\",\"h\":512,\"d\":{\"r\":\"$L18\",\"p\":false,\"v\":\"$19\"},\"c\":\"$Q1a\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"(site)\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],\"$L14\",\"$L15\"]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],\"$L16\"]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"health\",\"cash-vs-insurance-comparator\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1f\",null,{\"children\":\"$L20\"}],[\"$\",\"$L22\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$23\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L24\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$25\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"hcvVNiKNH-3Z51J3E69Nn\"}\n"])</script><script>self.__next_f.push([1,"26:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"SiteFooter\"]\n28:I[97367,[\"$2\"],\"OutletBoundary\"]\n14:[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}]\n15:[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]\n16:[\"$\",\"$L26\",null,{}]\n18:[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]\n1b:[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]\n1d:[\"$\",\"$1\",\"c\",{\"children\":[\"$L27\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/24d_meqy9_ctw.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L28\",null,{\"children\":[\"$\",\"$23\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@29\"}]}]]}]\n"])</script><script>self.__next_f.push([1,"2a:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n2b:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n2c:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n19:C\n2d:T150c,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"Cash versus insurance price comparator\" class=\"workbench\"\u003e\n\u003cform class=\"panel inputs\" id=\"cmpForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eThe service\u003c/h2\u003e\u003cspan class=\"step\"\u003e01 / SERVICE\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"svc\"\u003eService / procedure name\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"svc\" placeholder=\"e.g. MRI of knee\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"cashPrice\"\u003eCash / self-pay price you were quoted\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Cash or self-pay price quoted\" id=\"cashPrice\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eYour plan\u003c/h2\u003e\u003cspan class=\"step\"\u003e02 / PLAN\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"goal-fields\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"remDed\"\u003eRemaining deductible\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Remaining deductible\" id=\"remDed\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"coins\"\u003eCoinsurance after deductible\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"Coinsurance percent after deductible\" id=\"coins\" inputmode=\"numeric\" max=\"100\" min=\"0\" placeholder=\"20\" step=\"1\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"goal-fields\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"copay\"\u003eCopay for this service type (if any)\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Copay for this service type\" id=\"copay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"allowed\"\u003eInsurer's allowed amount (optional)\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Insurer negotiated allowed amount, optional\" id=\"allowed\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"proxy-note\" id=\"proxyNote\"\u003eNo allowed amount entered — using the cash price as a rough proxy. The real allowed amount may be higher or lower; check your plan's cost estimator.\u003c/p\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eCompare cash vs insurance\u003c/button\u003e\n\u003cbutton class=\"ghost no-print\" id=\"resetBtn\" type=\"button\"\u003eStart over\u003c/button\u003e\n\u003cp class=\"hint\"\u003eYour entries are saved in this browser only. Nothing is sent anywhere.\u003c/p\u003e\n\u003c/form\u003e\n\u003cdiv class=\"results\"\u003e\n\u003cdiv class=\"empty\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003ch2\u003eEnter your numbers to compare\u003c/h2\u003e\n\u003cp\u003eAdd the cash price and your plan details, and see which path costs you less out of pocket.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"hidden\" id=\"resultState\"\u003e\n\u003csection class=\"result-top\"\u003e\n\u003cp class=\"eyebrow\" id=\"verdictEyebrow\"\u003eVERDICT\u003c/p\u003e\n\u003cp class=\"target\" id=\"verdictAmount\"\u003e$0\u003c/p\u003e\n\u003cp class=\"target-note\" id=\"verdictNote\"\u003e\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv class=\"versus\"\u003e\n\u003csection aria-label=\"Cash path cost\" class=\"vs-card\" id=\"cashCard\"\u003e\n\u003ch3\u003ePay cash\u003c/h3\u003e\n\u003cp class=\"amount\" id=\"vsCash\"\u003e$0\u003c/p\u003e\n\u003cp id=\"vsCashNote\"\u003eSelf-pay price, no insurance involved.\u003c/p\u003e\n\u003c/section\u003e\n\u003csection aria-label=\"Insurance path cost\" class=\"vs-card\" id=\"insCard\"\u003e\n\u003ch3\u003eUse insurance\u003c/h3\u003e\n\u003cp class=\"amount\" id=\"vsIns\"\u003e$0\u003c/p\u003e\n\u003cp id=\"vsInsNote\"\u003eYour estimated out-of-pocket through the plan.\u003c/p\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003cdiv class=\"plan\"\u003e\n\u003csection class=\"plan-block\"\u003e\n\u003ch3\u003eHow the insurance number is built\u003c/h3\u003e\n\u003cdl\u003e\n\u003cdt\u003eAllowed amount\u003c/dt\u003e\u003cdd id=\"bAllowed\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eApplied to deductible\u003c/dt\u003e\u003cdd id=\"bToDed\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eCoinsurance share\u003c/dt\u003e\u003cdd id=\"bCoins\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eCopay\u003c/dt\u003e\u003cdd id=\"bCopay\"\u003e—\u003c/dd\u003e\n\u003cdt\u003e\u003cstrong\u003eInsurance total\u003c/strong\u003e\u003c/dt\u003e\u003cdd id=\"bIns\" style=\"font-weight:700\"\u003e—\u003c/dd\u003e\n\u003cdt\u003e\u003cstrong\u003eCash total\u003c/strong\u003e\u003c/dt\u003e\u003cdd id=\"bCash\" style=\"font-weight:700\"\u003e—\u003c/dd\u003e\n\u003cdt style=\"color:var(--teal);font-weight:700\"\u003eDifference\u003c/dt\u003e\u003cdd id=\"bDiff\" style=\"color:var(--teal);font-weight:700\"\u003e—\u003c/dd\u003e\n\u003c/dl\u003e\n\u003c/section\u003e\n\u003csection class=\"plan-block nudge\"\u003e\n\u003ch3\u003eBefore you decide\u003c/h3\u003e\n\u003cul\u003e\n\u003cli\u003e\u003cstrong\u003eCash usually doesn't count toward your deductible.\u003c/strong\u003e If you're close to meeting it, the insurance path may win even when it looks pricier today.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eGet the cash price in writing\u003c/strong\u003e before the appointment — quotes over the phone have a way of changing.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eHSA or FSA funds\u003c/strong\u003e can pay either way, so the tax advantage doesn't pick a side.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eNear your out-of-pocket max?\u003c/strong\u003e Run it through insurance — every covered dollar gets you closer to $0 cost-sharing.\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003csection aria-label=\"About these results\" class=\"explanation\"\u003e\n\u003cbutton aria-controls=\"explainCopy\" aria-expanded=\"false\" class=\"explain-toggle no-print\" id=\"explainToggle\" type=\"button\"\u003eAbout these results\u003c/button\u003e\n\u003cp class=\"explain-copy hidden\" id=\"explainCopy\"\u003eThis compares two estimates: the cash price you enter and your out-of-pocket cost through insurance (remaining deductible, then your coinsurance share of the allowed amount, plus any copay). Plans vary — some apply the copay instead of the deductible, some count cash payments toward the deductible, and the real allowed amount may differ from the estimate. Confirm the details with your insurer and the provider before you book. This is a planning aid, not insurance advice.\u003c/p\u003e\n\u003c/section\u003e\n\u003cbutton class=\"ghost no-print\" id=\"printBtn\" style=\"margin-top:10px\" type=\"button\"\u003ePrint summary\u003c/button\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"27:[\"$\",\"div\",null,{\"className\":\"hsp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\\"name\\\":\\\"Cash vs Insurance Price Comparator\\\",\\\"applicationCategory\\\":\\\"HealthApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\\"url\\\":\\\"https://honedsignal.com/health/cash-vs-insurance-comparator/\\\",\\\"description\\\":\\\"Compare a medical service's cash price against your out-of-pocket cost through insurance.\\\",\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"@media print {\\n.hsp .back-link, .hsp .intro, .hsp .inputs, .hsp .footer, .hsp .hs-legal, .hsp .no-print { display:none!important }\\n.hsp { background:#fff;color:#111 }\\n.hsp { width:100%;padding:0 }\\n.hsp .workbench { display:block }\\n.hsp .print-sheet { display:block;color:#111;font-size:12px }\\n.hsp .print-sheet h2 { margin:0 0 8px;font-size:18px }\\n.hsp .print-sheet table { border-collapse:collapse;width:100%;margin:10px 0 }\\n.hsp .print-sheet th, .hsp .print-sheet td { border:1px solid #999;padding:6px 8px;text-align:left }\\n.hsp .print-sheet .ps-note { color:#444;font-size:11px }\\n}\"}}],[\"$\",\"$L2a\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"$L2b\",\"0\",{\"level\":1,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Cash \u003cspan class=\\\"accent\\\"\u003evs\u003c/span\u003e insurance: which way is cheaper?\"}}]}],[\"$\",\"$L2c\",\"1\",{\"children\":\"Sometimes paying cash is cheaper than running it through insurance — especially with a high deductible. Compare before you book.\"}]]}],null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Back to Honed Proof\\\" class=\\\"back-link\\\" href=\\\"/health/\\\" target=\\\"_top\\\"\u003e← \u003cimg alt=\\\"\\\" class=\\\"brand-mark\\\" height=\\\"30\\\" src=\\\"/health/images/honed-proof-logo.png\\\" width=\\\"30\\\"/\u003e\u003cspan\u003eHoned Proof\u003c/span\u003e\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$2d\"}}],\"$L2e\",\"$L2f\",\"$L30\",\"$L31\"]}]]}],\"$L32\"]}],\"$L33\"]}]\n"])</script><script>self.__next_f.push([1,"34:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n35:I[25527,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"HealthWiring\"]\n2e:[\"$\",\"div\",\"2\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"print-sheet\\\"\u003e\\n\u003ch2\u003eCash vs Insurance — \u003cspan id=\\\"psSvc\\\"\u003eService\u003c/span\u003e\u003c/h2\u003e\\n\u003ctable\u003e\\n\u003ctr\u003e\u003cth\u003eCash price\u003c/th\u003e\u003ctd id=\\\"psCash\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eInsurance out-of-pocket (est.)\u003c/th\u003e\u003ctd id=\\\"psIns\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eDifference\u003c/th\u003e\u003ctd id=\\\"psDiff\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eCheaper path\u003c/th\u003e\u003ctd id=\\\"psWinner\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003c/table\u003e\\n\u003cp class=\\\"ps-note\\\"\u003eEstimate only — confirm with your insurer and provider. Cash payments usually do not count toward your deductible. Printed from Honed Proof.\u003c/p\u003e\\n\u003c/div\u003e\"}}]\n2f:[\"$\",\"div\",\"3\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003cstrong\u003eHoned Proof.\u003c/strong\u003e Evidence + Cost = Clarity.\u003c/p\u003e\"}}]\n30:[\"$\",\"$L2c\",\"4\",{\"children\":\"Last reviewed: October 2026.\"}]\n31:[\"$\",\"$L2c\",\"5\",{\"children\":\"Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.\"}]\n32:[\"$\",\"$L34\",null,{}]\n36:T150c,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"Cash versus insurance price comparator\" class=\"workbench\"\u003e\n\u003cform class=\"panel inputs\" id=\"cmpForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eThe service\u003c/h2\u003e\u003cspan class=\"step\"\u003e01 / SERVICE\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"svc\"\u003eService / procedure name\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"svc\" placeholder=\"e.g. MRI of knee\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"cashPrice\"\u003eCash / self-pay price you were quoted\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Cash or self-pay price quoted\" id=\"cashPrice\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eYour plan\u003c/h2\u003e\u003cspan class=\"step\"\u003e02 / PLAN\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"goal-fields\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"remDed\"\u003eRemaining deductible\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Remaining deductible\" id=\"remDed\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"coins\"\u003eCoinsurance after deductible\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"Coinsurance percent after deductible\" id=\"coins\" inputmode=\"numeric\" max=\"100\" min=\"0\" placeholder=\"20\" step=\"1\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"goal-fields\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"copay\"\u003eCopay for this service type (if any)\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Copay for this service type\" id=\"copay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"allowed\"\u003eInsurer's allowed amount (optional)\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Insurer negotiated allowed amount, optional\" id=\"allowed\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"proxy-note\" id=\"proxyNote\"\u003eNo allowed amount entered — using the cash price as a rough proxy. The real allowed amount may be higher or lower; check your plan's cost estimator.\u003c/p\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eCompare cash vs insurance\u003c/button\u003e\n\u003cbutton class=\"ghost no-print\" id=\"resetBtn\" type=\"button\"\u003eStart over\u003c/button\u003e\n\u003cp class=\"hint\"\u003eYour entries are saved in this browser only. Nothing is sent anywhere.\u003c/p\u003e\n\u003c/form\u003e\n\u003cdiv class=\"results\"\u003e\n\u003cdiv class=\"empty\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003ch2\u003eEnter your numbers to compare\u003c/h2\u003e\n\u003cp\u003eAdd the cash price and your plan details, and see which path costs you less out of pocket.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"hidden\" id=\"resultState\"\u003e\n\u003csection class=\"result-top\"\u003e\n\u003cp class=\"eyebrow\" id=\"verdictEyebrow\"\u003eVERDICT\u003c/p\u003e\n\u003cp class=\"target\" id=\"verdictAmount\"\u003e$0\u003c/p\u003e\n\u003cp class=\"target-note\" id=\"verdictNote\"\u003e\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv class=\"versus\"\u003e\n\u003csection aria-label=\"Cash path cost\" class=\"vs-card\" id=\"cashCard\"\u003e\n\u003ch3\u003ePay cash\u003c/h3\u003e\n\u003cp class=\"amount\" id=\"vsCash\"\u003e$0\u003c/p\u003e\n\u003cp id=\"vsCashNote\"\u003eSelf-pay price, no insurance involved.\u003c/p\u003e\n\u003c/section\u003e\n\u003csection aria-label=\"Insurance path cost\" class=\"vs-card\" id=\"insCard\"\u003e\n\u003ch3\u003eUse insurance\u003c/h3\u003e\n\u003cp class=\"amount\" id=\"vsIns\"\u003e$0\u003c/p\u003e\n\u003cp id=\"vsInsNote\"\u003eYour estimated out-of-pocket through the plan.\u003c/p\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003cdiv class=\"plan\"\u003e\n\u003csection class=\"plan-block\"\u003e\n\u003ch3\u003eHow the insurance number is built\u003c/h3\u003e\n\u003cdl\u003e\n\u003cdt\u003eAllowed amount\u003c/dt\u003e\u003cdd id=\"bAllowed\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eApplied to deductible\u003c/dt\u003e\u003cdd id=\"bToDed\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eCoinsurance share\u003c/dt\u003e\u003cdd id=\"bCoins\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eCopay\u003c/dt\u003e\u003cdd id=\"bCopay\"\u003e—\u003c/dd\u003e\n\u003cdt\u003e\u003cstrong\u003eInsurance total\u003c/strong\u003e\u003c/dt\u003e\u003cdd id=\"bIns\" style=\"font-weight:700\"\u003e—\u003c/dd\u003e\n\u003cdt\u003e\u003cstrong\u003eCash total\u003c/strong\u003e\u003c/dt\u003e\u003cdd id=\"bCash\" style=\"font-weight:700\"\u003e—\u003c/dd\u003e\n\u003cdt style=\"color:var(--teal);font-weight:700\"\u003eDifference\u003c/dt\u003e\u003cdd id=\"bDiff\" style=\"color:var(--teal);font-weight:700\"\u003e—\u003c/dd\u003e\n\u003c/dl\u003e\n\u003c/section\u003e\n\u003csection class=\"plan-block nudge\"\u003e\n\u003ch3\u003eBefore you decide\u003c/h3\u003e\n\u003cul\u003e\n\u003cli\u003e\u003cstrong\u003eCash usually doesn't count toward your deductible.\u003c/strong\u003e If you're close to meeting it, the insurance path may win even when it looks pricier today.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eGet the cash price in writing\u003c/strong\u003e before the appointment — quotes over the phone have a way of changing.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eHSA or FSA funds\u003c/strong\u003e can pay either way, so the tax advantage doesn't pick a side.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eNear your out-of-pocket max?\u003c/strong\u003e Run it through insurance — every covered dollar gets you closer to $0 cost-sharing.\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003csection aria-label=\"About these results\" class=\"explanation\"\u003e\n\u003cbutton aria-controls=\"explainCopy\" aria-expanded=\"false\" class=\"explain-toggle no-print\" id=\"explainToggle\" type=\"button\"\u003eAbout these results\u003c/button\u003e\n\u003cp class=\"explain-copy hidden\" id=\"explainCopy\"\u003eThis compares two estimates: the cash price you enter and your out-of-pocket cost through insurance (remaining deductible, then your coinsurance share of the allowed amount, plus any copay). Plans vary — some apply the copay instead of the deductible, some count cash payments toward the deductible, and the real allowed amount may differ from the estimate. Confirm the details with your insurer and the provider before you book. This is a planning aid, not insurance advice.\u003c/p\u003e\n\u003c/section\u003e\n\u003cbutton class=\"ghost no-print\" id=\"printBtn\" style=\"margin-top:10px\" type=\"button\"\u003ePrint summary\u003c/button\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"37:T1609,"])</script><script>self.__next_f.push([1,"\n  (function () {\n    'use strict';\n    var KEY = 'honedProofCashVsInsurance';\n    var CLOSE_CALL = 25; // below this dollar gap, call it too close\n\n    function $(id) { return document.getElementById(id); }\n    function num(id) { var v = parseFloat($(id).value); return (isFinite(v) \u0026\u0026 v \u003e= 0) ? v : 0; }\n    function fmt(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }\n    function fmt0(n) { return '$' + Math.round(n).toLocaleString('en-US'); }\n\n    function compute(cash, remDed, coinsPct, copay, allowedRaw) {\n      var proxy = !(allowedRaw \u003e 0);\n      var allowed = proxy ? cash : allowedRaw;\n      var toDed = Math.min(remDed, allowed);\n      var afterDed = Math.max(0, allowed - toDed);\n      var coinsAmt = (coinsPct / 100) * afterDed;\n      var ins = toDed + coinsAmt + copay;\n      var diff = cash - ins; // positive =\u003e insurance cheaper\n      var verdict;\n      if (diff \u003e= CLOSE_CALL) verdict = 'ins';\n      else if (diff \u003c= -CLOSE_CALL) verdict = 'cash';\n      else verdict = 'close';\n      return { allowed: allowed, proxy: proxy, toDed: toDed, coinsAmt: coinsAmt, copay: copay, ins: ins, cash: cash, diff: diff, verdict: verdict };\n    }\n\n    function save() {\n      var data = {\n        svc: $('svc').value, cashPrice: $('cashPrice').value, remDed: $('remDed').value,\n        coins: $('coins').value, copay: $('copay').value, allowed: $('allowed').value\n      };\n      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}\n    }\n\n    function restore() {\n      var data = null;\n      try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}\n      if (!data) return;\n      $('svc').value = data.svc || '';\n      $('cashPrice').value = data.cashPrice || '';\n      $('remDed').value = data.remDed || '';\n      $('coins').value = data.coins || '';\n      $('copay').value = data.copay || '';\n      $('allowed').value = data.allowed || '';\n      updateProxyNote();\n    }\n\n    function updateProxyNote() {\n      var allowedRaw = parseFloat($('allowed').value);\n      $('proxyNote').style.display = !(allowedRaw \u003e 0) ? 'block' : 'none';\n    }\n\n    function render(r) {\n      var svc = $('svc').value.trim() || 'This service';\n      $('emptyState').classList.add('hidden');\n      $('resultState').classList.remove('hidden');\n\n      var label, note;\n      if (r.verdict === 'cash') {\n        label = 'Cash saves you about ' + fmt0(Math.abs(r.diff));\n        note = svc + ': the self-pay price beats your estimated insurance cost. Ask for it in writing before you book.';\n        $('verdictEyebrow').textContent = 'VERDICT — CASH WINS';\n      } else if (r.verdict === 'ins') {\n        label = 'Insurance is cheaper by about ' + fmt0(r.diff);\n        note = svc + ': running it through your plan costs less out of pocket — and it counts toward your deductible.';\n        $('verdictEyebrow').textContent = 'VERDICT — INSURANCE WINS';\n      } else {\n        label = 'Too close to call';\n        note = svc + ': the two paths are within ' + fmt0(CLOSE_CALL) + ' of each other. With a gap this small, the insurance path has the edge — it counts toward your deductible and out-of-pocket max.';\n        $('verdictEyebrow').textContent = 'VERDICT — TOSS-UP';\n      }\n      $('verdictAmount').textContent = label;\n      $('verdictNote').textContent = note;\n\n      $('vsCash').textContent = fmt(r.cash);\n      $('vsIns').textContent = fmt(r.ins);\n      $('cashCard').classList.toggle('winner', r.verdict === 'cash');\n      $('insCard').classList.toggle('winner', r.verdict === 'ins');\n\n      $('bAllowed').textContent = fmt(r.allowed) + (r.proxy ? ' (proxy)' : '');\n      $('bToDed').textContent = fmt(r.toDed);\n      $('bCoins').textContent = fmt(r.coinsAmt);\n      $('bCopay').textContent = fmt(r.copay);\n      $('bIns').textContent = fmt(r.ins);\n      $('bCash').textContent = fmt(r.cash);\n      $('bDiff').textContent = (r.diff \u003e= 0 ? 'Insurance −' : 'Cash −') + fmt(Math.abs(r.diff));\n\n      $('psSvc').textContent = svc;\n      $('psCash').textContent = fmt(r.cash);\n      $('psIns').textContent = fmt(r.ins);\n      $('psDiff').textContent = fmt(Math.abs(r.diff));\n      $('psWinner').textContent = r.verdict === 'cash' ? 'Cash' : (r.verdict === 'ins' ? 'Insurance' : 'Too close to call');\n\n      $('resultState').scrollIntoView({ behavior: 'smooth', block: 'start' });\n    }\n\n    $('allowed').addEventListener('input', updateProxyNote);\n\n    var fields = ['svc', 'cashPrice', 'remDed', 'coins', 'copay', 'allowed'];\n    fields.forEach(function (id) {\n      $(id).addEventListener('input', save);\n    });\n\n    $('cmpForm').addEventListener('submit', function (e) {\n      e.preventDefault();\n      var cash = num('cashPrice');\n      if (!(cash \u003e 0)) {\n        $('cashPrice').focus();\n        return;\n      }\n      var r = compute(cash, num('remDed'), num('coins'), num('copay'), parseFloat($('allowed').value));\n      save();\n      render(r);\n    });\n\n    $('resetBtn').addEventListener('click', function () {\n      fields.forEach(function (id) { $(id).value = ''; });\n      try { localStorage.removeItem(KEY); } catch (e) {}\n      updateProxyNote();\n      $('resultState').classList.add('hidden');\n      $('emptyState').classList.remove('hidden');\n      $('svc').focus();\n    });\n\n    $('printBtn').addEventListener('click', function () { window.print(); });\n\n    $('explainToggle').addEventListener('click', function () {\n      var open = this.getAttribute('aria-expanded') === 'true';\n      this.setAttribute('aria-expanded', open ? 'false' : 'true');\n      $('explainCopy').classList.toggle('hidden', open);\n    });\n\n    restore();\n  })();\n  "])</script><script>self.__next_f.push([1,"33:[\"$\",\"$L35\",null,{\"page\":{\"url\":\"/health/cash-vs-insurance-comparator/\",\"title\":\"Cash vs Insurance: Which Way Is Cheaper? | Honed Proof\",\"description\":\"Compare the cash/self-pay price against your insurance cost for a medical service. Free comparator from Honed Proof — plain-English results, no signup.\",\"og\":{\"image\":\"https://honedsignal.com/health/images/honed-proof-og.png\",\"image:width\":\"1200\",\"image:height\":\"630\"},\"twitter\":{},\"canonical\":\"https://honedsignal.com/health/cash-vs-insurance-comparator/\",\"tools\":null,\"toc\":null,\"hero\":[{\"type\":\"heading\",\"level\":1,\"html\":\"Cash \u003cspan class=\\\"accent\\\"\u003evs\u003c/span\u003e insurance: which way is cheaper?\"},{\"type\":\"para\",\"html\":\"Sometimes paying cash is cheaper than running it through insurance — especially with a high deductible. Compare before you book.\"}],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Back to Honed Proof\\\" class=\\\"back-link\\\" href=\\\"/health/\\\" target=\\\"_top\\\"\u003e← \u003cimg alt=\\\"\\\" class=\\\"brand-mark\\\" height=\\\"30\\\" src=\\\"/health/images/honed-proof-logo.png\\\" width=\\\"30\\\"/\u003e\u003cspan\u003eHoned Proof\u003c/span\u003e\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"$36\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"print-sheet\\\"\u003e\\n\u003ch2\u003eCash vs Insurance — \u003cspan id=\\\"psSvc\\\"\u003eService\u003c/span\u003e\u003c/h2\u003e\\n\u003ctable\u003e\\n\u003ctr\u003e\u003cth\u003eCash price\u003c/th\u003e\u003ctd id=\\\"psCash\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eInsurance out-of-pocket (est.)\u003c/th\u003e\u003ctd id=\\\"psIns\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eDifference\u003c/th\u003e\u003ctd id=\\\"psDiff\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eCheaper path\u003c/th\u003e\u003ctd id=\\\"psWinner\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003c/table\u003e\\n\u003cp class=\\\"ps-note\\\"\u003eEstimate only — confirm with your insurer and provider. Cash payments usually do not count toward your deductible. Printed from Honed Proof.\u003c/p\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"\u003cstrong\u003eHoned Proof.\u003c/strong\u003e Evidence + Cost = Clarity.\"},{\"type\":\"para\",\"html\":\"Last reviewed: October 2026.\"},{\"type\":\"para\",\"html\":\"Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.\"}],\"images\":[\"/health/images/honed-proof-logo.png\",\"/health/images/honed-proof-og.png\"],\"scripts\":[\"$37\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\\"name\\\":\\\"Cash vs Insurance Price Comparator\\\",\\\"applicationCategory\\\":\\\"HealthApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\\"url\\\":\\\"https://honedsignal.com/health/cash-vs-insurance-comparator/\\\",\\\"description\\\":\\\"Compare a medical service's cash price against your out-of-pocket cost through insurance.\\\",\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\",\"printCss\":\"@media print {\\n.hsp .back-link, .hsp .intro, .hsp .inputs, .hsp .footer, .hsp .hs-legal, .hsp .no-print { display:none!important }\\n.hsp { background:#fff;color:#111 }\\n.hsp { width:100%;padding:0 }\\n.hsp .workbench { display:block }\\n.hsp .print-sheet { display:block;color:#111;font-size:12px }\\n.hsp .print-sheet h2 { margin:0 0 8px;font-size:18px }\\n.hsp .print-sheet table { border-collapse:collapse;width:100%;margin:10px 0 }\\n.hsp .print-sheet th, .hsp .print-sheet td { border:1px solid #999;padding:6px 8px;text-align:left }\\n.hsp .print-sheet .ps-note { color:#444;font-size:11px }\\n}\",\"printCssDropped\":1,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\",\"/money/input-hints.js\"],\"inputHints\":true}}]\n"])</script><script>self.__next_f.push([1,"20:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"24:[[\"$\",\"title\",\"0\",{\"children\":\"Cash vs Insurance: Which Way Is Cheaper? | Honed Proof\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Compare the cash/self-pay price against your insurance cost for a medical service. Free comparator from Honed Proof — plain-English results, no signup.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/health/cash-vs-insurance-comparator/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Cash vs Insurance: Which Way Is Cheaper? | Honed Proof\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Compare the cash/self-pay price against your insurance cost for a medical service. Free comparator from Honed Proof — plain-English results, no signup.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:image\",\"content\":\"https://honedsignal.com/health/images/honed-proof-og.png\"}],[\"$\",\"meta\",\"6\",{\"property\":\"og:image:width\",\"content\":\"1200\"}],[\"$\",\"meta\",\"7\",{\"property\":\"og:image:height\",\"content\":\"630\"}],[\"$\",\"meta\",\"8\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"9\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"10\",{\"name\":\"twitter:title\",\"content\":\"Cash vs Insurance: Which Way Is Cheaper? | Honed Proof\"}],[\"$\",\"meta\",\"11\",{\"name\":\"twitter:description\",\"content\":\"Compare the cash/self-pay price against your insurance cost for a medical service. Free comparator from Honed Proof — plain-English results, no signup.\"}],[\"$\",\"meta\",\"12\",{\"name\":\"twitter:image\",\"content\":\"https://honedsignal.com/health/images/honed-proof-og.png\"}],[\"$\",\"meta\",\"13\",{\"name\":\"twitter:image:width\",\"content\":\"1200\"}],[\"$\",\"meta\",\"14\",{\"name\":\"twitter:image:height\",\"content\":\"630\"}]]\n"])</script><script>self.__next_f.push([1,"29:null\n"])</script></body></html>

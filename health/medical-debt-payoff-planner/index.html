@@ -1,601 +1,185 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="icon" type="image/png" sizes="32x32" href="/health/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/health/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/health/icons/apple-touch-icon.png" />
-  <meta property="og:image" content="https://honedsignal.com/health/images/og.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="Build a payoff plan for medical bills: up to 5 debts, avalanche or snowball, with payoff order, months to debt-free, and total cost. Free from Honed Proof." />
-  <link rel="canonical" href="https://honedsignal.com/health/medical-debt-payoff-planner/" />
-  <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Medical Debt Payoff Planner","applicationCategory":"HealthApplication","operatingSystem":"Any","url":"https://honedsignal.com/health/medical-debt-payoff-planner/","description":"Build a payoff plan for medical bills: payoff order, months to debt-free, and total cost across up to 5 debts.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-  </script>
-  <title>Medical Debt Payoff Planner | Honed Proof</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root{--bg:#0b1320;--surface:#121722;--surface-2:#1a2230;--ink:#f5f5f5;--muted:#9aa3b5;--line:#232c3d;--blue:#2ec4b6;--orange:#ff5d2a;--orange-soft:#3b2813;--orange-ink:#171009;--green:#39ff14;--green-soft:#183a16;--teal:#2ec4b6;--shadow:0 10px 30px rgba(0,0,0,.35)}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;background:var(--bg);color:var(--ink);font-family:Manrope,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}
-    .back-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font-size:1rem;font-weight:600;text-decoration:none;text-underline-offset:4px}
-    .back-link:hover,.back-link:focus-visible{color:var(--ink);text-decoration:underline}
-    .back-link .brand-mark{width:30px;height:30px;border-radius:8px;flex:none}
-    .page{width:min(1220px,calc(100% - 40px));margin:0 auto;padding:28px 0 70px}
-    .intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:44px;align-items:end;padding:0 0 31px;border-bottom:1px solid var(--line)}
-    h1{margin:0;max-width:850px;font-size:clamp(2.35rem,5.6vw,5.45rem);line-height:.96;letter-spacing:-.058em;font-weight:800}
-    .accent{color:var(--teal)}
-    .intro p{margin:0 0 7px;color:var(--muted);font-size:clamp(1rem,1.5vw,1.14rem);max-width:37ch}
-    .workbench{display:grid;grid-template-columns:minmax(340px,435px) minmax(0,1fr);align-items:start;gap:22px;margin-top:32px}
-    .panel{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
-    .inputs{padding:25px;border-radius:22px 6px 22px 22px}
-    .section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:22px 0 14px}
-    .section-head:first-child{margin-top:0}
-    .section-head h2{margin:0;font-size:1.03rem;letter-spacing:-.02em}
-    .step{font:500 .7rem "DM Mono",monospace;color:var(--orange)}
-    .field{margin-bottom:12px}
-    .field label{display:block;margin:0 0 5px;color:var(--muted);font-size:.72rem;font-weight:700}
-    .text-input{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-    .text-input:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-    .text-input input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 10px;min-height:44px;font-weight:600}
-    .goal-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .money-input{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);transition:border-color .16s,box-shadow .16s}
-    .money-input:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-    .money-input span{padding-left:10px;color:var(--muted);font:500 .74rem "DM Mono",monospace}
-    .money-input input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 9px 9px 5px;min-height:44px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-    .pct-input{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-    .pct-input:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-    .pct-input input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 5px 9px 10px;min-height:44px;font-weight:700;font-variant-numeric:tabular-nums}
-    .pct-input span{padding-right:10px;color:var(--muted);font:500 .74rem "DM Mono",monospace}
-    input::-webkit-inner-spin-button{-webkit-appearance:none}
-    .calculate{width:100%;margin-top:19px;border:0;border-radius:10px;padding:14px 18px;background:var(--teal);color:#071009;font-weight:800;cursor:pointer;box-shadow:0 6px 0 color-mix(in srgb,var(--teal) 45%,#09200d);transition:transform .1s,box-shadow .1s}
-    .calculate:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--teal) 45%,#09200d)}
-    .ghost{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px 18px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
-    .ghost:hover{color:var(--ink);border-color:var(--blue)}
-    .hint{margin:14px 1px 0;color:var(--muted);font-size:.68rem}
-    .proxy-note{margin:6px 1px 0;color:var(--orange);font-size:.68rem;display:none}
-    .results{min-width:0}
-    .empty{min-height:420px;border:1px dashed var(--line);border-radius:6px 22px 22px 22px;display:grid;place-items:center;text-align:center;padding:38px;background:color-mix(in srgb,var(--surface) 74%,transparent)}
-    .empty h2{margin:0 0 7px;font-size:1.45rem;letter-spacing:-.035em}
-    .empty p{margin:0 auto;color:var(--muted);max-width:40ch}
-    .hidden{display:none!important}
-    .result-top{position:relative;overflow:hidden;padding:30px;border-radius:6px 22px 22px 22px;background:var(--ink);color:var(--bg)}
-    .result-top:after{content:"";position:absolute;width:155px;height:155px;right:-65px;bottom:-72px;border:22px solid var(--teal);border-radius:50%}
-    .eyebrow{margin:0 0 8px;font:500 .68rem "DM Mono",monospace;opacity:.62}
-    .target{position:relative;z-index:1;margin:0;font:500 clamp(2.45rem,5vw,4.4rem)/1 "DM Mono",monospace;letter-spacing:-.065em}
-    .target-note{position:relative;z-index:1;margin:12px 0 0;max-width:52ch;font-size:.85rem;opacity:.72}
-    .versus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-    .vs-card{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:19px;text-align:center}
-    .vs-card.winner{border-color:color-mix(in srgb,var(--teal) 55%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--teal) 55%,transparent)}
-    .vs-card h3{margin:0 0 6px;font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-    .vs-card .amount{margin:0;font:700 1.9rem "DM Mono",monospace;letter-spacing:-.03em}
-    .vs-card.winner .amount{color:var(--teal)}
-    .vs-card p{margin:8px 0 0;font-size:.7rem;color:var(--muted)}
-    .plan{display:grid;grid-template-columns:1.12fr .88fr;gap:10px;margin-top:10px}
-    .plan-block{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:19px}
-    .plan-block h3{margin:0 0 12px;font-size:.9rem}
-    .plan-block dl{display:grid;grid-template-columns:1fr auto;gap:8px 14px;margin:0;font-size:.73rem}
-    .plan-block dt{color:var(--muted)}
-    .plan-block dd{margin:0;font:500 .73rem "DM Mono",monospace;text-align:right}
-    .nudge{background:var(--orange-soft);border-color:color-mix(in srgb,var(--orange) 38%,var(--line))}
-    .nudge ul{margin:0;padding-left:18px;color:var(--muted);font-size:.73rem;line-height:1.7}
-    .nudge li{margin-bottom:6px}
-    .nudge li strong{color:var(--ink)}
-    .explanation{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
-    .explain-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;border:0;background:transparent;color:var(--ink);padding:15px 18px;cursor:pointer;text-align:left;font-size:.78rem;font-weight:800;min-height:44px}
-    .explain-toggle:hover{color:var(--blue)}
-    .explain-toggle:after{content:"+";flex:0 0 auto;color:var(--orange);font:500 1.15rem/1 "DM Mono",monospace}
-    .explain-toggle[aria-expanded="true"]:after{content:"\2212"}
-    .explain-copy{margin:0;padding:0 18px 18px;color:var(--muted);font-size:.8rem;line-height:1.65}
-    .footer{display:flex;justify-content:space-between;gap:28px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.68rem}
-    .footer p{margin:0;max-width:79ch}
-    .print-sheet{display:none}
-    @media(max-width:880px){.page{width:min(100% - 28px,700px)}.intro{grid-template-columns:1fr;gap:15px}.workbench{grid-template-columns:1fr}.inputs{border-radius:22px}.empty,.result-top{border-radius:22px}.plan{grid-template-columns:1fr}}
-    @media(max-width:560px){.page{width:min(100% - 22px,520px)}.intro{padding-bottom:23px}h1{font-size:clamp(2.3rem,13vw,3.75rem)}.intro p{font-size:.94rem}.inputs,.result-top,.roadmap{padding:19px}.goal-fields{grid-template-columns:1fr}.versus{grid-template-columns:1fr}.footer{flex-direction:column;gap:8px}}
-    @media print{
-      .back-link,.intro,.inputs,.footer,.hs-legal,.no-print{display:none!important}
-      body{background:#fff;color:#111}
-      .page{width:100%;padding:0}
-      .workbench{display:block}
-      .print-sheet{display:block;color:#111;font-size:12px}
-      .print-sheet h2{margin:0 0 8px;font-size:18px}
-      .print-sheet table{border-collapse:collapse;width:100%;margin:10px 0}
-      .print-sheet th,.print-sheet td{border:1px solid #999;padding:6px 8px;text-align:left}
-      .print-sheet .ps-note{color:#444;font-size:11px}
-    }
-  
-    /* Medical debt payoff planner additions */
-    .debt-row{display:grid;grid-template-columns:1.2fr 1fr .62fr 1fr;gap:10px;margin-bottom:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
-    .debt-row .field{margin-bottom:0}
-    .text-input select{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 10px;min-height:44px;font-weight:600;appearance:none}
-    .text-input select option{color:#0b1320}
-    #orderList{margin:0;padding-left:0;list-style:none}
-    #orderList li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.82rem}
-    #orderList li:last-child{border-bottom:0}
-    #orderList .ord{color:var(--orange);font:700 .78rem "DM Mono",monospace;margin-right:8px}
-    #orderList .onm{font-weight:700}
-    #orderList .odt{color:var(--muted);font-size:.74rem;text-align:right}
-    .sched-wrap{overflow-x:auto}
-    .sched-table{border-collapse:collapse;width:100%;font-size:.76rem}
-    .sched-table th,.sched-table td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-    .sched-table th:first-child,.sched-table td:first-child{text-align:left}
-    .sched-table th{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.05em}
-    .warn{border:1px solid color-mix(in srgb,var(--orange) 45%,var(--line));border-radius:12px;background:var(--orange-soft);padding:19px;margin-top:10px;font-size:.82rem;color:var(--muted);line-height:1.7}
-    .warn strong{color:var(--ink)}
-    .err{color:var(--orange);font-size:.78rem;margin:8px 1px 0;display:none}
-    @media(max-width:560px){.debt-row{grid-template-columns:1fr 1fr}}
-</style>
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-5p">
-/* Theme kit (tranche 5P): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --bg: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-2: #EFEDE8;
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --line: #D9D5CC;
-  --blue: #0D7A6E;
-  --teal: #0D7A6E;
-  --orange: #C44820;
-  --orange-soft: #FBEADD;
-  --orange-ink: #171009;
-  --green: #147C36;
-  --green-soft: #E1F4E6;
-  --shadow: 0 18px 48px rgba(11, 19, 32,.09);
-}
-html[data-theme="light"] .hm-hint { color: #5F636A; background: rgba(196, 72, 32,.08); border-left-color: #C44820; }
-html[data-theme="light"] .hm-hint-btn { background: #FFFFFF; border-color: #C44820; color: #9E3A1A; }
-html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-btn:focus-visible { background: #C44820; color: #FFFFFF; outline-color: #C44820; }
-@media print {
-  html[data-theme="dark"] {
-    --bg: #FAF8F4 !important;
-    --surface: #FFFFFF !important;
-    --surface-2: #EFEDE8 !important;
-    --ink: #0B1320 !important;
-    --muted: #5F636A !important;
-    --line: #D9D5CC !important;
-    --blue: #0D7A6E !important;
-    --teal: #0D7A6E !important;
-    --orange: #C44820 !important;
-    --orange-soft: #FBEADD !important;
-    --orange-ink: #171009 !important;
-    --green: #147C36 !important;
-    --green-soft: #E1F4E6 !important;
-    --shadow: 0 18px 48px rgba(11, 19, 32,.09) !important;
-  }
-}
-</style>
-</head>
-<body>
-  <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-    <a class="back-link" href="/health/" target="_top" aria-label="Back to Honed Proof">← <img class="brand-mark" src="/health/images/honed-proof-logo.png" alt="" width="30" height="30" /><span>Honed Proof</span></a>
-
-    <header class="intro" style="margin-top:18px">
-      <div>
-        <h1>Your <span class="accent">debt-free</span> date, mapped out.</h1>
-      </div>
-      <p>Enter your medical bills — most carry 0% interest — pick a strategy, and get a month-by-month payoff plan in plain English.</p>
-    </header>
-
-    <section class="workbench" aria-label="Medical debt payoff planner">
-      <form class="panel inputs" id="mdpForm" novalidate>
-        <div class="section-head"><h2>Your debts</h2><span class="step">01 / DEBTS</span></div>
-        <div class="debt-row">
-          <div class="field">
-            <label for="d1name">Creditor 1</label>
-            <div class="text-input"><input id="d1name" type="text" placeholder="e.g. City Hospital ER" autocomplete="off" /></div>
-          </div>
-          <div class="field">
-            <label for="d1bal">Balance</label>
-            <div class="money-input"><span>$</span><input id="d1bal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Balance for creditor 1" /></div>
-          </div>
-          <div class="field">
-            <label for="d1apr">APR %</label>
-            <div class="pct-input"><input id="d1apr" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="0" aria-label="APR for creditor 1" /><span>%</span></div>
-          </div>
-          <div class="field">
-            <label for="d1pay">Monthly payment</label>
-            <div class="money-input"><span>$</span><input id="d1pay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Monthly payment for creditor 1" /></div>
-          </div>
-        </div>
-        <div class="debt-row">
-          <div class="field">
-            <label for="d2name">Creditor 2</label>
-            <div class="text-input"><input id="d2name" type="text" placeholder="e.g. City Hospital ER" autocomplete="off" /></div>
-          </div>
-          <div class="field">
-            <label for="d2bal">Balance</label>
-            <div class="money-input"><span>$</span><input id="d2bal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Balance for creditor 2" /></div>
-          </div>
-          <div class="field">
-            <label for="d2apr">APR %</label>
-            <div class="pct-input"><input id="d2apr" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="0" aria-label="APR for creditor 2" /><span>%</span></div>
-          </div>
-          <div class="field">
-            <label for="d2pay">Monthly payment</label>
-            <div class="money-input"><span>$</span><input id="d2pay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Monthly payment for creditor 2" /></div>
-          </div>
-        </div>
-        <div class="debt-row">
-          <div class="field">
-            <label for="d3name">Creditor 3</label>
-            <div class="text-input"><input id="d3name" type="text" placeholder="e.g. City Hospital ER" autocomplete="off" /></div>
-          </div>
-          <div class="field">
-            <label for="d3bal">Balance</label>
-            <div class="money-input"><span>$</span><input id="d3bal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Balance for creditor 3" /></div>
-          </div>
-          <div class="field">
-            <label for="d3apr">APR %</label>
-            <div class="pct-input"><input id="d3apr" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="0" aria-label="APR for creditor 3" /><span>%</span></div>
-          </div>
-          <div class="field">
-            <label for="d3pay">Monthly payment</label>
-            <div class="money-input"><span>$</span><input id="d3pay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Monthly payment for creditor 3" /></div>
-          </div>
-        </div>
-        <div class="debt-row">
-          <div class="field">
-            <label for="d4name">Creditor 4</label>
-            <div class="text-input"><input id="d4name" type="text" placeholder="e.g. City Hospital ER" autocomplete="off" /></div>
-          </div>
-          <div class="field">
-            <label for="d4bal">Balance</label>
-            <div class="money-input"><span>$</span><input id="d4bal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Balance for creditor 4" /></div>
-          </div>
-          <div class="field">
-            <label for="d4apr">APR %</label>
-            <div class="pct-input"><input id="d4apr" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="0" aria-label="APR for creditor 4" /><span>%</span></div>
-          </div>
-          <div class="field">
-            <label for="d4pay">Monthly payment</label>
-            <div class="money-input"><span>$</span><input id="d4pay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Monthly payment for creditor 4" /></div>
-          </div>
-        </div>
-        <div class="debt-row">
-          <div class="field">
-            <label for="d5name">Creditor 5</label>
-            <div class="text-input"><input id="d5name" type="text" placeholder="e.g. City Hospital ER" autocomplete="off" /></div>
-          </div>
-          <div class="field">
-            <label for="d5bal">Balance</label>
-            <div class="money-input"><span>$</span><input id="d5bal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Balance for creditor 5" /></div>
-          </div>
-          <div class="field">
-            <label for="d5apr">APR %</label>
-            <div class="pct-input"><input id="d5apr" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="0" aria-label="APR for creditor 5" /><span>%</span></div>
-          </div>
-          <div class="field">
-            <label for="d5pay">Monthly payment</label>
-            <div class="money-input"><span>$</span><input id="d5pay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Monthly payment for creditor 5" /></div>
-          </div>
-        </div>
-        <p class="hint">Leave APR at 0 for bills that don&rsquo;t charge interest — most medical debt doesn&rsquo;t. Fill in as few as one debt; ignore the rest.</p>
-        <div class="section-head"><h2>Strategy</h2><span class="step">02 / STRATEGY</span></div>
-        <div class="field">
-          <label for="strategy">Payoff order</label>
-          <div class="text-input"><select id="strategy">
-            <option value="avalanche">Avalanche — highest APR first (least interest)</option>
-            <option value="snowball">Snowball — smallest balance first (quick wins)</option>
-          </select></div>
-        </div>
-        <p class="err" id="formErr">Add at least one debt with a balance and a monthly payment above $0.</p>
-        <button class="calculate" type="submit">Build my payoff plan</button>
-        <button class="ghost no-print" type="button" id="resetBtn">Start over</button>
-        <p class="hint">Your entries are saved in this browser only. Nothing is sent anywhere.</p>
-      </form>
-
-      <div class="results">
-        <div class="empty" id="emptyState">
-          <div>
-            <h2>Enter your bills to get a plan</h2>
-            <p>Add each medical debt, what you pay per month, and pick a strategy — avalanche attacks the costliest balance first, snowball clears the smallest ones first.</p>
-          </div>
-        </div>
-        <div id="resultState" class="hidden" aria-live="polite">
-          <section class="result-top">
-            <p class="eyebrow" id="verdictEyebrow">DEBT-FREE IN</p>
-            <p class="target" id="verdictAmount">—</p>
-            <p class="target-note" id="verdictNote"></p>
-          </section>
-          <div class="plan">
-            <section class="plan-block">
-              <h3>Your payoff order</h3>
-              <ol id="orderList"></ol>
-            </section>
-            <section class="plan-block">
-              <h3>The big numbers</h3>
-              <dl>
-                <dt>Total debt today</dt><dd id="bTotal">—</dd>
-                <dt>Paying per month (all debts)</dt><dd id="bBudget">—</dd>
-                <dt>Total you&rsquo;ll pay</dt><dd id="bPaid" style="font-weight:700">—</dd>
-                <dt>Total interest</dt><dd id="bInterest">—</dd>
-                <dt style="color:var(--teal);font-weight:700">Months to debt-free</dt><dd id="bMonths" style="color:var(--teal);font-weight:700">—</dd>
-              </dl>
-            </section>
-          </div>
-          <div class="warn hidden" id="stuckNote"></div>
-          <section class="plan-block" style="margin-top:10px" aria-label="Per-debt schedule">
-            <h3>Per-debt schedule</h3>
-            <div class="sched-wrap"><table class="sched-table">
-              <thead><tr><th scope="col">Debt</th><th scope="col">Balance</th><th scope="col">APR</th><th scope="col">Paid off</th><th scope="col">Total paid</th><th scope="col">Interest</th></tr></thead>
-              <tbody id="scheduleBody"></tbody>
-            </table></div>
-          </section>
-          <section class="explanation" aria-label="About these results">
-            <button class="explain-toggle no-print" id="explainToggle" type="button" aria-expanded="false" aria-controls="explainCopy">About these results</button>
-            <p class="explain-copy hidden" id="explainCopy">This plan pays each debt&rsquo;s monthly minimum, then throws everything left over at the top-priority debt. When that debt is gone, its payment rolls into attacking the next one — that&rsquo;s how the snowball (or avalanche) accelerates. Avalanche orders by highest APR first, which costs the least in interest; snowball orders by smallest balance first, which clears debts fastest for quick wins. With mostly 0% medical debt, the two strategies often land within dollars of each other. This is a planning aid, not financial advice — confirm payment-plan terms with each provider before you commit.</p>
-          </section>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <button class="ghost no-print" type="button" id="copyBtn">Copy results</button>
-            <button class="ghost no-print" type="button" id="emailBtn">Email my results</button>
-          </div>
-          <button class="ghost no-print" type="button" id="printBtn" style="margin-top:10px">Print summary</button>
-          <p class="hint" id="shareStatus" aria-live="polite"></p>
-        </div>
-      </div>
-    </section>
-
-    <div class="print-sheet" aria-hidden="true">
-      <h2>Medical Debt Payoff Plan — <span id="psStrategy">Avalanche</span></h2>
-      <table>
-        <tr><th>Payoff order</th><td id="psOrder">—</td></tr>
-        <tr><th>Months to debt-free</th><td id="psMonths">—</td></tr>
-        <tr><th>Total paid</th><td id="psTotal">—</td></tr>
-        <tr><th>Total interest</th><td id="psInterest">—</td></tr>
-      </table>
-      <p class="ps-note">Estimate only — confirm payment terms with each provider. Printed from Honed Proof.</p>
-    </div>
-
-    <footer class="footer">
-      <p><strong>Honed Proof.</strong> Evidence + Cost = Clarity.</p>
-      <p>Last reviewed: October 2026.</p>
-    </footer>
-  </main>
-
-  <div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Proof provides health information for general purposes only &mdash; not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.</div>
-
-  <script>
-  (function () {
-    'use strict';
-    var KEY = 'honedProofMedicalDebtPayoff';
-
-    function $(id) { return document.getElementById(id); }
-    function num(id) { var v = parseFloat($(id).value); return (isFinite(v) && v >= 0) ? v : 0; }
-    function fmt(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-    function fmt0(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
-    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-
-    function planDebts(debts, strategy) {
-      var list = debts
-        .filter(function (d) { return d.balance > 0.005 && d.pay >= 0; })
-        .map(function (d) { return { name: d.name, balance: d.balance, apr: d.apr, pay: d.pay, bal: d.balance }; });
-      if (list.length === 0) return null;
-      list.sort(function (a, b) {
-        if (strategy === 'snowball') {
-          if (a.balance !== b.balance) return a.balance - b.balance;
-          return b.apr - a.apr;
-        }
-        if (a.apr !== b.apr) return b.apr - a.apr;
-        return a.balance - b.balance;
-      });
-      var budget = list.reduce(function (x, d) { return x + d.pay; }, 0);
-      if (!(budget > 0)) return null;
-      var per = {};
-      list.forEach(function (d, i) { per[i] = { name: d.name, balance: d.balance, apr: d.apr, paid: 0, interest: 0, payoffMonth: null }; });
-      var month = 0, totalPaid = 0, totalInterest = 0, stuck = false, MAXM = 600;
-      function remaining() { return list.some(function (d) { return d.bal > 0.005; }); }
-      while (remaining()) {
-        month++;
-        var prevSum = list.reduce(function (x, d) { return x + d.bal; }, 0);
-        list.forEach(function (d, i) {
-          if (d.bal > 0.005) { var it = d.bal * d.apr / 1200; d.bal += it; per[i].interest += it; totalInterest += it; }
-        });
-        var leftover = budget;
-        list.forEach(function (d, i) {
-          if (d.bal > 0.005) { var p = Math.min(d.pay, d.bal); d.bal -= p; per[i].paid += p; totalPaid += p; leftover -= p; }
-        });
-        for (var k = 0; k < list.length; k++) {
-          var d = list[k];
-          if (d.bal > 0.005) { var p = Math.min(leftover, d.bal); d.bal -= p; per[k].paid += p; totalPaid += p; leftover -= p; break; }
-        }
-        list.forEach(function (d, i) {
-          if (d.bal <= 0.005 && per[i].payoffMonth === null) { per[i].payoffMonth = month; d.bal = 0; }
-        });
-        var sum = list.reduce(function (x, d2) { return x + d2.bal; }, 0);
-        if (sum >= prevSum - 1e-9) { stuck = true; break; }
-        if (month >= MAXM) { stuck = true; break; }
-      }
-      var schedule = list.map(function (d, i) { return per[i]; });
-      return {
-        months: stuck ? null : month, totalPaid: totalPaid, totalInterest: totalInterest,
-        stuck: stuck, schedule: schedule, budget: budget,
-        totalDebt: list.reduce(function (x, d) { return x + d.balance; }, 0)
-      };
-    }
-
-    function fallbackCopy(text) {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        var ok = document.execCommand('copy');
-        document.body.removeChild(ta); return ok;
-      } catch (e) { return false; }
-    }
-
-    var lastSummary = '';
-    var FIELDS = [];
-    for (var n = 1; n <= 5; n++) {
-      ['name', 'bal', 'apr', 'pay'].forEach(function (f) { FIELDS.push('d' + n + f); });
-    }
-
-    function save() {
-      var data = { strategy: $('strategy').value };
-      FIELDS.forEach(function (id) { data[id] = $(id).value; });
-      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
-    }
-
-    function restore() {
-      var data = null;
-      try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-      if (!data) return;
-      FIELDS.forEach(function (id) { if (data[id] !== undefined) $(id).value = data[id]; });
-      if (data.strategy) $('strategy').value = data.strategy;
-    }
-
-    function monthsLabel(m) {
-      if (m < 12) return m + (m === 1 ? ' month' : ' months');
-      var y = Math.floor(m / 12), r = m % 12;
-      return y + (y === 1 ? ' year' : ' years') + (r ? ' ' + r + (r === 1 ? ' month' : ' months') : '');
-    }
-
-    function freeDate(m) {
-      var d = new Date();
-      var target = new Date(d.getFullYear(), d.getMonth() + m, 1);
-      return target.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-    }
-
-    function render(r, strategy) {
-      var strategyName = strategy === 'snowball' ? 'Snowball' : 'Avalanche';
-      $('emptyState').classList.add('hidden');
-      $('resultState').classList.remove('hidden');
-
-      var ord = [];
-      r.schedule.forEach(function (d, i) { ord.push((i + 1) + '. ' + d.name); });
-
-      if (r.stuck) {
-        var bad = r.schedule.filter(function (d) { return d.payoffMonth === null; });
-        $('verdictEyebrow').textContent = 'PLAN STALLS';
-        $('verdictAmount').textContent = 'Not at these payments';
-        $('verdictNote').textContent = bad.length + (bad.length === 1 ? ' debt' : ' debts') +
-          ' never get paid off at the current monthly amounts — the payment doesn\u2019t cover the interest being charged.';
-        var sn = $('stuckNote');
-        sn.classList.remove('hidden');
-        sn.innerHTML = '<strong>Heads up:</strong> ' + bad.map(function (d) { return esc(d.name); }).join(', ') +
-          (bad.length === 1 ? ' is' : ' are') + ' growing faster than ' +
-          (bad.length === 1 ? 'it is' : 'they are') + ' being paid. Options: raise the monthly payment, ask the provider for a 0% payment plan (most medical bills don\u2019t charge interest until they go to collections), or see the Charity Care Eligibility Explainer to check for free or discounted care.';
-      } else {
-        $('verdictEyebrow').textContent = strategyName.toUpperCase() + ' — DEBT-FREE IN';
-        $('verdictAmount').textContent = monthsLabel(r.months);
-        $('verdictNote').textContent = 'Paying ' + fmt0(r.budget) + '/month across ' + r.schedule.length +
-          (r.schedule.length === 1 ? ' debt' : ' debts') + ', you\u2019d be debt-free around ' + freeDate(r.months) + '.';
-        $('stuckNote').classList.add('hidden');
-      }
-
-      var ol = $('orderList');
-      ol.innerHTML = '';
-      r.schedule.forEach(function (d, i) {
-        var li = document.createElement('li');
-        var when = d.payoffMonth === null ? 'never at these payments' : 'paid off in month ' + d.payoffMonth;
-        li.innerHTML = '<span><span class="ord">' + (i + 1) + '</span><span class="onm">' + esc(d.name) + '</span></span>' +
-                       '<span class="odt">' + when + '</span>';
-        ol.appendChild(li);
-      });
-
-      $('bTotal').textContent = fmt(r.totalDebt);
-      $('bBudget').textContent = fmt(r.budget) + '/mo';
-      $('bPaid').textContent = fmt(r.totalPaid);
-      $('bInterest').textContent = fmt(r.totalInterest);
-      $('bMonths').textContent = r.stuck ? '—' : monthsLabel(r.months);
-
-      var tb = $('scheduleBody');
-      tb.innerHTML = '';
-      r.schedule.forEach(function (d) {
-        var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + esc(d.name) + '</td><td>' + fmt(d.balance) + '</td><td>' + d.apr.toFixed(2) + '%</td>' +
-          '<td>' + (d.payoffMonth === null ? '—' : d.payoffMonth) + '</td>' +
-          '<td>' + fmt(d.paid) + '</td><td>' + fmt(d.interest) + '</td>';
-        tb.appendChild(tr);
-      });
-
-      lastSummary = 'Medical Debt Payoff Plan (' + strategyName + ')\n' +
-        'Payoff order: ' + ord.join(' -> ') + '\n' +
-        (r.stuck ? 'At current payments, some debts never get paid off — raise payments or ask for a 0% plan.\n'
-                 : 'Debt-free in ' + monthsLabel(r.months) + ' (around ' + freeDate(r.months) + ').\n') +
-        'Total debt: ' + fmt(r.totalDebt) + ' | Monthly budget: ' + fmt(r.budget) + '/mo | Total paid: ' +
-        fmt(r.totalPaid) + ' | Interest: ' + fmt(r.totalInterest) + '\n' +
-        'Estimate from Honed Proof — confirm payment terms with each provider.';
-
-      $('psStrategy').textContent = strategyName;
-      $('psOrder').textContent = ord.join(' -> ');
-      $('psMonths').textContent = r.stuck ? 'Never at these payments' : monthsLabel(r.months);
-      $('psTotal').textContent = fmt(r.totalPaid);
-      $('psInterest').textContent = fmt(r.totalInterest);
-      $('shareStatus').textContent = '';
-
-      $('resultState').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    FIELDS.forEach(function (id) { $(id).addEventListener('input', save); });
-    $('strategy').addEventListener('change', save);
-
-    $('mdpForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var debts = [];
-      for (var n = 1; n <= 5; n++) {
-        var name = $('d' + n + 'name').value.trim() || 'Debt ' + n;
-        debts.push({ name: name, balance: num('d' + n + 'bal'), apr: num('d' + n + 'apr'), pay: num('d' + n + 'pay') });
-      }
-      var r = planDebts(debts, $('strategy').value);
-      if (!r) { $('formErr').style.display = 'block'; $('d1bal').focus(); return; }
-      $('formErr').style.display = 'none';
-      save();
-      render(r, $('strategy').value);
-    });
-
-    $('resetBtn').addEventListener('click', function () {
-      FIELDS.forEach(function (id) { $(id).value = ''; });
-      $('strategy').value = 'avalanche';
-      try { localStorage.removeItem(KEY); } catch (e) {}
-      lastSummary = '';
-      $('shareStatus').textContent = '';
-      $('formErr').style.display = 'none';
-      $('resultState').classList.add('hidden');
-      $('emptyState').classList.remove('hidden');
-      $('d1name').focus();
-    });
-
-    $('printBtn').addEventListener('click', function () { window.print(); });
-
-    $('copyBtn').addEventListener('click', function () {
-      if (!lastSummary) return;
-      var done = function (ok) { $('shareStatus').textContent = ok ? 'Results copied to your clipboard.' : 'Copy was blocked. Select the results above to copy them manually.'; };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(lastSummary).then(function () { done(true); }).catch(function () { done(fallbackCopy(lastSummary)); });
-      } else { done(fallbackCopy(lastSummary)); }
-    });
-
-    $('emailBtn').addEventListener('click', function () {
-      if (!lastSummary) return;
-      var link = document.createElement('a');
-      link.href = 'mail'+'to:?subject=' + encodeURIComponent('My medical debt payoff plan') + '&body=' + encodeURIComponent(lastSummary);
-      link.style.display = 'none';
-      document.body.appendChild(link); link.click(); document.body.removeChild(link);
-      $('shareStatus').textContent = 'Opening your email app with the results filled in.';
-    });
-
-    $('explainToggle').addEventListener('click', function () {
-      var open = this.getAttribute('aria-expanded') === 'true';
-      this.setAttribute('aria-expanded', open ? 'false' : 'true');
-      $('explainCopy').classList.toggle('hidden', open);
-    });
-
-    restore();
-  })();
-
-  <script src="/money/input-hints.js" defer></script>
-</body>
-</html>
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/24d_meqy9_ctw.js" async=""></script><title>Medical Debt Payoff Planner | Honed Proof</title><meta name="description" content="Build a payoff plan for medical bills: up to 5 debts, avalanche or snowball, with payoff order, months to debt-free, and total cost. Free from Honed Proof."/><link rel="canonical" href="https://honedsignal.com/health/medical-debt-payoff-planner/"/><meta property="og:title" content="Medical Debt Payoff Planner | Honed Proof"/><meta property="og:description" content="Build a payoff plan for medical bills: up to 5 debts, avalanche or snowball, with payoff order, months to debt-free, and total cost. Free from Honed Proof."/><meta property="og:image" content="https://honedsignal.com/health/images/og.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Medical Debt Payoff Planner | Honed Proof"/><meta name="twitter:description" content="Build a payoff plan for medical bills: up to 5 debts, avalanche or snowball, with payoff order, months to debt-free, and total cost. Free from Honed Proof."/><meta name="twitter:image" content="https://honedsignal.com/health/images/og.png"/><meta name="twitter:image:width" content="1200"/><meta name="twitter:image:height" content="630"/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="stone" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Signal" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Signal</h3></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/reports/">Reports</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/">Money</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Tools</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/ai-tools/">AI Tools</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_7ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_7ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark · Gothic</span></label></div></div></div><a class="astryx-button x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x16bblx1 x1wfwxd8 x13aywxo x1n2onr6 x3nfvp2 x6s0dn4 xl56j7k x1txdalj xce4md1 xrrkdod x1jxw6zd xjb2p0i xcr08ib x1kq96og x1e4wzip xuxw1ft xeuugli x193iq5w x1ypdohk x16khyan xrafxwg xrkqygm xuedmi6 x12w9bfk xlr8y92 x7xd7g3 x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr xif6eam x1ocadqd x1ukh9kf xrkptjy xjscm90 x1kec4ew x13r5q6d x1dn949c xw7rim2 xr9xsjc x1bxn267 x1osot8d xbkwwzw x10t12yn x1dn5vsf x1inm0ov x393ysl x11b6s13 x1f78atu x3f84ok x7ngsy6 x10ogxw0 xubczrd x18xnkjv xmvprkv x10lwrn7 x185jm4b x1hl2dhg x3hmg27 x3oybdh xbiifmh xych14d xs6o4ra x15gsocy x158we7d x1gnnqk1 x5lc8pv x29za5g x17c51d2 xj9ilry xc342km x13rsnn2 xng3xce xx61lck x1ylmb6m x1ewilqj x17wrial x1kbggj7 xysjls1" data-variant="primary" data-size="sm" data-elevation="none" data-astryx-pressable="" href="/reports/"><span class="x78zum5 x1iyjqo2 xs83m0k xdl72j9 xkh2ocl x1beo9mf x18qz0cn x1h91t0o xarpa2k x14kbac9 xeuugli xsmms64 x1fjtqre x7b72wb xo0cnzw x1fbdyvt xyna70s x61ux7j xlqkc9d"><span dir="ltr" class="xb3r6kr xlyipyv xeuugli x16pb8o4">Latest Report</span></span><span role="status" aria-live="polite" class="x10l6tqk x1i1rx1s xjm9jq1 xkdpibf x1717udv xb3r6kr xzpqnlu xuxw1ft xng3xce x13vifvy x1o0tod x47corl x87ps6o"></span></a></div></div></nav><div class="hsp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Medical Debt Payoff Planner","applicationCategory":"HealthApplication","operatingSystem":"Any","url":"https://honedsignal.com/health/medical-debt-payoff-planner/","description":"Build a payoff plan for medical bills: payoff order, months to debt-free, and total cost across up to 5 debts.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>@media print {
+.hsp .back-link, .hsp .intro, .hsp .inputs, .hsp .footer, .hsp .hs-legal, .hsp .no-print { display:none!important }
+.hsp { background:#fff;color:#111 }
+.hsp { width:100%;padding:0 }
+.hsp .workbench { display:block }
+.hsp .print-sheet { display:block;color:#111;font-size:12px }
+.hsp .print-sheet h2 { margin:0 0 8px;font-size:18px }
+.hsp .print-sheet table { border-collapse:collapse;width:100%;margin:10px 0 }
+.hsp .print-sheet th, .hsp .print-sheet td { border:1px solid #999;padding:6px 8px;text-align:left }
+.hsp .print-sheet .ps-note { color:#444;font-size:11px }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><h1 class="astryx-heading x1tgivj0 xcg7oai xfmsba7 x1v68xuy x1lliihq xh015us" data-level="1" data-color="primary"><span>Your <span class="accent">debt-free</span> date, mapped out.</span></h1><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Enter your medical bills — most carry 0% interest — pick a strategy, and get a month-by-month payoff plan in plain English.</span></div><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a aria-label="Back to Honed Proof" class="back-link" href="/health/" target="_top">← <img alt="" class="brand-mark" height="30" src="/health/images/honed-proof-logo.png" width="30"/><span>Honed Proof</span></a></p></div><div class="hs-raw"><section aria-label="Medical debt payoff planner" class="workbench">
+<form class="panel inputs" id="mdpForm" novalidate="">
+<div class="section-head"><h2>Your debts</h2><span class="step">01 / DEBTS</span></div>
+<div class="debt-row">
+<div class="field">
+<label for="d1name">Creditor 1</label>
+<div class="text-input"><input autocomplete="off" id="d1name" placeholder="e.g. City Hospital ER" type="text"/></div>
+</div>
+<div class="field">
+<label for="d1bal">Balance</label>
+<div class="money-input"><span>$</span><input aria-label="Balance for creditor 1" id="d1bal" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<div class="field">
+<label for="d1apr">APR %</label>
+<div class="pct-input"><input aria-label="APR for creditor 1" id="d1apr" inputmode="decimal" max="100" min="0" placeholder="0" step="0.01" type="number"/><span>%</span></div>
+</div>
+<div class="field">
+<label for="d1pay">Monthly payment</label>
+<div class="money-input"><span>$</span><input aria-label="Monthly payment for creditor 1" id="d1pay" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+</div>
+<div class="debt-row">
+<div class="field">
+<label for="d2name">Creditor 2</label>
+<div class="text-input"><input autocomplete="off" id="d2name" placeholder="e.g. City Hospital ER" type="text"/></div>
+</div>
+<div class="field">
+<label for="d2bal">Balance</label>
+<div class="money-input"><span>$</span><input aria-label="Balance for creditor 2" id="d2bal" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<div class="field">
+<label for="d2apr">APR %</label>
+<div class="pct-input"><input aria-label="APR for creditor 2" id="d2apr" inputmode="decimal" max="100" min="0" placeholder="0" step="0.01" type="number"/><span>%</span></div>
+</div>
+<div class="field">
+<label for="d2pay">Monthly payment</label>
+<div class="money-input"><span>$</span><input aria-label="Monthly payment for creditor 2" id="d2pay" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+</div>
+<div class="debt-row">
+<div class="field">
+<label for="d3name">Creditor 3</label>
+<div class="text-input"><input autocomplete="off" id="d3name" placeholder="e.g. City Hospital ER" type="text"/></div>
+</div>
+<div class="field">
+<label for="d3bal">Balance</label>
+<div class="money-input"><span>$</span><input aria-label="Balance for creditor 3" id="d3bal" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<div class="field">
+<label for="d3apr">APR %</label>
+<div class="pct-input"><input aria-label="APR for creditor 3" id="d3apr" inputmode="decimal" max="100" min="0" placeholder="0" step="0.01" type="number"/><span>%</span></div>
+</div>
+<div class="field">
+<label for="d3pay">Monthly payment</label>
+<div class="money-input"><span>$</span><input aria-label="Monthly payment for creditor 3" id="d3pay" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+</div>
+<div class="debt-row">
+<div class="field">
+<label for="d4name">Creditor 4</label>
+<div class="text-input"><input autocomplete="off" id="d4name" placeholder="e.g. City Hospital ER" type="text"/></div>
+</div>
+<div class="field">
+<label for="d4bal">Balance</label>
+<div class="money-input"><span>$</span><input aria-label="Balance for creditor 4" id="d4bal" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<div class="field">
+<label for="d4apr">APR %</label>
+<div class="pct-input"><input aria-label="APR for creditor 4" id="d4apr" inputmode="decimal" max="100" min="0" placeholder="0" step="0.01" type="number"/><span>%</span></div>
+</div>
+<div class="field">
+<label for="d4pay">Monthly payment</label>
+<div class="money-input"><span>$</span><input aria-label="Monthly payment for creditor 4" id="d4pay" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+</div>
+<div class="debt-row">
+<div class="field">
+<label for="d5name">Creditor 5</label>
+<div class="text-input"><input autocomplete="off" id="d5name" placeholder="e.g. City Hospital ER" type="text"/></div>
+</div>
+<div class="field">
+<label for="d5bal">Balance</label>
+<div class="money-input"><span>$</span><input aria-label="Balance for creditor 5" id="d5bal" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<div class="field">
+<label for="d5apr">APR %</label>
+<div class="pct-input"><input aria-label="APR for creditor 5" id="d5apr" inputmode="decimal" max="100" min="0" placeholder="0" step="0.01" type="number"/><span>%</span></div>
+</div>
+<div class="field">
+<label for="d5pay">Monthly payment</label>
+<div class="money-input"><span>$</span><input aria-label="Monthly payment for creditor 5" id="d5pay" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+</div>
+<p class="hint">Leave APR at 0 for bills that don’t charge interest — most medical debt doesn’t. Fill in as few as one debt; ignore the rest.</p>
+<div class="section-head"><h2>Strategy</h2><span class="step">02 / STRATEGY</span></div>
+<div class="field">
+<label for="strategy">Payoff order</label>
+<div class="text-input"><select id="strategy">
+<option value="avalanche">Avalanche — highest APR first (least interest)</option>
+<option value="snowball">Snowball — smallest balance first (quick wins)</option>
+</select></div>
+</div>
+<p class="err" id="formErr">Add at least one debt with a balance and a monthly payment above $0.</p>
+<button class="calculate" type="submit">Build my payoff plan</button>
+<button class="ghost no-print" id="resetBtn" type="button">Start over</button>
+<p class="hint">Your entries are saved in this browser only. Nothing is sent anywhere.</p>
+</form>
+<div class="results">
+<div class="empty" id="emptyState">
+<div>
+<h2>Enter your bills to get a plan</h2>
+<p>Add each medical debt, what you pay per month, and pick a strategy — avalanche attacks the costliest balance first, snowball clears the smallest ones first.</p>
+</div>
+</div>
+<div aria-live="polite" class="hidden" id="resultState">
+<section class="result-top">
+<p class="eyebrow" id="verdictEyebrow">DEBT-FREE IN</p>
+<p class="target" id="verdictAmount">—</p>
+<p class="target-note" id="verdictNote"></p>
+</section>
+<div class="plan">
+<section class="plan-block">
+<h3>Your payoff order</h3>
+<ol id="orderList"></ol>
+</section>
+<section class="plan-block">
+<h3>The big numbers</h3>
+<dl>
+<dt>Total debt today</dt><dd id="bTotal">—</dd>
+<dt>Paying per month (all debts)</dt><dd id="bBudget">—</dd>
+<dt>Total you’ll pay</dt><dd id="bPaid" style="font-weight:700">—</dd>
+<dt>Total interest</dt><dd id="bInterest">—</dd>
+<dt style="color:var(--teal);font-weight:700">Months to debt-free</dt><dd id="bMonths" style="color:var(--teal);font-weight:700">—</dd>
+</dl>
+</section>
+</div>
+<div class="warn hidden" id="stuckNote"></div>
+<section aria-label="Per-debt schedule" class="plan-block" style="margin-top:10px">
+<h3>Per-debt schedule</h3>
+<div class="sched-wrap"><table class="sched-table">
+<thead><tr><th scope="col">Debt</th><th scope="col">Balance</th><th scope="col">APR</th><th scope="col">Paid off</th><th scope="col">Total paid</th><th scope="col">Interest</th></tr></thead>
+<tbody id="scheduleBody"></tbody>
+</table></div>
+</section>
+<section aria-label="About these results" class="explanation">
+<button aria-controls="explainCopy" aria-expanded="false" class="explain-toggle no-print" id="explainToggle" type="button">About these results</button>
+<p class="explain-copy hidden" id="explainCopy">This plan pays each debt’s monthly minimum, then throws everything left over at the top-priority debt. When that debt is gone, its payment rolls into attacking the next one — that’s how the snowball (or avalanche) accelerates. Avalanche orders by highest APR first, which costs the least in interest; snowball orders by smallest balance first, which clears debts fastest for quick wins. With mostly 0% medical debt, the two strategies often land within dollars of each other. This is a planning aid, not financial advice — confirm payment-plan terms with each provider before you commit.</p>
+</section>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<button class="ghost no-print" id="copyBtn" type="button">Copy results</button>
+<button class="ghost no-print" id="emailBtn" type="button">Email my results</button>
+</div>
+<button class="ghost no-print" id="printBtn" style="margin-top:10px" type="button">Print summary</button>
+<p aria-live="polite" class="hint" id="shareStatus"></p>
+</div>
+</div>
+</section></div><div class="hs-raw"><div aria-hidden="true" class="print-sheet">
+<h2>Medical Debt Payoff Plan — <span id="psStrategy">Avalanche</span></h2>
+<table>
+<tr><th>Payoff order</th><td id="psOrder">—</td></tr>
+<tr><th>Months to debt-free</th><td id="psMonths">—</td></tr>
+<tr><th>Total paid</th><td id="psTotal">—</td></tr>
+<tr><th>Total interest</th><td id="psInterest">—</td></tr>
+</table>
+<p class="ps-note">Estimate only — confirm payment terms with each provider. Printed from Honed Proof.</p>
+</div></div><div><p class="hs-p"><strong>Honed Proof.</strong> Evidence + Cost = Clarity.</p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Last reviewed: October 2026.</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.</span></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x6s0dn4 x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx x2mo6ok xt0psk2 xh015us" data-type="body" data-color="primary">Honed Signal</span><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">No hype. No noise.</span></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Content is for informational and educational purposes only and does not constitute investment advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/standards/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Standards &amp; Corrections</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/sift/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">SIFT Method</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/terms/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Terms</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/accessibility/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Accessibility</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Research by Muse • Edited by Freddie Avalos • Artwork by Muse</span><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">© 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"SiteThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/24d_meqy9_ctw.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"SiteHeader\"]\n1e:\"ViewportBoundary\"\n1f:I[97367,[\"$2\"],\"$1e\"]\n21:\"MetadataBoundary\"\n22:I[97367,[\"$2\"],\"$21\"]\n23:\"$Sreact.suspense\"\n25:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HC[\"/\",\"\"]\n19:X\n1c:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":\"$L1d\",\"p\":false,\"v\":null}}]]\n1a:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"medical-debt-payoff-planner\",\"s\":[\"er-vs-urgent-care-guide\",\"whats-new-in-medicine\"]},\"h\":512,\"d\":{\"r\":\"$L1b\",\"p\":false,\"v\":\"$19\"},\"c\":\"$Q1c\"}]]\n17:[[\"children\",{\"s\":\"health\",\"h\":512,\"d\":{\"r\":\"$L18\",\"p\":false,\"v\":\"$19\"},\"c\":\"$Q1a\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"(site)\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],\"$L14\",\"$L15\"]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],\"$L16\"]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"health\",\"medical-debt-payoff-planner\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1f\",null,{\"children\":\"$L20\"}],[\"$\",\"$L22\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$23\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L24\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$25\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"hcvVNiKNH-3Z51J3E69Nn\"}\n"])</script><script>self.__next_f.push([1,"26:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"SiteFooter\"]\n28:I[97367,[\"$2\"],\"OutletBoundary\"]\n14:[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}]\n15:[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]\n16:[\"$\",\"$L26\",null,{}]\n18:[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]\n1b:[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]\n1d:[\"$\",\"$1\",\"c\",{\"children\":[\"$L27\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/24d_meqy9_ctw.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L28\",null,{\"children\":[\"$\",\"$23\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@29\"}]}]]}]\n"])</script><script>self.__next_f.push([1,"2a:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n2b:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n2c:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n19:C\n2d:T21c5,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"Medical debt payoff planner\" class=\"workbench\"\u003e\n\u003cform class=\"panel inputs\" id=\"mdpForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eYour debts\u003c/h2\u003e\u003cspan class=\"step\"\u003e01 / DEBTS\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"debt-row\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d1name\"\u003eCreditor 1\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"d1name\" placeholder=\"e.g. City Hospital ER\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d1bal\"\u003eBalance\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Balance for creditor 1\" id=\"d1bal\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d1apr\"\u003eAPR %\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"APR for creditor 1\" id=\"d1apr\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"0\" step=\"0.01\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d1pay\"\u003eMonthly payment\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly payment for creditor 1\" id=\"d1pay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"debt-row\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d2name\"\u003eCreditor 2\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"d2name\" placeholder=\"e.g. City Hospital ER\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d2bal\"\u003eBalance\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Balance for creditor 2\" id=\"d2bal\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d2apr\"\u003eAPR %\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"APR for creditor 2\" id=\"d2apr\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"0\" step=\"0.01\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d2pay\"\u003eMonthly payment\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly payment for creditor 2\" id=\"d2pay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"debt-row\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d3name\"\u003eCreditor 3\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"d3name\" placeholder=\"e.g. City Hospital ER\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d3bal\"\u003eBalance\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Balance for creditor 3\" id=\"d3bal\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d3apr\"\u003eAPR %\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"APR for creditor 3\" id=\"d3apr\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"0\" step=\"0.01\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d3pay\"\u003eMonthly payment\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly payment for creditor 3\" id=\"d3pay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"debt-row\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d4name\"\u003eCreditor 4\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"d4name\" placeholder=\"e.g. City Hospital ER\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d4bal\"\u003eBalance\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Balance for creditor 4\" id=\"d4bal\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d4apr\"\u003eAPR %\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"APR for creditor 4\" id=\"d4apr\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"0\" step=\"0.01\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d4pay\"\u003eMonthly payment\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly payment for creditor 4\" id=\"d4pay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"debt-row\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d5name\"\u003eCreditor 5\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"d5name\" placeholder=\"e.g. City Hospital ER\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d5bal\"\u003eBalance\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Balance for creditor 5\" id=\"d5bal\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d5apr\"\u003eAPR %\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"APR for creditor 5\" id=\"d5apr\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"0\" step=\"0.01\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d5pay\"\u003eMonthly payment\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly payment for creditor 5\" id=\"d5pay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"hint\"\u003eLeave APR at 0 for bills that don’t charge interest — most medical debt doesn’t. Fill in as few as one debt; ignore the rest.\u003c/p\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eStrategy\u003c/h2\u003e\u003cspan class=\"step\"\u003e02 / STRATEGY\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"strategy\"\u003ePayoff order\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cselect id=\"strategy\"\u003e\n\u003coption value=\"avalanche\"\u003eAvalanche — highest APR first (least interest)\u003c/option\u003e\n\u003coption value=\"snowball\"\u003eSnowball — smallest balance first (quick wins)\u003c/option\u003e\n\u003c/select\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"err\" id=\"formErr\"\u003eAdd at least one debt with a balance and a monthly payment above $0.\u003c/p\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eBuild my payoff plan\u003c/button\u003e\n\u003cbutton class=\"ghost no-print\" id=\"resetBtn\" type=\"button\"\u003eStart over\u003c/button\u003e\n\u003cp class=\"hint\"\u003eYour entries are saved in this browser only. Nothing is sent anywhere.\u003c/p\u003e\n\u003c/form\u003e\n\u003cdiv class=\"results\"\u003e\n\u003cdiv class=\"empty\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003ch2\u003eEnter your bills to get a plan\u003c/h2\u003e\n\u003cp\u003eAdd each medical debt, what you pay per month, and pick a strategy — avalanche attacks the costliest balance first, snowball clears the smallest ones first.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"hidden\" id=\"resultState\"\u003e\n\u003csection class=\"result-top\"\u003e\n\u003cp class=\"eyebrow\" id=\"verdictEyebrow\"\u003eDEBT-FREE IN\u003c/p\u003e\n\u003cp class=\"target\" id=\"verdictAmount\"\u003e—\u003c/p\u003e\n\u003cp class=\"target-note\" id=\"verdictNote\"\u003e\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv class=\"plan\"\u003e\n\u003csection class=\"plan-block\"\u003e\n\u003ch3\u003eYour payoff order\u003c/h3\u003e\n\u003col id=\"orderList\"\u003e\u003c/ol\u003e\n\u003c/section\u003e\n\u003csection class=\"plan-block\"\u003e\n\u003ch3\u003eThe big numbers\u003c/h3\u003e\n\u003cdl\u003e\n\u003cdt\u003eTotal debt today\u003c/dt\u003e\u003cdd id=\"bTotal\"\u003e—\u003c/dd\u003e\n\u003cdt\u003ePaying per month (all debts)\u003c/dt\u003e\u003cdd id=\"bBudget\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eTotal you’ll pay\u003c/dt\u003e\u003cdd id=\"bPaid\" style=\"font-weight:700\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eTotal interest\u003c/dt\u003e\u003cdd id=\"bInterest\"\u003e—\u003c/dd\u003e\n\u003cdt style=\"color:var(--teal);font-weight:700\"\u003eMonths to debt-free\u003c/dt\u003e\u003cdd id=\"bMonths\" style=\"color:var(--teal);font-weight:700\"\u003e—\u003c/dd\u003e\n\u003c/dl\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003cdiv class=\"warn hidden\" id=\"stuckNote\"\u003e\u003c/div\u003e\n\u003csection aria-label=\"Per-debt schedule\" class=\"plan-block\" style=\"margin-top:10px\"\u003e\n\u003ch3\u003ePer-debt schedule\u003c/h3\u003e\n\u003cdiv class=\"sched-wrap\"\u003e\u003ctable class=\"sched-table\"\u003e\n\u003cthead\u003e\u003ctr\u003e\u003cth scope=\"col\"\u003eDebt\u003c/th\u003e\u003cth scope=\"col\"\u003eBalance\u003c/th\u003e\u003cth scope=\"col\"\u003eAPR\u003c/th\u003e\u003cth scope=\"col\"\u003ePaid off\u003c/th\u003e\u003cth scope=\"col\"\u003eTotal paid\u003c/th\u003e\u003cth scope=\"col\"\u003eInterest\u003c/th\u003e\u003c/tr\u003e\u003c/thead\u003e\n\u003ctbody id=\"scheduleBody\"\u003e\u003c/tbody\u003e\n\u003c/table\u003e\u003c/div\u003e\n\u003c/section\u003e\n\u003csection aria-label=\"About these results\" class=\"explanation\"\u003e\n\u003cbutton aria-controls=\"explainCopy\" aria-expanded=\"false\" class=\"explain-toggle no-print\" id=\"explainToggle\" type=\"button\"\u003eAbout these results\u003c/button\u003e\n\u003cp class=\"explain-copy hidden\" id=\"explainCopy\"\u003eThis plan pays each debt’s monthly minimum, then throws everything left over at the top-priority debt. When that debt is gone, its payment rolls into attacking the next one — that’s how the snowball (or avalanche) accelerates. Avalanche orders by highest APR first, which costs the least in interest; snowball orders by smallest balance first, which clears debts fastest for quick wins. With mostly 0% medical debt, the two strategies often land within dollars of each other. This is a planning aid, not financial advice — confirm payment-plan terms with each provider before you commit.\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px\"\u003e\n\u003cbutton class=\"ghost no-print\" id=\"copyBtn\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003cbutton class=\"ghost no-print\" id=\"emailBtn\" type=\"button\"\u003eEmail my results\u003c/button\u003e\n\u003c/div\u003e\n\u003cbutton class=\"ghost no-print\" id=\"printBtn\" style=\"margin-top:10px\" type=\"button\"\u003ePrint summary\u003c/button\u003e\n\u003cp aria-live=\"polite\" class=\"hint\" id=\"shareStatus\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"27:[\"$\",\"div\",null,{\"className\":\"hsp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\\"name\\\":\\\"Medical Debt Payoff Planner\\\",\\\"applicationCategory\\\":\\\"HealthApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\\"url\\\":\\\"https://honedsignal.com/health/medical-debt-payoff-planner/\\\",\\\"description\\\":\\\"Build a payoff plan for medical bills: payoff order, months to debt-free, and total cost across up to 5 debts.\\\",\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"@media print {\\n.hsp .back-link, .hsp .intro, .hsp .inputs, .hsp .footer, .hsp .hs-legal, .hsp .no-print { display:none!important }\\n.hsp { background:#fff;color:#111 }\\n.hsp { width:100%;padding:0 }\\n.hsp .workbench { display:block }\\n.hsp .print-sheet { display:block;color:#111;font-size:12px }\\n.hsp .print-sheet h2 { margin:0 0 8px;font-size:18px }\\n.hsp .print-sheet table { border-collapse:collapse;width:100%;margin:10px 0 }\\n.hsp .print-sheet th, .hsp .print-sheet td { border:1px solid #999;padding:6px 8px;text-align:left }\\n.hsp .print-sheet .ps-note { color:#444;font-size:11px }\\n}\"}}],[\"$\",\"$L2a\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"$L2b\",\"0\",{\"level\":1,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Your \u003cspan class=\\\"accent\\\"\u003edebt-free\u003c/span\u003e date, mapped out.\"}}]}],[\"$\",\"$L2c\",\"1\",{\"children\":\"Enter your medical bills — most carry 0% interest — pick a strategy, and get a month-by-month payoff plan in plain English.\"}]]}],null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Back to Honed Proof\\\" class=\\\"back-link\\\" href=\\\"/health/\\\" target=\\\"_top\\\"\u003e← \u003cimg alt=\\\"\\\" class=\\\"brand-mark\\\" height=\\\"30\\\" src=\\\"/health/images/honed-proof-logo.png\\\" width=\\\"30\\\"/\u003e\u003cspan\u003eHoned Proof\u003c/span\u003e\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$2d\"}}],\"$L2e\",\"$L2f\",\"$L30\",\"$L31\"]}]]}],\"$L32\"]}],\"$L33\"]}]\n"])</script><script>self.__next_f.push([1,"34:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n35:I[25527,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"HealthWiring\"]\n2e:[\"$\",\"div\",\"2\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"print-sheet\\\"\u003e\\n\u003ch2\u003eMedical Debt Payoff Plan — \u003cspan id=\\\"psStrategy\\\"\u003eAvalanche\u003c/span\u003e\u003c/h2\u003e\\n\u003ctable\u003e\\n\u003ctr\u003e\u003cth\u003ePayoff order\u003c/th\u003e\u003ctd id=\\\"psOrder\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eMonths to debt-free\u003c/th\u003e\u003ctd id=\\\"psMonths\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eTotal paid\u003c/th\u003e\u003ctd id=\\\"psTotal\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eTotal interest\u003c/th\u003e\u003ctd id=\\\"psInterest\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003c/table\u003e\\n\u003cp class=\\\"ps-note\\\"\u003eEstimate only — confirm payment terms with each provider. Printed from Honed Proof.\u003c/p\u003e\\n\u003c/div\u003e\"}}]\n2f:[\"$\",\"div\",\"3\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003cstrong\u003eHoned Proof.\u003c/strong\u003e Evidence + Cost = Clarity.\u003c/p\u003e\"}}]\n30:[\"$\",\"$L2c\",\"4\",{\"children\":\"Last reviewed: October 2026.\"}]\n31:[\"$\",\"$L2c\",\"5\",{\"children\":\"Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.\"}]\n32:[\"$\",\"$L34\",null,{}]\n36:T21c5,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"Medical debt payoff planner\" class=\"workbench\"\u003e\n\u003cform class=\"panel inputs\" id=\"mdpForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eYour debts\u003c/h2\u003e\u003cspan class=\"step\"\u003e01 / DEBTS\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"debt-row\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d1name\"\u003eCreditor 1\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"d1name\" placeholder=\"e.g. City Hospital ER\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d1bal\"\u003eBalance\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Balance for creditor 1\" id=\"d1bal\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d1apr\"\u003eAPR %\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"APR for creditor 1\" id=\"d1apr\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"0\" step=\"0.01\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d1pay\"\u003eMonthly payment\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly payment for creditor 1\" id=\"d1pay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"debt-row\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d2name\"\u003eCreditor 2\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"d2name\" placeholder=\"e.g. City Hospital ER\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d2bal\"\u003eBalance\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Balance for creditor 2\" id=\"d2bal\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d2apr\"\u003eAPR %\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"APR for creditor 2\" id=\"d2apr\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"0\" step=\"0.01\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d2pay\"\u003eMonthly payment\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly payment for creditor 2\" id=\"d2pay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"debt-row\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d3name\"\u003eCreditor 3\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"d3name\" placeholder=\"e.g. City Hospital ER\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d3bal\"\u003eBalance\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Balance for creditor 3\" id=\"d3bal\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d3apr\"\u003eAPR %\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"APR for creditor 3\" id=\"d3apr\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"0\" step=\"0.01\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d3pay\"\u003eMonthly payment\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly payment for creditor 3\" id=\"d3pay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"debt-row\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d4name\"\u003eCreditor 4\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"d4name\" placeholder=\"e.g. City Hospital ER\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d4bal\"\u003eBalance\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Balance for creditor 4\" id=\"d4bal\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d4apr\"\u003eAPR %\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"APR for creditor 4\" id=\"d4apr\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"0\" step=\"0.01\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d4pay\"\u003eMonthly payment\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly payment for creditor 4\" id=\"d4pay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"debt-row\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d5name\"\u003eCreditor 5\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cinput autocomplete=\"off\" id=\"d5name\" placeholder=\"e.g. City Hospital ER\" type=\"text\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d5bal\"\u003eBalance\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Balance for creditor 5\" id=\"d5bal\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d5apr\"\u003eAPR %\u003c/label\u003e\n\u003cdiv class=\"pct-input\"\u003e\u003cinput aria-label=\"APR for creditor 5\" id=\"d5apr\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"0\" step=\"0.01\" type=\"number\"/\u003e\u003cspan\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"d5pay\"\u003eMonthly payment\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly payment for creditor 5\" id=\"d5pay\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"hint\"\u003eLeave APR at 0 for bills that don’t charge interest — most medical debt doesn’t. Fill in as few as one debt; ignore the rest.\u003c/p\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eStrategy\u003c/h2\u003e\u003cspan class=\"step\"\u003e02 / STRATEGY\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"strategy\"\u003ePayoff order\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\u003cselect id=\"strategy\"\u003e\n\u003coption value=\"avalanche\"\u003eAvalanche — highest APR first (least interest)\u003c/option\u003e\n\u003coption value=\"snowball\"\u003eSnowball — smallest balance first (quick wins)\u003c/option\u003e\n\u003c/select\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"err\" id=\"formErr\"\u003eAdd at least one debt with a balance and a monthly payment above $0.\u003c/p\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eBuild my payoff plan\u003c/button\u003e\n\u003cbutton class=\"ghost no-print\" id=\"resetBtn\" type=\"button\"\u003eStart over\u003c/button\u003e\n\u003cp class=\"hint\"\u003eYour entries are saved in this browser only. Nothing is sent anywhere.\u003c/p\u003e\n\u003c/form\u003e\n\u003cdiv class=\"results\"\u003e\n\u003cdiv class=\"empty\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003ch2\u003eEnter your bills to get a plan\u003c/h2\u003e\n\u003cp\u003eAdd each medical debt, what you pay per month, and pick a strategy — avalanche attacks the costliest balance first, snowball clears the smallest ones first.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"hidden\" id=\"resultState\"\u003e\n\u003csection class=\"result-top\"\u003e\n\u003cp class=\"eyebrow\" id=\"verdictEyebrow\"\u003eDEBT-FREE IN\u003c/p\u003e\n\u003cp class=\"target\" id=\"verdictAmount\"\u003e—\u003c/p\u003e\n\u003cp class=\"target-note\" id=\"verdictNote\"\u003e\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv class=\"plan\"\u003e\n\u003csection class=\"plan-block\"\u003e\n\u003ch3\u003eYour payoff order\u003c/h3\u003e\n\u003col id=\"orderList\"\u003e\u003c/ol\u003e\n\u003c/section\u003e\n\u003csection class=\"plan-block\"\u003e\n\u003ch3\u003eThe big numbers\u003c/h3\u003e\n\u003cdl\u003e\n\u003cdt\u003eTotal debt today\u003c/dt\u003e\u003cdd id=\"bTotal\"\u003e—\u003c/dd\u003e\n\u003cdt\u003ePaying per month (all debts)\u003c/dt\u003e\u003cdd id=\"bBudget\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eTotal you’ll pay\u003c/dt\u003e\u003cdd id=\"bPaid\" style=\"font-weight:700\"\u003e—\u003c/dd\u003e\n\u003cdt\u003eTotal interest\u003c/dt\u003e\u003cdd id=\"bInterest\"\u003e—\u003c/dd\u003e\n\u003cdt style=\"color:var(--teal);font-weight:700\"\u003eMonths to debt-free\u003c/dt\u003e\u003cdd id=\"bMonths\" style=\"color:var(--teal);font-weight:700\"\u003e—\u003c/dd\u003e\n\u003c/dl\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003cdiv class=\"warn hidden\" id=\"stuckNote\"\u003e\u003c/div\u003e\n\u003csection aria-label=\"Per-debt schedule\" class=\"plan-block\" style=\"margin-top:10px\"\u003e\n\u003ch3\u003ePer-debt schedule\u003c/h3\u003e\n\u003cdiv class=\"sched-wrap\"\u003e\u003ctable class=\"sched-table\"\u003e\n\u003cthead\u003e\u003ctr\u003e\u003cth scope=\"col\"\u003eDebt\u003c/th\u003e\u003cth scope=\"col\"\u003eBalance\u003c/th\u003e\u003cth scope=\"col\"\u003eAPR\u003c/th\u003e\u003cth scope=\"col\"\u003ePaid off\u003c/th\u003e\u003cth scope=\"col\"\u003eTotal paid\u003c/th\u003e\u003cth scope=\"col\"\u003eInterest\u003c/th\u003e\u003c/tr\u003e\u003c/thead\u003e\n\u003ctbody id=\"scheduleBody\"\u003e\u003c/tbody\u003e\n\u003c/table\u003e\u003c/div\u003e\n\u003c/section\u003e\n\u003csection aria-label=\"About these results\" class=\"explanation\"\u003e\n\u003cbutton aria-controls=\"explainCopy\" aria-expanded=\"false\" class=\"explain-toggle no-print\" id=\"explainToggle\" type=\"button\"\u003eAbout these results\u003c/button\u003e\n\u003cp class=\"explain-copy hidden\" id=\"explainCopy\"\u003eThis plan pays each debt’s monthly minimum, then throws everything left over at the top-priority debt. When that debt is gone, its payment rolls into attacking the next one — that’s how the snowball (or avalanche) accelerates. Avalanche orders by highest APR first, which costs the least in interest; snowball orders by smallest balance first, which clears debts fastest for quick wins. With mostly 0% medical debt, the two strategies often land within dollars of each other. This is a planning aid, not financial advice — confirm payment-plan terms with each provider before you commit.\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px\"\u003e\n\u003cbutton class=\"ghost no-print\" id=\"copyBtn\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003cbutton class=\"ghost no-print\" id=\"emailBtn\" type=\"button\"\u003eEmail my results\u003c/button\u003e\n\u003c/div\u003e\n\u003cbutton class=\"ghost no-print\" id=\"printBtn\" style=\"margin-top:10px\" type=\"button\"\u003ePrint summary\u003c/button\u003e\n\u003cp aria-live=\"polite\" class=\"hint\" id=\"shareStatus\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"37:T2bc2,"])</script><script>self.__next_f.push([1,"\n  (function () {\n    'use strict';\n    var KEY = 'honedProofMedicalDebtPayoff';\n\n    function $(id) { return document.getElementById(id); }\n    function num(id) { var v = parseFloat($(id).value); return (isFinite(v) \u0026\u0026 v \u003e= 0) ? v : 0; }\n    function fmt(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }\n    function fmt0(n) { return '$' + Math.round(n).toLocaleString('en-US'); }\n    function esc(s) { return String(s).replace(/\u0026/g, '\u0026amp;').replace(/\u003c/g, '\u0026lt;').replace(/\u003e/g, '\u0026gt;').replace(/\"/g, '\u0026quot;'); }\n\n    function planDebts(debts, strategy) {\n      var list = debts\n        .filter(function (d) { return d.balance \u003e 0.005 \u0026\u0026 d.pay \u003e= 0; })\n        .map(function (d) { return { name: d.name, balance: d.balance, apr: d.apr, pay: d.pay, bal: d.balance }; });\n      if (list.length === 0) return null;\n      list.sort(function (a, b) {\n        if (strategy === 'snowball') {\n          if (a.balance !== b.balance) return a.balance - b.balance;\n          return b.apr - a.apr;\n        }\n        if (a.apr !== b.apr) return b.apr - a.apr;\n        return a.balance - b.balance;\n      });\n      var budget = list.reduce(function (x, d) { return x + d.pay; }, 0);\n      if (!(budget \u003e 0)) return null;\n      var per = {};\n      list.forEach(function (d, i) { per[i] = { name: d.name, balance: d.balance, apr: d.apr, paid: 0, interest: 0, payoffMonth: null }; });\n      var month = 0, totalPaid = 0, totalInterest = 0, stuck = false, MAXM = 600;\n      function remaining() { return list.some(function (d) { return d.bal \u003e 0.005; }); }\n      while (remaining()) {\n        month++;\n        var prevSum = list.reduce(function (x, d) { return x + d.bal; }, 0);\n        list.forEach(function (d, i) {\n          if (d.bal \u003e 0.005) { var it = d.bal * d.apr / 1200; d.bal += it; per[i].interest += it; totalInterest += it; }\n        });\n        var leftover = budget;\n        list.forEach(function (d, i) {\n          if (d.bal \u003e 0.005) { var p = Math.min(d.pay, d.bal); d.bal -= p; per[i].paid += p; totalPaid += p; leftover -= p; }\n        });\n        for (var k = 0; k \u003c list.length; k++) {\n          var d = list[k];\n          if (d.bal \u003e 0.005) { var p = Math.min(leftover, d.bal); d.bal -= p; per[k].paid += p; totalPaid += p; leftover -= p; break; }\n        }\n        list.forEach(function (d, i) {\n          if (d.bal \u003c= 0.005 \u0026\u0026 per[i].payoffMonth === null) { per[i].payoffMonth = month; d.bal = 0; }\n        });\n        var sum = list.reduce(function (x, d2) { return x + d2.bal; }, 0);\n        if (sum \u003e= prevSum - 1e-9) { stuck = true; break; }\n        if (month \u003e= MAXM) { stuck = true; break; }\n      }\n      var schedule = list.map(function (d, i) { return per[i]; });\n      return {\n        months: stuck ? null : month, totalPaid: totalPaid, totalInterest: totalInterest,\n        stuck: stuck, schedule: schedule, budget: budget,\n        totalDebt: list.reduce(function (x, d) { return x + d.balance; }, 0)\n      };\n    }\n\n    function fallbackCopy(text) {\n      try {\n        var ta = document.createElement('textarea');\n        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';\n        document.body.appendChild(ta); ta.select();\n        var ok = document.execCommand('copy');\n        document.body.removeChild(ta); return ok;\n      } catch (e) { return false; }\n    }\n\n    var lastSummary = '';\n    var FIELDS = [];\n    for (var n = 1; n \u003c= 5; n++) {\n      ['name', 'bal', 'apr', 'pay'].forEach(function (f) { FIELDS.push('d' + n + f); });\n    }\n\n    function save() {\n      var data = { strategy: $('strategy').value };\n      FIELDS.forEach(function (id) { data[id] = $(id).value; });\n      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}\n    }\n\n    function restore() {\n      var data = null;\n      try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}\n      if (!data) return;\n      FIELDS.forEach(function (id) { if (data[id] !== undefined) $(id).value = data[id]; });\n      if (data.strategy) $('strategy').value = data.strategy;\n    }\n\n    function monthsLabel(m) {\n      if (m \u003c 12) return m + (m === 1 ? ' month' : ' months');\n      var y = Math.floor(m / 12), r = m % 12;\n      return y + (y === 1 ? ' year' : ' years') + (r ? ' ' + r + (r === 1 ? ' month' : ' months') : '');\n    }\n\n    function freeDate(m) {\n      var d = new Date();\n      var target = new Date(d.getFullYear(), d.getMonth() + m, 1);\n      return target.toLocaleString('en-US', { month: 'long', year: 'numeric' });\n    }\n\n    function render(r, strategy) {\n      var strategyName = strategy === 'snowball' ? 'Snowball' : 'Avalanche';\n      $('emptyState').classList.add('hidden');\n      $('resultState').classList.remove('hidden');\n\n      var ord = [];\n      r.schedule.forEach(function (d, i) { ord.push((i + 1) + '. ' + d.name); });\n\n      if (r.stuck) {\n        var bad = r.schedule.filter(function (d) { return d.payoffMonth === null; });\n        $('verdictEyebrow').textContent = 'PLAN STALLS';\n        $('verdictAmount').textContent = 'Not at these payments';\n        $('verdictNote').textContent = bad.length + (bad.length === 1 ? ' debt' : ' debts') +\n          ' never get paid off at the current monthly amounts — the payment doesn\\u2019t cover the interest being charged.';\n        var sn = $('stuckNote');\n        sn.classList.remove('hidden');\n        sn.innerHTML = '\u003cstrong\u003eHeads up:\u003c/strong\u003e ' + bad.map(function (d) { return esc(d.name); }).join(', ') +\n          (bad.length === 1 ? ' is' : ' are') + ' growing faster than ' +\n          (bad.length === 1 ? 'it is' : 'they are') + ' being paid. Options: raise the monthly payment, ask the provider for a 0% payment plan (most medical bills don\\u2019t charge interest until they go to collections), or see the Charity Care Eligibility Explainer to check for free or discounted care.';\n      } else {\n        $('verdictEyebrow').textContent = strategyName.toUpperCase() + ' — DEBT-FREE IN';\n        $('verdictAmount').textContent = monthsLabel(r.months);\n        $('verdictNote').textContent = 'Paying ' + fmt0(r.budget) + '/month across ' + r.schedule.length +\n          (r.schedule.length === 1 ? ' debt' : ' debts') + ', you\\u2019d be debt-free around ' + freeDate(r.months) + '.';\n        $('stuckNote').classList.add('hidden');\n      }\n\n      var ol = $('orderList');\n      ol.innerHTML = '';\n      r.schedule.forEach(function (d, i) {\n        var li = document.createElement('li');\n        var when = d.payoffMonth === null ? 'never at these payments' : 'paid off in month ' + d.payoffMonth;\n        li.innerHTML = '\u003cspan\u003e\u003cspan class=\"ord\"\u003e' + (i + 1) + '\u003c/span\u003e\u003cspan class=\"onm\"\u003e' + esc(d.name) + '\u003c/span\u003e\u003c/span\u003e' +\n                       '\u003cspan class=\"odt\"\u003e' + when + '\u003c/span\u003e';\n        ol.appendChild(li);\n      });\n\n      $('bTotal').textContent = fmt(r.totalDebt);\n      $('bBudget').textContent = fmt(r.budget) + '/mo';\n      $('bPaid').textContent = fmt(r.totalPaid);\n      $('bInterest').textContent = fmt(r.totalInterest);\n      $('bMonths').textContent = r.stuck ? '—' : monthsLabel(r.months);\n\n      var tb = $('scheduleBody');\n      tb.innerHTML = '';\n      r.schedule.forEach(function (d) {\n        var tr = document.createElement('tr');\n        tr.innerHTML = '\u003ctd\u003e' + esc(d.name) + '\u003c/td\u003e\u003ctd\u003e' + fmt(d.balance) + '\u003c/td\u003e\u003ctd\u003e' + d.apr.toFixed(2) + '%\u003c/td\u003e' +\n          '\u003ctd\u003e' + (d.payoffMonth === null ? '—' : d.payoffMonth) + '\u003c/td\u003e' +\n          '\u003ctd\u003e' + fmt(d.paid) + '\u003c/td\u003e\u003ctd\u003e' + fmt(d.interest) + '\u003c/td\u003e';\n        tb.appendChild(tr);\n      });\n\n      lastSummary = 'Medical Debt Payoff Plan (' + strategyName + ')\\n' +\n        'Payoff order: ' + ord.join(' -\u003e ') + '\\n' +\n        (r.stuck ? 'At current payments, some debts never get paid off — raise payments or ask for a 0% plan.\\n'\n                 : 'Debt-free in ' + monthsLabel(r.months) + ' (around ' + freeDate(r.months) + ').\\n') +\n        'Total debt: ' + fmt(r.totalDebt) + ' | Monthly budget: ' + fmt(r.budget) + '/mo | Total paid: ' +\n        fmt(r.totalPaid) + ' | Interest: ' + fmt(r.totalInterest) + '\\n' +\n        'Estimate from Honed Proof — confirm payment terms with each provider.';\n\n      $('psStrategy').textContent = strategyName;\n      $('psOrder').textContent = ord.join(' -\u003e ');\n      $('psMonths').textContent = r.stuck ? 'Never at these payments' : monthsLabel(r.months);\n      $('psTotal').textContent = fmt(r.totalPaid);\n      $('psInterest').textContent = fmt(r.totalInterest);\n      $('shareStatus').textContent = '';\n\n      $('resultState').scrollIntoView({ behavior: 'smooth', block: 'start' });\n    }\n\n    FIELDS.forEach(function (id) { $(id).addEventListener('input', save); });\n    $('strategy').addEventListener('change', save);\n\n    $('mdpForm').addEventListener('submit', function (e) {\n      e.preventDefault();\n      var debts = [];\n      for (var n = 1; n \u003c= 5; n++) {\n        var name = $('d' + n + 'name').value.trim() || 'Debt ' + n;\n        debts.push({ name: name, balance: num('d' + n + 'bal'), apr: num('d' + n + 'apr'), pay: num('d' + n + 'pay') });\n      }\n      var r = planDebts(debts, $('strategy').value);\n      if (!r) { $('formErr').style.display = 'block'; $('d1bal').focus(); return; }\n      $('formErr').style.display = 'none';\n      save();\n      render(r, $('strategy').value);\n    });\n\n    $('resetBtn').addEventListener('click', function () {\n      FIELDS.forEach(function (id) { $(id).value = ''; });\n      $('strategy').value = 'avalanche';\n      try { localStorage.removeItem(KEY); } catch (e) {}\n      lastSummary = '';\n      $('shareStatus').textContent = '';\n      $('formErr').style.display = 'none';\n      $('resultState').classList.add('hidden');\n      $('emptyState').classList.remove('hidden');\n      $('d1name').focus();\n    });\n\n    $('printBtn').addEventListener('click', function () { window.print(); });\n\n    $('copyBtn').addEventListener('click', function () {\n      if (!lastSummary) return;\n      var done = function (ok) { $('shareStatus').textContent = ok ? 'Results copied to your clipboard.' : 'Copy was blocked. Select the results above to copy them manually.'; };\n      if (navigator.clipboard \u0026\u0026 navigator.clipboard.writeText) {\n        navigator.clipboard.writeText(lastSummary).then(function () { done(true); }).catch(function () { done(fallbackCopy(lastSummary)); });\n      } else { done(fallbackCopy(lastSummary)); }\n    });\n\n    $('emailBtn').addEventListener('click', function () {\n      if (!lastSummary) return;\n      var link = document.createElement('a');\n      link.href = 'mail'+'to:?subject=' + encodeURIComponent('My medical debt payoff plan') + '\u0026body=' + encodeURIComponent(lastSummary);\n      link.style.display = 'none';\n      document.body.appendChild(link); link.click(); document.body.removeChild(link);\n      $('shareStatus').textContent = 'Opening your email app with the results filled in.';\n    });\n\n    $('explainToggle').addEventListener('click', function () {\n      var open = this.getAttribute('aria-expanded') === 'true';\n      this.setAttribute('aria-expanded', open ? 'false' : 'true');\n      $('explainCopy').classList.toggle('hidden', open);\n    });\n\n    restore();\n  })();\n\n  \u003cscript src=\"/money/input-hints.js\" defer\u003e"])</script><script>self.__next_f.push([1,"33:[\"$\",\"$L35\",null,{\"page\":{\"url\":\"/health/medical-debt-payoff-planner/\",\"title\":\"Medical Debt Payoff Planner | Honed Proof\",\"description\":\"Build a payoff plan for medical bills: up to 5 debts, avalanche or snowball, with payoff order, months to debt-free, and total cost. Free from Honed Proof.\",\"og\":{\"image\":\"https://honedsignal.com/health/images/og.png\",\"image:width\":\"1200\",\"image:height\":\"630\"},\"twitter\":{},\"canonical\":\"https://honedsignal.com/health/medical-debt-payoff-planner/\",\"tools\":null,\"toc\":null,\"hero\":[{\"type\":\"heading\",\"level\":1,\"html\":\"Your \u003cspan class=\\\"accent\\\"\u003edebt-free\u003c/span\u003e date, mapped out.\"},{\"type\":\"para\",\"html\":\"Enter your medical bills — most carry 0% interest — pick a strategy, and get a month-by-month payoff plan in plain English.\"}],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Back to Honed Proof\\\" class=\\\"back-link\\\" href=\\\"/health/\\\" target=\\\"_top\\\"\u003e← \u003cimg alt=\\\"\\\" class=\\\"brand-mark\\\" height=\\\"30\\\" src=\\\"/health/images/honed-proof-logo.png\\\" width=\\\"30\\\"/\u003e\u003cspan\u003eHoned Proof\u003c/span\u003e\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"$36\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"print-sheet\\\"\u003e\\n\u003ch2\u003eMedical Debt Payoff Plan — \u003cspan id=\\\"psStrategy\\\"\u003eAvalanche\u003c/span\u003e\u003c/h2\u003e\\n\u003ctable\u003e\\n\u003ctr\u003e\u003cth\u003ePayoff order\u003c/th\u003e\u003ctd id=\\\"psOrder\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eMonths to debt-free\u003c/th\u003e\u003ctd id=\\\"psMonths\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eTotal paid\u003c/th\u003e\u003ctd id=\\\"psTotal\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003ctr\u003e\u003cth\u003eTotal interest\u003c/th\u003e\u003ctd id=\\\"psInterest\\\"\u003e—\u003c/td\u003e\u003c/tr\u003e\\n\u003c/table\u003e\\n\u003cp class=\\\"ps-note\\\"\u003eEstimate only — confirm payment terms with each provider. Printed from Honed Proof.\u003c/p\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"\u003cstrong\u003eHoned Proof.\u003c/strong\u003e Evidence + Cost = Clarity.\"},{\"type\":\"para\",\"html\":\"Last reviewed: October 2026.\"},{\"type\":\"para\",\"html\":\"Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.\"}],\"images\":[\"/health/images/honed-proof-logo.png\",\"/health/images/og.png\"],\"scripts\":[\"$37\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\\"name\\\":\\\"Medical Debt Payoff Planner\\\",\\\"applicationCategory\\\":\\\"HealthApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\\"url\\\":\\\"https://honedsignal.com/health/medical-debt-payoff-planner/\\\",\\\"description\\\":\\\"Build a payoff plan for medical bills: payoff order, months to debt-free, and total cost across up to 5 debts.\\\",\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\",\"printCss\":\"@media print {\\n.hsp .back-link, .hsp .intro, .hsp .inputs, .hsp .footer, .hsp .hs-legal, .hsp .no-print { display:none!important }\\n.hsp { background:#fff;color:#111 }\\n.hsp { width:100%;padding:0 }\\n.hsp .workbench { display:block }\\n.hsp .print-sheet { display:block;color:#111;font-size:12px }\\n.hsp .print-sheet h2 { margin:0 0 8px;font-size:18px }\\n.hsp .print-sheet table { border-collapse:collapse;width:100%;margin:10px 0 }\\n.hsp .print-sheet th, .hsp .print-sheet td { border:1px solid #999;padding:6px 8px;text-align:left }\\n.hsp .print-sheet .ps-note { color:#444;font-size:11px }\\n}\",\"printCssDropped\":1,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\"],\"inputHints\":false}}]\n"])</script><script>self.__next_f.push([1,"20:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"24:[[\"$\",\"title\",\"0\",{\"children\":\"Medical Debt Payoff Planner | Honed Proof\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Build a payoff plan for medical bills: up to 5 debts, avalanche or snowball, with payoff order, months to debt-free, and total cost. Free from Honed Proof.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/health/medical-debt-payoff-planner/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Medical Debt Payoff Planner | Honed Proof\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Build a payoff plan for medical bills: up to 5 debts, avalanche or snowball, with payoff order, months to debt-free, and total cost. Free from Honed Proof.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:image\",\"content\":\"https://honedsignal.com/health/images/og.png\"}],[\"$\",\"meta\",\"6\",{\"property\":\"og:image:width\",\"content\":\"1200\"}],[\"$\",\"meta\",\"7\",{\"property\":\"og:image:height\",\"content\":\"630\"}],[\"$\",\"meta\",\"8\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"9\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"10\",{\"name\":\"twitter:title\",\"content\":\"Medical Debt Payoff Planner | Honed Proof\"}],[\"$\",\"meta\",\"11\",{\"name\":\"twitter:description\",\"content\":\"Build a payoff plan for medical bills: up to 5 debts, avalanche or snowball, with payoff order, months to debt-free, and total cost. Free from Honed Proof.\"}],[\"$\",\"meta\",\"12\",{\"name\":\"twitter:image\",\"content\":\"https://honedsignal.com/health/images/og.png\"}],[\"$\",\"meta\",\"13\",{\"name\":\"twitter:image:width\",\"content\":\"1200\"}],[\"$\",\"meta\",\"14\",{\"name\":\"twitter:image:height\",\"content\":\"630\"}]]\n"])</script><script>self.__next_f.push([1,"29:null\n"])</script></body></html>

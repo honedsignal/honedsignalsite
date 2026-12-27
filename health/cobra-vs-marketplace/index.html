@@ -1,536 +1,113 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="icon" type="image/png" sizes="32x32" href="/health/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/health/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/health/icons/apple-touch-icon.png" />
-  <meta property="og:image" content="https://honedsignal.com/health/images/og.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="Job loss? Compare COBRA against marketplace plans by estimated annual cost. Free comparer from Honed Proof — plain-English results, no signup." />
-  <link rel="canonical" href="https://honedsignal.com/health/cobra-vs-marketplace/" />
-  <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"COBRA vs. Marketplace Comparer","applicationCategory":"HealthApplication","operatingSystem":"Any","url":"https://honedsignal.com/health/cobra-vs-marketplace/","description":"Compare the estimated annual cost of COBRA continuation coverage against marketplace health plans.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-  </script>
-  <title>COBRA vs. Marketplace Comparer | Honed Proof</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root{--bg:#0b1320;--surface:#121722;--surface-2:#1a2230;--ink:#f5f5f5;--muted:#9aa3b5;--line:#232c3d;--blue:#2ec4b6;--orange:#ff5d2a;--orange-soft:#3b2813;--orange-ink:#171009;--green:#39ff14;--green-soft:#183a16;--teal:#2ec4b6;--shadow:0 10px 30px rgba(0,0,0,.35)}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;background:var(--bg);color:var(--ink);font-family:Manrope,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}
-    .back-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font-size:1rem;font-weight:600;text-decoration:none;text-underline-offset:4px}
-    .back-link:hover,.back-link:focus-visible{color:var(--ink);text-decoration:underline}
-    .back-link .brand-mark{width:30px;height:30px;border-radius:8px;flex:none}
-    .page{width:min(1220px,calc(100% - 40px));margin:0 auto;padding:28px 0 70px}
-    .intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:44px;align-items:end;padding:0 0 31px;border-bottom:1px solid var(--line)}
-    h1{margin:0;max-width:850px;font-size:clamp(2.35rem,5.6vw,5.45rem);line-height:.96;letter-spacing:-.058em;font-weight:800}
-    .accent{color:var(--teal)}
-    .intro p{margin:0 0 7px;color:var(--muted);font-size:clamp(1rem,1.5vw,1.14rem);max-width:37ch}
-    .workbench{display:grid;grid-template-columns:minmax(340px,435px) minmax(0,1fr);align-items:start;gap:22px;margin-top:32px}
-    .panel{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
-    .inputs{padding:25px;border-radius:22px 6px 22px 22px}
-    .section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:22px 0 14px}
-    .section-head:first-child{margin-top:0}
-    .section-head h2{margin:0;font-size:1.03rem;letter-spacing:-.02em}
-    .step{font:500 .7rem "DM Mono",monospace;color:var(--orange)}
-    .field{margin-bottom:12px}
-    .field label{display:block;margin:0 0 5px;color:var(--muted);font-size:.72rem;font-weight:700}
-    .text-input{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-    .text-input:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-    .text-input input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 10px;min-height:44px;font-weight:600}
-    .text-input select{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 10px;min-height:44px;font-weight:600;appearance:none;-webkit-appearance:none}
-    .text-input select option{background:var(--surface);color:var(--ink)}
-    .goal-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .money-input{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);transition:border-color .16s,box-shadow .16s}
-    .money-input:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-    .money-input span{padding-left:10px;color:var(--muted);font:500 .74rem "DM Mono",monospace}
-    .money-input input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);padding:9px 9px 9px 5px;min-height:44px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-    input::-webkit-inner-spin-button{-webkit-appearance:none}
-    .radio-row{display:flex;gap:8px;flex-wrap:wrap}
-    .radio-pill{position:relative}
-    .radio-pill input{position:absolute;opacity:0;inset:0}
-    .radio-pill label{display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:700;font-size:.82rem;color:var(--muted);transition:all .15s}
-    .radio-pill input:checked+label{border-color:var(--teal);color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent)}
-    .radio-pill input:focus-visible+label{outline:2px solid var(--blue);outline-offset:2px}
-    .check{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;cursor:pointer;font-size:.82rem;color:var(--muted)}
-    .check input{width:20px;height:20px;accent-color:var(--teal);flex:none;cursor:pointer}
-    .calculate{width:100%;margin-top:19px;border:0;border-radius:10px;padding:14px 18px;background:var(--teal);color:#071009;font-weight:800;cursor:pointer;box-shadow:0 6px 0 color-mix(in srgb,var(--teal) 45%,#09200d);transition:transform .1s,box-shadow .1s}
-    .calculate:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--teal) 45%,#09200d)}
-    .ghost{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px 18px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
-    .ghost:hover{color:var(--ink);border-color:var(--blue)}
-    .tool-actions{display:flex;gap:8px;margin-top:10px}
-    .tool-actions .ghost{flex:1;margin-top:0}
-    .hint{margin:14px 1px 0;color:var(--muted);font-size:.68rem}
-    .results{min-width:0}
-    .empty{min-height:420px;border:1px dashed var(--line);border-radius:6px 22px 22px 22px;display:grid;place-items:center;text-align:center;padding:38px;background:color-mix(in srgb,var(--surface) 74%,transparent)}
-    .empty h2{margin:0 0 7px;font-size:1.45rem;letter-spacing:-.035em}
-    .empty p{margin:0 auto;color:var(--muted);max-width:40ch}
-    .hidden{display:none!important}
-    .result-top{position:relative;overflow:hidden;padding:30px;border-radius:6px 22px 22px 22px;background:var(--ink);color:var(--bg)}
-    .result-top:after{content:"";position:absolute;width:155px;height:155px;right:-65px;bottom:-72px;border:22px solid var(--teal);border-radius:50%}
-    .eyebrow{margin:0 0 8px;font:500 .68rem "DM Mono",monospace;opacity:.62}
-    .target{position:relative;z-index:1;margin:0;font:500 clamp(2.45rem,5vw,4.4rem)/1 "DM Mono",monospace;letter-spacing:-.065em}
-    .target-note{position:relative;z-index:1;margin:12px 0 0;max-width:52ch;font-size:.85rem;opacity:.72}
-    .scenario{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:19px}
-    .scenario h3{margin:0 0 12px;font-size:.9rem}
-    .scenario table{width:100%;border-collapse:collapse;font-size:.74rem}
-    .scenario th,.scenario td{padding:8px 6px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
-    .scenario th:first-child,.scenario td:first-child{text-align:left}
-    .scenario thead th{border-top:0;color:var(--muted);font-weight:700}
-    .scenario tbody tr.best td{color:var(--teal);font-weight:700}
-    .plan{display:grid;grid-template-columns:1.12fr .88fr;gap:10px;margin-top:10px}
-    .plan-block{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:19px}
-    .plan-block h3{margin:0 0 12px;font-size:.9rem}
-    .plan-block dl{display:grid;grid-template-columns:1fr auto;gap:8px 14px;margin:0;font-size:.73rem}
-    .plan-block dt{color:var(--muted)}
-    .plan-block dd{margin:0;font:500 .73rem "DM Mono",monospace;text-align:right}
-    .nudge{background:var(--orange-soft);border-color:color-mix(in srgb,var(--orange) 38%,var(--line))}
-    .nudge ul{margin:0;padding-left:18px;color:var(--muted);font-size:.73rem;line-height:1.7}
-    .nudge li{margin-bottom:6px}
-    .nudge li strong{color:var(--ink)}
-    .explanation{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
-    .explain-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;border:0;background:transparent;color:var(--ink);padding:15px 18px;cursor:pointer;text-align:left;font-size:.78rem;font-weight:800;min-height:44px}
-    .explain-toggle:hover{color:var(--blue)}
-    .explain-toggle:after{content:"+";flex:0 0 auto;color:var(--orange);font:500 1.15rem/1 "DM Mono",monospace}
-    .explain-toggle[aria-expanded="true"]:after{content:"\2212"}
-    .explain-copy{margin:0;padding:0 18px 18px;color:var(--muted);font-size:.8rem;line-height:1.65}
-    .footer{display:flex;justify-content:space-between;gap:28px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.68rem}
-    .footer p{margin:0;max-width:79ch}
-    @media(max-width:880px){.page{width:min(100% - 28px,700px)}.intro{grid-template-columns:1fr;gap:15px}.workbench{grid-template-columns:1fr}.inputs{border-radius:22px}.empty,.result-top{border-radius:22px}.plan{grid-template-columns:1fr}}
-    @media(max-width:560px){.page{width:min(100% - 22px,520px)}.intro{padding-bottom:23px}h1{font-size:clamp(2.3rem,13vw,3.75rem)}.intro p{font-size:.94rem}.inputs,.result-top{padding:19px}.goal-fields{grid-template-columns:1fr}.footer{flex-direction:column;gap:8px}}
-  </style>
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-5o">
-/* Theme kit (tranche 5O): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --bg: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-2: #EFEDE8;
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --line: #D9D5CC;
-  --blue: #0D7A6E;
-  --teal: #0D7A6E;
-  --orange: #C44820;
-  --orange-soft: #FBEADD;
-  --orange-ink: #171009;
-  --green: #147C36;
-  --green-soft: #E1F4E6;
-  --shadow: 0 18px 48px rgba(11, 19, 32,.09);
-}
-html[data-theme="light"] .hm-hint { color: #5F636A; background: rgba(196, 72, 32,.08); border-left-color: #C44820; }
-html[data-theme="light"] .hm-hint-btn { background: #FFFFFF; border-color: #C44820; color: #9E3A1A; }
-html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-btn:focus-visible { background: #C44820; color: #FFFFFF; outline-color: #C44820; }
-@media print {
-  html[data-theme="dark"] {
-    --bg: #FAF8F4 !important;
-    --surface: #FFFFFF !important;
-    --surface-2: #EFEDE8 !important;
-    --ink: #0B1320 !important;
-    --muted: #5F636A !important;
-    --line: #D9D5CC !important;
-    --blue: #0D7A6E !important;
-    --teal: #0D7A6E !important;
-    --orange: #C44820 !important;
-    --orange-soft: #FBEADD !important;
-    --orange-ink: #171009 !important;
-    --green: #147C36 !important;
-    --green-soft: #E1F4E6 !important;
-    --shadow: 0 18px 48px rgba(11, 19, 32,.09) !important;
-  }
-}
-</style>
-</head>
-<body>
-  <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-    <a class="back-link" href="/health/" target="_top" aria-label="Back to Honed Proof">← <img class="brand-mark" src="/health/images/honed-proof-logo.png" alt="" width="30" height="30" /><span>Honed Proof</span></a>
-
-    <header class="intro" style="margin-top:18px">
-      <div>
-        <h1>COBRA <span class="accent">vs</span> marketplace: what does a year cost?</h1>
-      </div>
-      <p>Job loss shouldn't mean guessing at coverage. Compare COBRA's full premium against marketplace plans at your real usage level.</p>
-    </header>
-
-    <section class="workbench" aria-label="COBRA versus marketplace comparer">
-      <form class="panel inputs" id="cobraForm" novalidate>
-        <div class="section-head"><h2>COBRA (your old plan)</h2><span class="step">01 / COBRA</span></div>
-        <div class="field">
-          <label for="cobraPrem">COBRA monthly premium (the full price on your election notice)</label>
-          <div class="money-input"><span>$</span><input id="cobraPrem" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="COBRA monthly premium" /></div>
-        </div>
-        <div class="field">
-          <label for="cobraDed">COBRA plan deductible (optional — assumed $0 if blank)</label>
-          <div class="money-input"><span>$</span><input id="cobraDed" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="COBRA plan deductible, optional" /></div>
-        </div>
-        <p class="hint" style="margin-top:-6px">COBRA lets you keep your employer's plan, but you pay the full premium yourself (employer + employee share, plus a small admin fee). That's why it's usually the most expensive option.</p>
-
-        <div class="section-head"><h2>Marketplace plan A</h2><span class="step">02 / MARKETPLACE</span></div>
-        <div class="goal-fields">
-          <div class="field">
-            <label for="planAPrem">Monthly premium</label>
-            <div class="money-input"><span>$</span><input id="planAPrem" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Marketplace plan A monthly premium" /></div>
-          </div>
-          <div class="field">
-            <label for="planADed">Deductible</label>
-            <div class="money-input"><span>$</span><input id="planADed" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Marketplace plan A deductible" /></div>
-          </div>
-        </div>
-
-        <div class="section-head"><h2>Marketplace plan B <span style="font-weight:400;color:var(--muted)">(optional)</span></h2><span class="step">03 / SECOND PLAN</span></div>
-        <div class="field">
-          <label class="check" for="usePlanB"><input id="usePlanB" type="checkbox" /> Compare a second marketplace plan</label>
-        </div>
-        <div class="goal-fields" id="planBFields" style="display:none">
-          <div class="field">
-            <label for="planBPrem">Monthly premium</label>
-            <div class="money-input"><span>$</span><input id="planBPrem" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Marketplace plan B monthly premium" /></div>
-          </div>
-          <div class="field">
-            <label for="planBDed">Deductible</label>
-            <div class="money-input"><span>$</span><input id="planBDed" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Marketplace plan B deductible" /></div>
-          </div>
-        </div>
-
-        <div class="section-head"><h2>Your situation</h2><span class="step">04 / YOU</span></div>
-        <div class="field">
-          <label for="usageSel">Expected annual medical spending</label>
-          <div class="text-input">
-            <select id="usageSel" aria-label="Expected annual medical spending">
-              <option value="low">Low — checkups only (~$1,500/yr)</option>
-              <option value="medium" selected>Medium — a few visits + one procedure (~$6,000/yr)</option>
-              <option value="high">High — ongoing care or a surgery year (~$15,000/yr)</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label>Eligible for a marketplace subsidy (premium tax credit)?</label>
-          <div class="radio-row" role="radiogroup" aria-label="Subsidy eligibility">
-            <span class="radio-pill"><input type="radio" name="subElig" id="subNo" value="no" checked /><label for="subNo">No</label></span>
-            <span class="radio-pill"><input type="radio" name="subElig" id="subYes" value="yes" /><label for="subYes">Yes</label></span>
-            <span class="radio-pill"><input type="radio" name="subElig" id="subUnsure" value="unsure" /><label for="subUnsure">Unsure</label></span>
-          </div>
-        </div>
-        <div class="field">
-          <label for="subAmt">Monthly subsidy estimate (optional — from healthcare.gov or the ACA Subsidy Estimator)</label>
-          <div class="money-input"><span>$</span><input id="subAmt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Monthly subsidy estimate" /></div>
-        </div>
-
-        <button class="calculate" type="submit">Compare annual costs</button>
-        <button class="ghost" type="button" id="resetBtn">Start over</button>
-        <p class="hint">Your entries are saved in this browser only. Nothing is sent anywhere.</p>
-      </form>
-
-      <div class="results">
-        <div class="empty" id="emptyState">
-          <div>
-            <h2>See your cheapest path after a job loss</h2>
-            <p>Enter the COBRA price from your election notice and one or two marketplace plans — we'll total the year.</p>
-          </div>
-        </div>
-        <div id="resultState" class="hidden" aria-live="polite">
-          <section class="result-top">
-            <p class="eyebrow" id="verdictEyebrow">CHEAPEST OPTION</p>
-            <p class="target" id="verdictAmount">$0</p>
-            <p class="target-note" id="verdictNote"></p>
-          </section>
-          <div id="scenarioWrap"></div>
-          <div class="plan">
-            <section class="plan-block">
-              <h3>Break-even check</h3>
-              <p style="margin:0;color:var(--muted);font-size:.78rem;line-height:1.65" id="breakevenNote"></p>
-            </section>
-            <section class="plan-block nudge">
-              <h3>Before you decide</h3>
-              <ul>
-                <li><strong>COBRA is time-limited</strong> — usually 18 months — and it's typically the most expensive option. It buys you continuity: same doctors, same network, no reset deductible mid-year.</li>
-                <li><strong>Losing job coverage triggers a special enrollment period</strong> (usually 60 days) to join a marketplace plan outside open enrollment. Don't miss the window.</li>
-                <li><strong>Check subsidies at healthcare.gov</strong> — many people qualify for premium tax credits that cut the marketplace price far below COBRA.</li>
-                <li><strong>General guidance, not advice.</strong> This is a cost comparison, not a recommendation — confirm plan details with the marketplace or your benefits administrator.</li>
-              </ul>
-            </section>
-          </div>
-          <section class="explanation" aria-label="About these results">
-            <button class="explain-toggle" id="explainToggle" type="button" aria-expanded="false" aria-controls="explainCopy">About these results</button>
-            <p class="explain-copy hidden" id="explainCopy">Annual total = 12 months of premiums + estimated cost-sharing. Cost-sharing is simplified: you pay the year's medical spending up to the deductible in full, then 20% coinsurance on spending above it. Real plans vary — copays, separate drug deductibles, and out-of-pocket maximums all shift the numbers, and spending estimates are guesses, not predictions. Use this to compare options side by side, then confirm the details with the marketplace or your benefits administrator. This is a planning aid, not insurance or financial advice.</p>
-          </section>
-          <div class="tool-actions">
-            <button class="ghost" type="button" id="copyBtn">Copy results</button>
-            <button class="ghost" type="button" id="emailBtn">Email results</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <footer class="footer">
-      <p><strong>Honed Proof.</strong> Evidence + Cost = Clarity.</p>
-      <p>Last reviewed: October 2026.</p>
-    </footer>
-  </main>
-
-  <div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Proof provides health information for general purposes only &mdash; not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.</div>
-
-  <script>
-  (function () {
-    'use strict';
-    var KEY = 'honedProofCobraComparer';
-    var USAGE = { low: { label: 'low', spend: 1500 }, medium: { label: 'medium', spend: 6000 }, high: { label: 'high', spend: 15000 } };
-    var CLOSE_CALL = 100; // below this gap, call it a toss-up
-
-    function $(id) { return document.getElementById(id); }
-    function num(id) { var v = parseFloat($(id).value); return (isFinite(v) && v >= 0) ? v : 0; }
-    function fmt(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-    function fmt0(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
-    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-
-    // Simplified cost-sharing: pay spending up to the deductible in full, then 20% coinsurance above it.
-    function costShare(spend, ded) {
-      var toDed = Math.min(ded, spend);
-      return toDed + 0.20 * Math.max(0, spend - toDed);
-    }
-
-    function annual(premMonthly, ded, spend, subMonthly) {
-      var eff = Math.max(0, premMonthly - (subMonthly || 0));
-      var prem = eff * 12;
-      var share = costShare(spend, ded);
-      return { effMonthly: eff, premAnnual: prem, share: share, total: prem + share };
-    }
-
-    // Scan spending 0..$30k for the first level where COBRA beats the cheapest marketplace option.
-    function breakeven(cobraPrem, cobraDed, plans, subMonthly) {
-      var cobra = function (s) { return annual(cobraPrem, cobraDed, s, 0).total; };
-      var bestMkt = function (s) {
-        var b = Infinity;
-        for (var i = 0; i < plans.length; i++) {
-          b = Math.min(b, annual(plans[i].prem, plans[i].ded, s, subMonthly).total);
-        }
-        return b;
-      };
-      if (cobra(0) <= bestMkt(0)) return 0;
-      for (var s = 100; s <= 30000; s += 100) {
-        if (cobra(s) < bestMkt(s) - CLOSE_CALL) return s;
-      }
-      return null;
-    }
-
-    function save() {
-      var sub = 'no';
-      var radios = document.getElementsByName('subElig');
-      for (var i = 0; i < radios.length; i++) if (radios[i].checked) sub = radios[i].value;
-      try {
-        localStorage.setItem(KEY, JSON.stringify({
-          cobraPrem: $('cobraPrem').value, cobraDed: $('cobraDed').value,
-          planAPrem: $('planAPrem').value, planADed: $('planADed').value,
-          usePlanB: $('usePlanB').checked, planBPrem: $('planBPrem').value, planBDed: $('planBDed').value,
-          usage: $('usageSel').value, sub: sub, subAmt: $('subAmt').value
-        }));
-      } catch (e) {}
-    }
-
-    function restore() {
-      var data = null;
-      try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-      if (!data) return;
-      $('cobraPrem').value = data.cobraPrem || '';
-      $('cobraDed').value = data.cobraDed || '';
-      $('planAPrem').value = data.planAPrem || '';
-      $('planADed').value = data.planADed || '';
-      $('usePlanB').checked = !!data.usePlanB;
-      $('planBPrem').value = data.planBPrem || '';
-      $('planBDed').value = data.planBDed || '';
-      $('usageSel').value = data.usage || 'medium';
-      $('subAmt').value = data.subAmt || '';
-      var radios = document.getElementsByName('subElig');
-      for (var i = 0; i < radios.length; i++) radios[i].checked = (radios[i].value === (data.sub || 'no'));
-      $('planBFields').style.display = $('usePlanB').checked ? 'grid' : 'none';
-    }
-
-    function tableRows(options, spend) {
-      var best = Infinity;
-      var rows = options.map(function (o) {
-        var r = annual(o.prem, o.ded, spend, o.sub);
-        best = Math.min(best, r.total);
-        return { name: o.name, r: r };
-      });
-      var html = '<table><thead><tr><th>Option</th><th>Annual premiums</th><th>Est. cost-sharing</th><th>Annual total</th></tr></thead><tbody>';
-      rows.forEach(function (row) {
-        var isBest = row.r.total <= best + 0.005 && rows.filter(function (x) { return x.r.total < row.r.total - 0.005; }).length === 0;
-        html += '<tr class="' + (isBest ? 'best' : '') + '"><td>' + esc(row.name) + '</td><td>' + fmt(row.r.premAnnual) + '</td><td>' + fmt(row.r.share) + '</td><td>' + fmt(row.r.total) + '</td></tr>';
-      });
-      html += '</tbody></table>';
-      return { html: html, best: best, rows: rows };
-    }
-
-    function render() {
-      var spend = USAGE[$('usageSel').value].spend;
-      var usageLabel = USAGE[$('usageSel').value].label;
-      var sub = 'no';
-      var radios = document.getElementsByName('subElig');
-      for (var i = 0; i < radios.length; i++) if (radios[i].checked) sub = radios[i].value;
-      var subAmt = num('subAmt');
-
-      var options = [
-        { name: 'COBRA', prem: num('cobraPrem'), ded: num('cobraDed'), sub: 0 }
-      ];
-      var mktPlans = [{ name: 'Marketplace A', prem: num('planAPrem'), ded: num('planADed') }];
-      options.push({ name: 'Marketplace A', prem: num('planAPrem'), ded: num('planADed'), sub: 0 });
-      if ($('usePlanB').checked) {
-        mktPlans.push({ name: 'Marketplace B', prem: num('planBPrem'), ded: num('planBDed') });
-        options.push({ name: 'Marketplace B', prem: num('planBPrem'), ded: num('planBDed'), sub: 0 });
-      }
-
-      var scenarios = [];
-      if (sub === 'unsure') {
-        scenarios.push({ title: 'Without a subsidy', sub: 0 });
-        scenarios.push({ title: 'With your subsidy estimate (' + fmt0(subAmt) + '/mo)', sub: subAmt });
-      } else {
-        scenarios.push({ title: sub === 'yes' ? 'With subsidy (' + fmt0(subAmt) + '/mo)' : 'No subsidy', sub: sub === 'yes' ? subAmt : 0 });
-      }
-
-      var wrap = '';
-      var bestOverall = null;
-      scenarios.forEach(function (sc) {
-        var opts = options.map(function (o) {
-          return { name: o.name, prem: o.prem, ded: o.ded, sub: (o.name === 'COBRA' ? 0 : sc.sub) };
-        });
-        var t = tableRows(opts, spend);
-        wrap += '<div class="scenario"><h3>' + esc(sc.title) + ' — ' + usageLabel + ' usage (~' + fmt0(spend) + '/yr)</h3>' + t.html + '</div>';
-        if (!bestOverall || t.best < bestOverall.total) {
-          var w = t.rows.filter(function (x) { return x.r.total <= t.best + 0.005; })[0];
-          bestOverall = { name: w.name, total: w.r.total, scenario: sc.title };
-        }
-      });
-      $('scenarioWrap').innerHTML = wrap;
-
-      // Cheapest pick + near-tie handling
-      var second = Infinity;
-      scenarios.forEach(function (sc) {
-        var opts = options.map(function (o) {
-          return { name: o.name, prem: o.prem, ded: o.ded, sub: (o.name === 'COBRA' ? 0 : sc.sub) };
-        });
-        opts.forEach(function (o) {
-          var tot = annual(o.prem, o.ded, spend, o.sub).total;
-          if (tot > bestOverall.total + 0.005 && tot < second) second = tot;
-        });
-      });
-      $('emptyState').classList.add('hidden');
-      $('resultState').classList.remove('hidden');
-      if (second - bestOverall.total < CLOSE_CALL) {
-        $('verdictEyebrow').textContent = 'VERDICT — TOSS-UP';
-        $('verdictAmount').textContent = 'Too close to call';
-        $('verdictNote').textContent = bestOverall.name + ' (' + bestOverall.scenario.toLowerCase() + ') edges it at ' + fmt(bestOverall.total) + '/yr, but the gap is under ' + fmt0(CLOSE_CALL) + ' — pick on network, doctors, and how long you need coverage, not the math.';
-      } else {
-        $('verdictEyebrow').textContent = 'VERDICT — CHEAPEST OPTION';
-        $('verdictAmount').textContent = fmt(bestOverall.total) + '/yr';
-        $('verdictNote').textContent = bestOverall.name + ' (' + bestOverall.scenario.toLowerCase() + ') wins at ' + usageLabel + ' usage — about ' + fmt0(second - bestOverall.total) + '/yr cheaper than the next option.';
-      }
-
-      // Break-even: spending level where COBRA overtakes the cheapest marketplace option (no-subsidy view)
-      var be = breakeven(num('cobraPrem'), num('cobraDed'), mktPlans, 0);
-      var bn = $('breakevenNote');
-      if (be === 0) {
-        bn.textContent = 'COBRA is already the cheapest at your numbers — usually because its deductible is low. It still ends when the 18 months run out, so price the marketplace for month 19.';
-      } else if (be === null) {
-        bn.textContent = 'COBRA never catches the cheapest marketplace plan in this comparison, even at $30,000/yr in medical spending. You\'d be paying for continuity (same doctors, same network), not savings.';
-      } else {
-        bn.textContent = 'COBRA only starts beating the cheapest marketplace plan once medical spending passes about ' + fmt0(be) + '/yr. Below that, the marketplace wins on cost.';
-      }
-
-      save();
-      $('resultState').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function resultsText() {
-      var spend = USAGE[$('usageSel').value].spend;
-      var txt = 'COBRA vs. Marketplace — Honed Proof estimate\n';
-      txt += 'Assumed medical spending: $' + spend.toLocaleString('en-US') + '/yr\n';
-      txt += $('verdictEyebrow').textContent + ': ' + $('verdictAmount').textContent + '\n' + $('verdictNote').textContent;
-      var tables = document.querySelectorAll('#scenarioWrap .scenario');
-      for (var i = 0; i < tables.length; i++) {
-        txt += '\n\n' + tables[i].querySelector('h3').textContent + '\n';
-        var rows = tables[i].querySelectorAll('tbody tr');
-        for (var j = 0; j < rows.length; j++) {
-          var cells = rows[j].querySelectorAll('td');
-          txt += '- ' + cells[0].textContent + ': ' + cells[3].textContent + ' (premiums ' + cells[1].textContent + ' + cost-sharing ' + cells[2].textContent + ')\n';
-        }
-      }
-      txt += '\nBreak-even: ' + $('breakevenNote').textContent;
-      txt += '\n\nEstimate only — confirm details with the marketplace or your benefits administrator. Honed Proof is general information, not medical or insurance advice.';
-      return txt;
-    }
-
-    $('usePlanB').addEventListener('change', function () {
-      $('planBFields').style.display = this.checked ? 'grid' : 'none';
-      save();
-    });
-
-    $('cobraForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!(num('cobraPrem') > 0)) { $('cobraPrem').focus(); return; }
-      if (!(num('planAPrem') > 0)) { $('planAPrem').focus(); return; }
-      if ($('usePlanB').checked && !(num('planBPrem') > 0)) { $('planBPrem').focus(); return; }
-      render();
-    });
-
-    var fields = ['cobraPrem', 'cobraDed', 'planAPrem', 'planADed', 'planBPrem', 'planBDed', 'subAmt'];
-    fields.forEach(function (id) { $(id).addEventListener('input', save); });
-    $('usageSel').addEventListener('change', save);
-    var radios = document.getElementsByName('subElig');
-    for (var i = 0; i < radios.length; i++) radios[i].addEventListener('change', save);
-
-    $('resetBtn').addEventListener('click', function () {
-      fields.forEach(function (id) { $(id).value = ''; });
-      $('usageSel').value = 'medium';
-      $('usePlanB').checked = false;
-      $('planBFields').style.display = 'none';
-      for (var i = 0; i < radios.length; i++) radios[i].checked = (radios[i].value === 'no');
-      try { localStorage.removeItem(KEY); } catch (e) {}
-      $('resultState').classList.add('hidden');
-      $('emptyState').classList.remove('hidden');
-      $('cobraPrem').focus();
-    });
-
-    $('copyBtn').addEventListener('click', function () {
-      var txt = resultsText();
-      function done() { $('copyBtn').textContent = 'Copied!'; setTimeout(function () { $('copyBtn').textContent = 'Copy results'; }, 1600); }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); done(); });
-      } else { fallbackCopy(txt); done(); }
-      function fallbackCopy(t) {
-        var ta = document.createElement('textarea');
-        ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        ta.remove();
-      }
-    });
-
-    $('emailBtn').addEventListener('click', function () {
-      var subject = encodeURIComponent('My COBRA vs. Marketplace comparison — Honed Proof');
-      var body = encodeURIComponent(resultsText());
-      window.location.href = 'mail'+'to:?subject=' + subject + '&body=' + body;
-    });
-
-    $('explainToggle').addEventListener('click', function () {
-      var open = this.getAttribute('aria-expanded') === 'true';
-      this.setAttribute('aria-expanded', open ? 'false' : 'true');
-      $('explainCopy').classList.toggle('hidden', open);
-    });
-
-    restore();
-  })();
-  </script>
-  <script src="/money/input-hints.js" defer></script>
-</body>
-</html>
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/24d_meqy9_ctw.js" async=""></script><title>COBRA vs. Marketplace Comparer | Honed Proof</title><meta name="description" content="Job loss? Compare COBRA against marketplace plans by estimated annual cost. Free comparer from Honed Proof — plain-English results, no signup."/><link rel="canonical" href="https://honedsignal.com/health/cobra-vs-marketplace/"/><meta property="og:title" content="COBRA vs. Marketplace Comparer | Honed Proof"/><meta property="og:description" content="Job loss? Compare COBRA against marketplace plans by estimated annual cost. Free comparer from Honed Proof — plain-English results, no signup."/><meta property="og:image" content="https://honedsignal.com/health/images/og.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="COBRA vs. Marketplace Comparer | Honed Proof"/><meta name="twitter:description" content="Job loss? Compare COBRA against marketplace plans by estimated annual cost. Free comparer from Honed Proof — plain-English results, no signup."/><meta name="twitter:image" content="https://honedsignal.com/health/images/og.png"/><meta name="twitter:image:width" content="1200"/><meta name="twitter:image:height" content="630"/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="stone" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Signal" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Signal</h3></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/reports/">Reports</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/">Money</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Tools</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/ai-tools/">AI Tools</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_7ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_7ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark · Gothic</span></label></div></div></div><a class="astryx-button x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x16bblx1 x1wfwxd8 x13aywxo x1n2onr6 x3nfvp2 x6s0dn4 xl56j7k x1txdalj xce4md1 xrrkdod x1jxw6zd xjb2p0i xcr08ib x1kq96og x1e4wzip xuxw1ft xeuugli x193iq5w x1ypdohk x16khyan xrafxwg xrkqygm xuedmi6 x12w9bfk xlr8y92 x7xd7g3 x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr xif6eam x1ocadqd x1ukh9kf xrkptjy xjscm90 x1kec4ew x13r5q6d x1dn949c xw7rim2 xr9xsjc x1bxn267 x1osot8d xbkwwzw x10t12yn x1dn5vsf x1inm0ov x393ysl x11b6s13 x1f78atu x3f84ok x7ngsy6 x10ogxw0 xubczrd x18xnkjv xmvprkv x10lwrn7 x185jm4b x1hl2dhg x3hmg27 x3oybdh xbiifmh xych14d xs6o4ra x15gsocy x158we7d x1gnnqk1 x5lc8pv x29za5g x17c51d2 xj9ilry xc342km x13rsnn2 xng3xce xx61lck x1ylmb6m x1ewilqj x17wrial x1kbggj7 xysjls1" data-variant="primary" data-size="sm" data-elevation="none" data-astryx-pressable="" href="/reports/"><span class="x78zum5 x1iyjqo2 xs83m0k xdl72j9 xkh2ocl x1beo9mf x18qz0cn x1h91t0o xarpa2k x14kbac9 xeuugli xsmms64 x1fjtqre x7b72wb xo0cnzw x1fbdyvt xyna70s x61ux7j xlqkc9d"><span dir="ltr" class="xb3r6kr xlyipyv xeuugli x16pb8o4">Latest Report</span></span><span role="status" aria-live="polite" class="x10l6tqk x1i1rx1s xjm9jq1 xkdpibf x1717udv xb3r6kr xzpqnlu xuxw1ft xng3xce x13vifvy x1o0tod x47corl x87ps6o"></span></a></div></div></nav><div class="hsp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"COBRA vs. Marketplace Comparer","applicationCategory":"HealthApplication","operatingSystem":"Any","url":"https://honedsignal.com/health/cobra-vs-marketplace/","description":"Compare the estimated annual cost of COBRA continuation coverage against marketplace health plans.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><h1 class="astryx-heading x1tgivj0 xcg7oai xfmsba7 x1v68xuy x1lliihq xh015us" data-level="1" data-color="primary"><span>COBRA <span class="accent">vs</span> marketplace: what does a year cost?</span></h1><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Job loss shouldn&#x27;t mean guessing at coverage. Compare COBRA&#x27;s full premium against marketplace plans at your real usage level.</span></div><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a aria-label="Back to Honed Proof" class="back-link" href="/health/" target="_top">← <img alt="" class="brand-mark" height="30" src="/health/images/honed-proof-logo.png" width="30"/><span>Honed Proof</span></a></p></div><div class="hs-raw"><section aria-label="COBRA versus marketplace comparer" class="workbench">
+<form class="panel inputs" id="cobraForm" novalidate="">
+<div class="section-head"><h2>COBRA (your old plan)</h2><span class="step">01 / COBRA</span></div>
+<div class="field">
+<label for="cobraPrem">COBRA monthly premium (the full price on your election notice)</label>
+<div class="money-input"><span>$</span><input aria-label="COBRA monthly premium" id="cobraPrem" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<div class="field">
+<label for="cobraDed">COBRA plan deductible (optional — assumed $0 if blank)</label>
+<div class="money-input"><span>$</span><input aria-label="COBRA plan deductible, optional" id="cobraDed" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<p class="hint" style="margin-top:-6px">COBRA lets you keep your employer's plan, but you pay the full premium yourself (employer + employee share, plus a small admin fee). That's why it's usually the most expensive option.</p>
+<div class="section-head"><h2>Marketplace plan A</h2><span class="step">02 / MARKETPLACE</span></div>
+<div class="goal-fields">
+<div class="field">
+<label for="planAPrem">Monthly premium</label>
+<div class="money-input"><span>$</span><input aria-label="Marketplace plan A monthly premium" id="planAPrem" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<div class="field">
+<label for="planADed">Deductible</label>
+<div class="money-input"><span>$</span><input aria-label="Marketplace plan A deductible" id="planADed" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+</div>
+<div class="section-head"><h2>Marketplace plan B <span style="font-weight:400;color:var(--muted)">(optional)</span></h2><span class="step">03 / SECOND PLAN</span></div>
+<div class="field">
+<label class="check" for="usePlanB"><input id="usePlanB" type="checkbox"/> Compare a second marketplace plan</label>
+</div>
+<div class="goal-fields" id="planBFields" style="display:none">
+<div class="field">
+<label for="planBPrem">Monthly premium</label>
+<div class="money-input"><span>$</span><input aria-label="Marketplace plan B monthly premium" id="planBPrem" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<div class="field">
+<label for="planBDed">Deductible</label>
+<div class="money-input"><span>$</span><input aria-label="Marketplace plan B deductible" id="planBDed" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+</div>
+<div class="section-head"><h2>Your situation</h2><span class="step">04 / YOU</span></div>
+<div class="field">
+<label for="usageSel">Expected annual medical spending</label>
+<div class="text-input">
+<select aria-label="Expected annual medical spending" id="usageSel">
+<option value="low">Low — checkups only (~$1,500/yr)</option>
+<option selected="" value="medium">Medium — a few visits + one procedure (~$6,000/yr)</option>
+<option value="high">High — ongoing care or a surgery year (~$15,000/yr)</option>
+</select>
+</div>
+</div>
+<div class="field">
+<label>Eligible for a marketplace subsidy (premium tax credit)?</label>
+<div aria-label="Subsidy eligibility" class="radio-row" role="radiogroup">
+<span class="radio-pill"><input checked="" id="subNo" name="subElig" type="radio" value="no"/><label for="subNo">No</label></span>
+<span class="radio-pill"><input id="subYes" name="subElig" type="radio" value="yes"/><label for="subYes">Yes</label></span>
+<span class="radio-pill"><input id="subUnsure" name="subElig" type="radio" value="unsure"/><label for="subUnsure">Unsure</label></span>
+</div>
+</div>
+<div class="field">
+<label for="subAmt">Monthly subsidy estimate (optional — from healthcare.gov or the ACA Subsidy Estimator)</label>
+<div class="money-input"><span>$</span><input aria-label="Monthly subsidy estimate" id="subAmt" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div>
+<button class="calculate" type="submit">Compare annual costs</button>
+<button class="ghost" id="resetBtn" type="button">Start over</button>
+<p class="hint">Your entries are saved in this browser only. Nothing is sent anywhere.</p>
+</form>
+<div class="results">
+<div class="empty" id="emptyState">
+<div>
+<h2>See your cheapest path after a job loss</h2>
+<p>Enter the COBRA price from your election notice and one or two marketplace plans — we'll total the year.</p>
+</div>
+</div>
+<div aria-live="polite" class="hidden" id="resultState">
+<section class="result-top">
+<p class="eyebrow" id="verdictEyebrow">CHEAPEST OPTION</p>
+<p class="target" id="verdictAmount">$0</p>
+<p class="target-note" id="verdictNote"></p>
+</section>
+<div id="scenarioWrap"></div>
+<div class="plan">
+<section class="plan-block">
+<h3>Break-even check</h3>
+<p id="breakevenNote" style="margin:0;color:var(--muted);font-size:.78rem;line-height:1.65"></p>
+</section>
+<section class="plan-block nudge">
+<h3>Before you decide</h3>
+<ul>
+<li><strong>COBRA is time-limited</strong> — usually 18 months — and it's typically the most expensive option. It buys you continuity: same doctors, same network, no reset deductible mid-year.</li>
+<li><strong>Losing job coverage triggers a special enrollment period</strong> (usually 60 days) to join a marketplace plan outside open enrollment. Don't miss the window.</li>
+<li><strong>Check subsidies at healthcare.gov</strong> — many people qualify for premium tax credits that cut the marketplace price far below COBRA.</li>
+<li><strong>General guidance, not advice.</strong> This is a cost comparison, not a recommendation — confirm plan details with the marketplace or your benefits administrator.</li>
+</ul>
+</section>
+</div>
+<section aria-label="About these results" class="explanation">
+<button aria-controls="explainCopy" aria-expanded="false" class="explain-toggle" id="explainToggle" type="button">About these results</button>
+<p class="explain-copy hidden" id="explainCopy">Annual total = 12 months of premiums + estimated cost-sharing. Cost-sharing is simplified: you pay the year's medical spending up to the deductible in full, then 20% coinsurance on spending above it. Real plans vary — copays, separate drug deductibles, and out-of-pocket maximums all shift the numbers, and spending estimates are guesses, not predictions. Use this to compare options side by side, then confirm the details with the marketplace or your benefits administrator. This is a planning aid, not insurance or financial advice.</p>
+</section>
+<div class="tool-actions">
+<button class="ghost" id="copyBtn" type="button">Copy results</button>
+<button class="ghost" id="emailBtn" type="button">Email results</button>
+</div>
+</div>
+</div>
+</section></div><div><p class="hs-p"><strong>Honed Proof.</strong> Evidence + Cost = Clarity.</p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Last reviewed: October 2026.</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.</span></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x6s0dn4 x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx x2mo6ok xt0psk2 xh015us" data-type="body" data-color="primary">Honed Signal</span><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">No hype. No noise.</span></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Content is for informational and educational purposes only and does not constitute investment advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/standards/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Standards &amp; Corrections</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/sift/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">SIFT Method</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/terms/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Terms</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/accessibility/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Accessibility</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Research by Muse • Edited by Freddie Avalos • Artwork by Muse</span><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">© 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"SiteThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/24d_meqy9_ctw.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"SiteHeader\"]\n1e:\"ViewportBoundary\"\n1f:I[97367,[\"$2\"],\"$1e\"]\n21:\"MetadataBoundary\"\n22:I[97367,[\"$2\"],\"$21\"]\n23:\"$Sreact.suspense\"\n25:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HC[\"/\",\"\"]\n19:X\n1c:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":\"$L1d\",\"p\":false,\"v\":null}}]]\n1a:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"cobra-vs-marketplace\",\"s\":[\"er-vs-urgent-care-guide\",\"whats-new-in-medicine\"]},\"h\":512,\"d\":{\"r\":\"$L1b\",\"p\":false,\"v\":\"$19\"},\"c\":\"$Q1c\"}]]\n17:[[\"children\",{\"s\":\"health\",\"h\":512,\"d\":{\"r\":\"$L18\",\"p\":false,\"v\":\"$19\"},\"c\":\"$Q1a\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"(site)\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],\"$L14\",\"$L15\"]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],\"$L16\"]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"health\",\"cobra-vs-marketplace\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1f\",null,{\"children\":\"$L20\"}],[\"$\",\"$L22\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$23\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L24\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$25\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"hcvVNiKNH-3Z51J3E69Nn\"}\n"])</script><script>self.__next_f.push([1,"26:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"SiteFooter\"]\n28:I[97367,[\"$2\"],\"OutletBoundary\"]\n14:[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}]\n15:[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]\n16:[\"$\",\"$L26\",null,{}]\n18:[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]\n1b:[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]\n1d:[\"$\",\"$1\",\"c\",{\"children\":[\"$L27\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/24d_meqy9_ctw.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L28\",null,{\"children\":[\"$\",\"$23\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@29\"}]}]]}]\n"])</script><script>self.__next_f.push([1,"2a:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n2b:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n2c:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n19:C\n2d:T1a85,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"COBRA versus marketplace comparer\" class=\"workbench\"\u003e\n\u003cform class=\"panel inputs\" id=\"cobraForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eCOBRA (your old plan)\u003c/h2\u003e\u003cspan class=\"step\"\u003e01 / COBRA\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"cobraPrem\"\u003eCOBRA monthly premium (the full price on your election notice)\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"COBRA monthly premium\" id=\"cobraPrem\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"cobraDed\"\u003eCOBRA plan deductible (optional — assumed $0 if blank)\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"COBRA plan deductible, optional\" id=\"cobraDed\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"hint\" style=\"margin-top:-6px\"\u003eCOBRA lets you keep your employer's plan, but you pay the full premium yourself (employer + employee share, plus a small admin fee). That's why it's usually the most expensive option.\u003c/p\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eMarketplace plan A\u003c/h2\u003e\u003cspan class=\"step\"\u003e02 / MARKETPLACE\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"goal-fields\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"planAPrem\"\u003eMonthly premium\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Marketplace plan A monthly premium\" id=\"planAPrem\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"planADed\"\u003eDeductible\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Marketplace plan A deductible\" id=\"planADed\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eMarketplace plan B \u003cspan style=\"font-weight:400;color:var(--muted)\"\u003e(optional)\u003c/span\u003e\u003c/h2\u003e\u003cspan class=\"step\"\u003e03 / SECOND PLAN\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel class=\"check\" for=\"usePlanB\"\u003e\u003cinput id=\"usePlanB\" type=\"checkbox\"/\u003e Compare a second marketplace plan\u003c/label\u003e\n\u003c/div\u003e\n\u003cdiv class=\"goal-fields\" id=\"planBFields\" style=\"display:none\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"planBPrem\"\u003eMonthly premium\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Marketplace plan B monthly premium\" id=\"planBPrem\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"planBDed\"\u003eDeductible\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Marketplace plan B deductible\" id=\"planBDed\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eYour situation\u003c/h2\u003e\u003cspan class=\"step\"\u003e04 / YOU\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"usageSel\"\u003eExpected annual medical spending\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\n\u003cselect aria-label=\"Expected annual medical spending\" id=\"usageSel\"\u003e\n\u003coption value=\"low\"\u003eLow — checkups only (~$1,500/yr)\u003c/option\u003e\n\u003coption selected=\"\" value=\"medium\"\u003eMedium — a few visits + one procedure (~$6,000/yr)\u003c/option\u003e\n\u003coption value=\"high\"\u003eHigh — ongoing care or a surgery year (~$15,000/yr)\u003c/option\u003e\n\u003c/select\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel\u003eEligible for a marketplace subsidy (premium tax credit)?\u003c/label\u003e\n\u003cdiv aria-label=\"Subsidy eligibility\" class=\"radio-row\" role=\"radiogroup\"\u003e\n\u003cspan class=\"radio-pill\"\u003e\u003cinput checked=\"\" id=\"subNo\" name=\"subElig\" type=\"radio\" value=\"no\"/\u003e\u003clabel for=\"subNo\"\u003eNo\u003c/label\u003e\u003c/span\u003e\n\u003cspan class=\"radio-pill\"\u003e\u003cinput id=\"subYes\" name=\"subElig\" type=\"radio\" value=\"yes\"/\u003e\u003clabel for=\"subYes\"\u003eYes\u003c/label\u003e\u003c/span\u003e\n\u003cspan class=\"radio-pill\"\u003e\u003cinput id=\"subUnsure\" name=\"subElig\" type=\"radio\" value=\"unsure\"/\u003e\u003clabel for=\"subUnsure\"\u003eUnsure\u003c/label\u003e\u003c/span\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"subAmt\"\u003eMonthly subsidy estimate (optional — from healthcare.gov or the ACA Subsidy Estimator)\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly subsidy estimate\" id=\"subAmt\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eCompare annual costs\u003c/button\u003e\n\u003cbutton class=\"ghost\" id=\"resetBtn\" type=\"button\"\u003eStart over\u003c/button\u003e\n\u003cp class=\"hint\"\u003eYour entries are saved in this browser only. Nothing is sent anywhere.\u003c/p\u003e\n\u003c/form\u003e\n\u003cdiv class=\"results\"\u003e\n\u003cdiv class=\"empty\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003ch2\u003eSee your cheapest path after a job loss\u003c/h2\u003e\n\u003cp\u003eEnter the COBRA price from your election notice and one or two marketplace plans — we'll total the year.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"hidden\" id=\"resultState\"\u003e\n\u003csection class=\"result-top\"\u003e\n\u003cp class=\"eyebrow\" id=\"verdictEyebrow\"\u003eCHEAPEST OPTION\u003c/p\u003e\n\u003cp class=\"target\" id=\"verdictAmount\"\u003e$0\u003c/p\u003e\n\u003cp class=\"target-note\" id=\"verdictNote\"\u003e\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv id=\"scenarioWrap\"\u003e\u003c/div\u003e\n\u003cdiv class=\"plan\"\u003e\n\u003csection class=\"plan-block\"\u003e\n\u003ch3\u003eBreak-even check\u003c/h3\u003e\n\u003cp id=\"breakevenNote\" style=\"margin:0;color:var(--muted);font-size:.78rem;line-height:1.65\"\u003e\u003c/p\u003e\n\u003c/section\u003e\n\u003csection class=\"plan-block nudge\"\u003e\n\u003ch3\u003eBefore you decide\u003c/h3\u003e\n\u003cul\u003e\n\u003cli\u003e\u003cstrong\u003eCOBRA is time-limited\u003c/strong\u003e — usually 18 months — and it's typically the most expensive option. It buys you continuity: same doctors, same network, no reset deductible mid-year.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eLosing job coverage triggers a special enrollment period\u003c/strong\u003e (usually 60 days) to join a marketplace plan outside open enrollment. Don't miss the window.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eCheck subsidies at healthcare.gov\u003c/strong\u003e — many people qualify for premium tax credits that cut the marketplace price far below COBRA.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eGeneral guidance, not advice.\u003c/strong\u003e This is a cost comparison, not a recommendation — confirm plan details with the marketplace or your benefits administrator.\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003csection aria-label=\"About these results\" class=\"explanation\"\u003e\n\u003cbutton aria-controls=\"explainCopy\" aria-expanded=\"false\" class=\"explain-toggle\" id=\"explainToggle\" type=\"button\"\u003eAbout these results\u003c/button\u003e\n\u003cp class=\"explain-copy hidden\" id=\"explainCopy\"\u003eAnnual total = 12 months of premiums + estimated cost-sharing. Cost-sharing is simplified: you pay the year's medical spending up to the deductible in full, then 20% coinsurance on spending above it. Real plans vary — copays, separate drug deductibles, and out-of-pocket maximums all shift the numbers, and spending estimates are guesses, not predictions. Use this to compare options side by side, then confirm the details with the marketplace or your benefits administrator. This is a planning aid, not insurance or financial advice.\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv class=\"tool-actions\"\u003e\n\u003cbutton class=\"ghost\" id=\"copyBtn\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003cbutton class=\"ghost\" id=\"emailBtn\" type=\"button\"\u003eEmail results\u003c/button\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"27:[\"$\",\"div\",null,{\"className\":\"hsp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\\"name\\\":\\\"COBRA vs. Marketplace Comparer\\\",\\\"applicationCategory\\\":\\\"HealthApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\\"url\\\":\\\"https://honedsignal.com/health/cobra-vs-marketplace/\\\",\\\"description\\\":\\\"Compare the estimated annual cost of COBRA continuation coverage against marketplace health plans.\\\",\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\"}}],null,[\"$\",\"$L2a\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"$L2b\",\"0\",{\"level\":1,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"COBRA \u003cspan class=\\\"accent\\\"\u003evs\u003c/span\u003e marketplace: what does a year cost?\"}}]}],[\"$\",\"$L2c\",\"1\",{\"children\":\"Job loss shouldn't mean guessing at coverage. Compare COBRA's full premium against marketplace plans at your real usage level.\"}]]}],null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Back to Honed Proof\\\" class=\\\"back-link\\\" href=\\\"/health/\\\" target=\\\"_top\\\"\u003e← \u003cimg alt=\\\"\\\" class=\\\"brand-mark\\\" height=\\\"30\\\" src=\\\"/health/images/honed-proof-logo.png\\\" width=\\\"30\\\"/\u003e\u003cspan\u003eHoned Proof\u003c/span\u003e\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$2d\"}}],\"$L2e\",\"$L2f\",\"$L30\"]}]]}],\"$L31\"]}],\"$L32\"]}]\n"])</script><script>self.__next_f.push([1,"33:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n34:I[25527,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"HealthWiring\"]\n2e:[\"$\",\"div\",\"2\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003cstrong\u003eHoned Proof.\u003c/strong\u003e Evidence + Cost = Clarity.\u003c/p\u003e\"}}]\n2f:[\"$\",\"$L2c\",\"3\",{\"children\":\"Last reviewed: October 2026.\"}]\n30:[\"$\",\"$L2c\",\"4\",{\"children\":\"Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.\"}]\n31:[\"$\",\"$L33\",null,{}]\n35:T1a85,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"COBRA versus marketplace comparer\" class=\"workbench\"\u003e\n\u003cform class=\"panel inputs\" id=\"cobraForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eCOBRA (your old plan)\u003c/h2\u003e\u003cspan class=\"step\"\u003e01 / COBRA\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"cobraPrem\"\u003eCOBRA monthly premium (the full price on your election notice)\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"COBRA monthly premium\" id=\"cobraPrem\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"cobraDed\"\u003eCOBRA plan deductible (optional — assumed $0 if blank)\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"COBRA plan deductible, optional\" id=\"cobraDed\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"hint\" style=\"margin-top:-6px\"\u003eCOBRA lets you keep your employer's plan, but you pay the full premium yourself (employer + employee share, plus a small admin fee). That's why it's usually the most expensive option.\u003c/p\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eMarketplace plan A\u003c/h2\u003e\u003cspan class=\"step\"\u003e02 / MARKETPLACE\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"goal-fields\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"planAPrem\"\u003eMonthly premium\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Marketplace plan A monthly premium\" id=\"planAPrem\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"planADed\"\u003eDeductible\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Marketplace plan A deductible\" id=\"planADed\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eMarketplace plan B \u003cspan style=\"font-weight:400;color:var(--muted)\"\u003e(optional)\u003c/span\u003e\u003c/h2\u003e\u003cspan class=\"step\"\u003e03 / SECOND PLAN\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel class=\"check\" for=\"usePlanB\"\u003e\u003cinput id=\"usePlanB\" type=\"checkbox\"/\u003e Compare a second marketplace plan\u003c/label\u003e\n\u003c/div\u003e\n\u003cdiv class=\"goal-fields\" id=\"planBFields\" style=\"display:none\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"planBPrem\"\u003eMonthly premium\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Marketplace plan B monthly premium\" id=\"planBPrem\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"planBDed\"\u003eDeductible\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Marketplace plan B deductible\" id=\"planBDed\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eYour situation\u003c/h2\u003e\u003cspan class=\"step\"\u003e04 / YOU\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"usageSel\"\u003eExpected annual medical spending\u003c/label\u003e\n\u003cdiv class=\"text-input\"\u003e\n\u003cselect aria-label=\"Expected annual medical spending\" id=\"usageSel\"\u003e\n\u003coption value=\"low\"\u003eLow — checkups only (~$1,500/yr)\u003c/option\u003e\n\u003coption selected=\"\" value=\"medium\"\u003eMedium — a few visits + one procedure (~$6,000/yr)\u003c/option\u003e\n\u003coption value=\"high\"\u003eHigh — ongoing care or a surgery year (~$15,000/yr)\u003c/option\u003e\n\u003c/select\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel\u003eEligible for a marketplace subsidy (premium tax credit)?\u003c/label\u003e\n\u003cdiv aria-label=\"Subsidy eligibility\" class=\"radio-row\" role=\"radiogroup\"\u003e\n\u003cspan class=\"radio-pill\"\u003e\u003cinput checked=\"\" id=\"subNo\" name=\"subElig\" type=\"radio\" value=\"no\"/\u003e\u003clabel for=\"subNo\"\u003eNo\u003c/label\u003e\u003c/span\u003e\n\u003cspan class=\"radio-pill\"\u003e\u003cinput id=\"subYes\" name=\"subElig\" type=\"radio\" value=\"yes\"/\u003e\u003clabel for=\"subYes\"\u003eYes\u003c/label\u003e\u003c/span\u003e\n\u003cspan class=\"radio-pill\"\u003e\u003cinput id=\"subUnsure\" name=\"subElig\" type=\"radio\" value=\"unsure\"/\u003e\u003clabel for=\"subUnsure\"\u003eUnsure\u003c/label\u003e\u003c/span\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"subAmt\"\u003eMonthly subsidy estimate (optional — from healthcare.gov or the ACA Subsidy Estimator)\u003c/label\u003e\n\u003cdiv class=\"money-input\"\u003e\u003cspan\u003e$\u003c/span\u003e\u003cinput aria-label=\"Monthly subsidy estimate\" id=\"subAmt\" inputmode=\"decimal\" min=\"0\" placeholder=\"0.00\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eCompare annual costs\u003c/button\u003e\n\u003cbutton class=\"ghost\" id=\"resetBtn\" type=\"button\"\u003eStart over\u003c/button\u003e\n\u003cp class=\"hint\"\u003eYour entries are saved in this browser only. Nothing is sent anywhere.\u003c/p\u003e\n\u003c/form\u003e\n\u003cdiv class=\"results\"\u003e\n\u003cdiv class=\"empty\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003ch2\u003eSee your cheapest path after a job loss\u003c/h2\u003e\n\u003cp\u003eEnter the COBRA price from your election notice and one or two marketplace plans — we'll total the year.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"hidden\" id=\"resultState\"\u003e\n\u003csection class=\"result-top\"\u003e\n\u003cp class=\"eyebrow\" id=\"verdictEyebrow\"\u003eCHEAPEST OPTION\u003c/p\u003e\n\u003cp class=\"target\" id=\"verdictAmount\"\u003e$0\u003c/p\u003e\n\u003cp class=\"target-note\" id=\"verdictNote\"\u003e\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv id=\"scenarioWrap\"\u003e\u003c/div\u003e\n\u003cdiv class=\"plan\"\u003e\n\u003csection class=\"plan-block\"\u003e\n\u003ch3\u003eBreak-even check\u003c/h3\u003e\n\u003cp id=\"breakevenNote\" style=\"margin:0;color:var(--muted);font-size:.78rem;line-height:1.65\"\u003e\u003c/p\u003e\n\u003c/section\u003e\n\u003csection class=\"plan-block nudge\"\u003e\n\u003ch3\u003eBefore you decide\u003c/h3\u003e\n\u003cul\u003e\n\u003cli\u003e\u003cstrong\u003eCOBRA is time-limited\u003c/strong\u003e — usually 18 months — and it's typically the most expensive option. It buys you continuity: same doctors, same network, no reset deductible mid-year.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eLosing job coverage triggers a special enrollment period\u003c/strong\u003e (usually 60 days) to join a marketplace plan outside open enrollment. Don't miss the window.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eCheck subsidies at healthcare.gov\u003c/strong\u003e — many people qualify for premium tax credits that cut the marketplace price far below COBRA.\u003c/li\u003e\n\u003cli\u003e\u003cstrong\u003eGeneral guidance, not advice.\u003c/strong\u003e This is a cost comparison, not a recommendation — confirm plan details with the marketplace or your benefits administrator.\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003csection aria-label=\"About these results\" class=\"explanation\"\u003e\n\u003cbutton aria-controls=\"explainCopy\" aria-expanded=\"false\" class=\"explain-toggle\" id=\"explainToggle\" type=\"button\"\u003eAbout these results\u003c/button\u003e\n\u003cp class=\"explain-copy hidden\" id=\"explainCopy\"\u003eAnnual total = 12 months of premiums + estimated cost-sharing. Cost-sharing is simplified: you pay the year's medical spending up to the deductible in full, then 20% coinsurance on spending above it. Real plans vary — copays, separate drug deductibles, and out-of-pocket maximums all shift the numbers, and spending estimates are guesses, not predictions. Use this to compare options side by side, then confirm the details with the marketplace or your benefits administrator. This is a planning aid, not insurance or financial advice.\u003c/p\u003e\n\u003c/section\u003e\n\u003cdiv class=\"tool-actions\"\u003e\n\u003cbutton class=\"ghost\" id=\"copyBtn\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003cbutton class=\"ghost\" id=\"emailBtn\" type=\"button\"\u003eEmail results\u003c/button\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"36:T3136,"])</script><script>self.__next_f.push([1,"\n  (function () {\n    'use strict';\n    var KEY = 'honedProofCobraComparer';\n    var USAGE = { low: { label: 'low', spend: 1500 }, medium: { label: 'medium', spend: 6000 }, high: { label: 'high', spend: 15000 } };\n    var CLOSE_CALL = 100; // below this gap, call it a toss-up\n\n    function $(id) { return document.getElementById(id); }\n    function num(id) { var v = parseFloat($(id).value); return (isFinite(v) \u0026\u0026 v \u003e= 0) ? v : 0; }\n    function fmt(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }\n    function fmt0(n) { return '$' + Math.round(n).toLocaleString('en-US'); }\n    function esc(s) { return String(s).replace(/\u0026/g, '\u0026amp;').replace(/\u003c/g, '\u0026lt;').replace(/\u003e/g, '\u0026gt;'); }\n\n    // Simplified cost-sharing: pay spending up to the deductible in full, then 20% coinsurance above it.\n    function costShare(spend, ded) {\n      var toDed = Math.min(ded, spend);\n      return toDed + 0.20 * Math.max(0, spend - toDed);\n    }\n\n    function annual(premMonthly, ded, spend, subMonthly) {\n      var eff = Math.max(0, premMonthly - (subMonthly || 0));\n      var prem = eff * 12;\n      var share = costShare(spend, ded);\n      return { effMonthly: eff, premAnnual: prem, share: share, total: prem + share };\n    }\n\n    // Scan spending 0..$30k for the first level where COBRA beats the cheapest marketplace option.\n    function breakeven(cobraPrem, cobraDed, plans, subMonthly) {\n      var cobra = function (s) { return annual(cobraPrem, cobraDed, s, 0).total; };\n      var bestMkt = function (s) {\n        var b = Infinity;\n        for (var i = 0; i \u003c plans.length; i++) {\n          b = Math.min(b, annual(plans[i].prem, plans[i].ded, s, subMonthly).total);\n        }\n        return b;\n      };\n      if (cobra(0) \u003c= bestMkt(0)) return 0;\n      for (var s = 100; s \u003c= 30000; s += 100) {\n        if (cobra(s) \u003c bestMkt(s) - CLOSE_CALL) return s;\n      }\n      return null;\n    }\n\n    function save() {\n      var sub = 'no';\n      var radios = document.getElementsByName('subElig');\n      for (var i = 0; i \u003c radios.length; i++) if (radios[i].checked) sub = radios[i].value;\n      try {\n        localStorage.setItem(KEY, JSON.stringify({\n          cobraPrem: $('cobraPrem').value, cobraDed: $('cobraDed').value,\n          planAPrem: $('planAPrem').value, planADed: $('planADed').value,\n          usePlanB: $('usePlanB').checked, planBPrem: $('planBPrem').value, planBDed: $('planBDed').value,\n          usage: $('usageSel').value, sub: sub, subAmt: $('subAmt').value\n        }));\n      } catch (e) {}\n    }\n\n    function restore() {\n      var data = null;\n      try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}\n      if (!data) return;\n      $('cobraPrem').value = data.cobraPrem || '';\n      $('cobraDed').value = data.cobraDed || '';\n      $('planAPrem').value = data.planAPrem || '';\n      $('planADed').value = data.planADed || '';\n      $('usePlanB').checked = !!data.usePlanB;\n      $('planBPrem').value = data.planBPrem || '';\n      $('planBDed').value = data.planBDed || '';\n      $('usageSel').value = data.usage || 'medium';\n      $('subAmt').value = data.subAmt || '';\n      var radios = document.getElementsByName('subElig');\n      for (var i = 0; i \u003c radios.length; i++) radios[i].checked = (radios[i].value === (data.sub || 'no'));\n      $('planBFields').style.display = $('usePlanB').checked ? 'grid' : 'none';\n    }\n\n    function tableRows(options, spend) {\n      var best = Infinity;\n      var rows = options.map(function (o) {\n        var r = annual(o.prem, o.ded, spend, o.sub);\n        best = Math.min(best, r.total);\n        return { name: o.name, r: r };\n      });\n      var html = '\u003ctable\u003e\u003cthead\u003e\u003ctr\u003e\u003cth\u003eOption\u003c/th\u003e\u003cth\u003eAnnual premiums\u003c/th\u003e\u003cth\u003eEst. cost-sharing\u003c/th\u003e\u003cth\u003eAnnual total\u003c/th\u003e\u003c/tr\u003e\u003c/thead\u003e\u003ctbody\u003e';\n      rows.forEach(function (row) {\n        var isBest = row.r.total \u003c= best + 0.005 \u0026\u0026 rows.filter(function (x) { return x.r.total \u003c row.r.total - 0.005; }).length === 0;\n        html += '\u003ctr class=\"' + (isBest ? 'best' : '') + '\"\u003e\u003ctd\u003e' + esc(row.name) + '\u003c/td\u003e\u003ctd\u003e' + fmt(row.r.premAnnual) + '\u003c/td\u003e\u003ctd\u003e' + fmt(row.r.share) + '\u003c/td\u003e\u003ctd\u003e' + fmt(row.r.total) + '\u003c/td\u003e\u003c/tr\u003e';\n      });\n      html += '\u003c/tbody\u003e\u003c/table\u003e';\n      return { html: html, best: best, rows: rows };\n    }\n\n    function render() {\n      var spend = USAGE[$('usageSel').value].spend;\n      var usageLabel = USAGE[$('usageSel').value].label;\n      var sub = 'no';\n      var radios = document.getElementsByName('subElig');\n      for (var i = 0; i \u003c radios.length; i++) if (radios[i].checked) sub = radios[i].value;\n      var subAmt = num('subAmt');\n\n      var options = [\n        { name: 'COBRA', prem: num('cobraPrem'), ded: num('cobraDed'), sub: 0 }\n      ];\n      var mktPlans = [{ name: 'Marketplace A', prem: num('planAPrem'), ded: num('planADed') }];\n      options.push({ name: 'Marketplace A', prem: num('planAPrem'), ded: num('planADed'), sub: 0 });\n      if ($('usePlanB').checked) {\n        mktPlans.push({ name: 'Marketplace B', prem: num('planBPrem'), ded: num('planBDed') });\n        options.push({ name: 'Marketplace B', prem: num('planBPrem'), ded: num('planBDed'), sub: 0 });\n      }\n\n      var scenarios = [];\n      if (sub === 'unsure') {\n        scenarios.push({ title: 'Without a subsidy', sub: 0 });\n        scenarios.push({ title: 'With your subsidy estimate (' + fmt0(subAmt) + '/mo)', sub: subAmt });\n      } else {\n        scenarios.push({ title: sub === 'yes' ? 'With subsidy (' + fmt0(subAmt) + '/mo)' : 'No subsidy', sub: sub === 'yes' ? subAmt : 0 });\n      }\n\n      var wrap = '';\n      var bestOverall = null;\n      scenarios.forEach(function (sc) {\n        var opts = options.map(function (o) {\n          return { name: o.name, prem: o.prem, ded: o.ded, sub: (o.name === 'COBRA' ? 0 : sc.sub) };\n        });\n        var t = tableRows(opts, spend);\n        wrap += '\u003cdiv class=\"scenario\"\u003e\u003ch3\u003e' + esc(sc.title) + ' — ' + usageLabel + ' usage (~' + fmt0(spend) + '/yr)\u003c/h3\u003e' + t.html + '\u003c/div\u003e';\n        if (!bestOverall || t.best \u003c bestOverall.total) {\n          var w = t.rows.filter(function (x) { return x.r.total \u003c= t.best + 0.005; })[0];\n          bestOverall = { name: w.name, total: w.r.total, scenario: sc.title };\n        }\n      });\n      $('scenarioWrap').innerHTML = wrap;\n\n      // Cheapest pick + near-tie handling\n      var second = Infinity;\n      scenarios.forEach(function (sc) {\n        var opts = options.map(function (o) {\n          return { name: o.name, prem: o.prem, ded: o.ded, sub: (o.name === 'COBRA' ? 0 : sc.sub) };\n        });\n        opts.forEach(function (o) {\n          var tot = annual(o.prem, o.ded, spend, o.sub).total;\n          if (tot \u003e bestOverall.total + 0.005 \u0026\u0026 tot \u003c second) second = tot;\n        });\n      });\n      $('emptyState').classList.add('hidden');\n      $('resultState').classList.remove('hidden');\n      if (second - bestOverall.total \u003c CLOSE_CALL) {\n        $('verdictEyebrow').textContent = 'VERDICT — TOSS-UP';\n        $('verdictAmount').textContent = 'Too close to call';\n        $('verdictNote').textContent = bestOverall.name + ' (' + bestOverall.scenario.toLowerCase() + ') edges it at ' + fmt(bestOverall.total) + '/yr, but the gap is under ' + fmt0(CLOSE_CALL) + ' — pick on network, doctors, and how long you need coverage, not the math.';\n      } else {\n        $('verdictEyebrow').textContent = 'VERDICT — CHEAPEST OPTION';\n        $('verdictAmount').textContent = fmt(bestOverall.total) + '/yr';\n        $('verdictNote').textContent = bestOverall.name + ' (' + bestOverall.scenario.toLowerCase() + ') wins at ' + usageLabel + ' usage — about ' + fmt0(second - bestOverall.total) + '/yr cheaper than the next option.';\n      }\n\n      // Break-even: spending level where COBRA overtakes the cheapest marketplace option (no-subsidy view)\n      var be = breakeven(num('cobraPrem'), num('cobraDed'), mktPlans, 0);\n      var bn = $('breakevenNote');\n      if (be === 0) {\n        bn.textContent = 'COBRA is already the cheapest at your numbers — usually because its deductible is low. It still ends when the 18 months run out, so price the marketplace for month 19.';\n      } else if (be === null) {\n        bn.textContent = 'COBRA never catches the cheapest marketplace plan in this comparison, even at $30,000/yr in medical spending. You\\'d be paying for continuity (same doctors, same network), not savings.';\n      } else {\n        bn.textContent = 'COBRA only starts beating the cheapest marketplace plan once medical spending passes about ' + fmt0(be) + '/yr. Below that, the marketplace wins on cost.';\n      }\n\n      save();\n      $('resultState').scrollIntoView({ behavior: 'smooth', block: 'start' });\n    }\n\n    function resultsText() {\n      var spend = USAGE[$('usageSel').value].spend;\n      var txt = 'COBRA vs. Marketplace — Honed Proof estimate\\n';\n      txt += 'Assumed medical spending: $' + spend.toLocaleString('en-US') + '/yr\\n';\n      txt += $('verdictEyebrow').textContent + ': ' + $('verdictAmount').textContent + '\\n' + $('verdictNote').textContent;\n      var tables = document.querySelectorAll('#scenarioWrap .scenario');\n      for (var i = 0; i \u003c tables.length; i++) {\n        txt += '\\n\\n' + tables[i].querySelector('h3').textContent + '\\n';\n        var rows = tables[i].querySelectorAll('tbody tr');\n        for (var j = 0; j \u003c rows.length; j++) {\n          var cells = rows[j].querySelectorAll('td');\n          txt += '- ' + cells[0].textContent + ': ' + cells[3].textContent + ' (premiums ' + cells[1].textContent + ' + cost-sharing ' + cells[2].textContent + ')\\n';\n        }\n      }\n      txt += '\\nBreak-even: ' + $('breakevenNote').textContent;\n      txt += '\\n\\nEstimate only — confirm details with the marketplace or your benefits administrator. Honed Proof is general information, not medical or insurance advice.';\n      return txt;\n    }\n\n    $('usePlanB').addEventListener('change', function () {\n      $('planBFields').style.display = this.checked ? 'grid' : 'none';\n      save();\n    });\n\n    $('cobraForm').addEventListener('submit', function (e) {\n      e.preventDefault();\n      if (!(num('cobraPrem') \u003e 0)) { $('cobraPrem').focus(); return; }\n      if (!(num('planAPrem') \u003e 0)) { $('planAPrem').focus(); return; }\n      if ($('usePlanB').checked \u0026\u0026 !(num('planBPrem') \u003e 0)) { $('planBPrem').focus(); return; }\n      render();\n    });\n\n    var fields = ['cobraPrem', 'cobraDed', 'planAPrem', 'planADed', 'planBPrem', 'planBDed', 'subAmt'];\n    fields.forEach(function (id) { $(id).addEventListener('input', save); });\n    $('usageSel').addEventListener('change', save);\n    var radios = document.getElementsByName('subElig');\n    for (var i = 0; i \u003c radios.length; i++) radios[i].addEventListener('change', save);\n\n    $('resetBtn').addEventListener('click', function () {\n      fields.forEach(function (id) { $(id).value = ''; });\n      $('usageSel').value = 'medium';\n      $('usePlanB').checked = false;\n      $('planBFields').style.display = 'none';\n      for (var i = 0; i \u003c radios.length; i++) radios[i].checked = (radios[i].value === 'no');\n      try { localStorage.removeItem(KEY); } catch (e) {}\n      $('resultState').classList.add('hidden');\n      $('emptyState').classList.remove('hidden');\n      $('cobraPrem').focus();\n    });\n\n    $('copyBtn').addEventListener('click', function () {\n      var txt = resultsText();\n      function done() { $('copyBtn').textContent = 'Copied!'; setTimeout(function () { $('copyBtn').textContent = 'Copy results'; }, 1600); }\n      if (navigator.clipboard \u0026\u0026 navigator.clipboard.writeText) {\n        navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); done(); });\n      } else { fallbackCopy(txt); done(); }\n      function fallbackCopy(t) {\n        var ta = document.createElement('textarea');\n        ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';\n        document.body.appendChild(ta); ta.select();\n        try { document.execCommand('copy'); } catch (e) {}\n        ta.remove();\n      }\n    });\n\n    $('emailBtn').addEventListener('click', function () {\n      var subject = encodeURIComponent('My COBRA vs. Marketplace comparison — Honed Proof');\n      var body = encodeURIComponent(resultsText());\n      window.location.href = 'mail'+'to:?subject=' + subject + '\u0026body=' + body;\n    });\n\n    $('explainToggle').addEventListener('click', function () {\n      var open = this.getAttribute('aria-expanded') === 'true';\n      this.setAttribute('aria-expanded', open ? 'false' : 'true');\n      $('explainCopy').classList.toggle('hidden', open);\n    });\n\n    restore();\n  })();\n  "])</script><script>self.__next_f.push([1,"32:[\"$\",\"$L34\",null,{\"page\":{\"url\":\"/health/cobra-vs-marketplace/\",\"title\":\"COBRA vs. Marketplace Comparer | Honed Proof\",\"description\":\"Job loss? Compare COBRA against marketplace plans by estimated annual cost. Free comparer from Honed Proof — plain-English results, no signup.\",\"og\":{\"image\":\"https://honedsignal.com/health/images/og.png\",\"image:width\":\"1200\",\"image:height\":\"630\"},\"twitter\":{},\"canonical\":\"https://honedsignal.com/health/cobra-vs-marketplace/\",\"tools\":null,\"toc\":null,\"hero\":[{\"type\":\"heading\",\"level\":1,\"html\":\"COBRA \u003cspan class=\\\"accent\\\"\u003evs\u003c/span\u003e marketplace: what does a year cost?\"},{\"type\":\"para\",\"html\":\"Job loss shouldn't mean guessing at coverage. Compare COBRA's full premium against marketplace plans at your real usage level.\"}],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Back to Honed Proof\\\" class=\\\"back-link\\\" href=\\\"/health/\\\" target=\\\"_top\\\"\u003e← \u003cimg alt=\\\"\\\" class=\\\"brand-mark\\\" height=\\\"30\\\" src=\\\"/health/images/honed-proof-logo.png\\\" width=\\\"30\\\"/\u003e\u003cspan\u003eHoned Proof\u003c/span\u003e\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"$35\"},{\"type\":\"para\",\"html\":\"\u003cstrong\u003eHoned Proof.\u003c/strong\u003e Evidence + Cost = Clarity.\"},{\"type\":\"para\",\"html\":\"Last reviewed: October 2026.\"},{\"type\":\"para\",\"html\":\"Honed Proof provides health information for general purposes only — not medical advice, diagnosis, or treatment. Always talk to a qualified health professional about your own care.\"}],\"images\":[\"/health/images/honed-proof-logo.png\",\"/health/images/og.png\"],\"scripts\":[\"$36\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\\"name\\\":\\\"COBRA vs. Marketplace Comparer\\\",\\\"applicationCategory\\\":\\\"HealthApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\\"url\\\":\\\"https://honedsignal.com/health/cobra-vs-marketplace/\\\",\\\"description\\\":\\\"Compare the estimated annual cost of COBRA continuation coverage against marketplace health plans.\\\",\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\",\"printCss\":null,\"printCssDropped\":1,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\",\"/money/input-hints.js\"],\"inputHints\":true}}]\n"])</script><script>self.__next_f.push([1,"20:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"24:[[\"$\",\"title\",\"0\",{\"children\":\"COBRA vs. Marketplace Comparer | Honed Proof\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Job loss? Compare COBRA against marketplace plans by estimated annual cost. Free comparer from Honed Proof — plain-English results, no signup.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/health/cobra-vs-marketplace/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"COBRA vs. Marketplace Comparer | Honed Proof\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Job loss? Compare COBRA against marketplace plans by estimated annual cost. Free comparer from Honed Proof — plain-English results, no signup.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:image\",\"content\":\"https://honedsignal.com/health/images/og.png\"}],[\"$\",\"meta\",\"6\",{\"property\":\"og:image:width\",\"content\":\"1200\"}],[\"$\",\"meta\",\"7\",{\"property\":\"og:image:height\",\"content\":\"630\"}],[\"$\",\"meta\",\"8\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"9\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"10\",{\"name\":\"twitter:title\",\"content\":\"COBRA vs. Marketplace Comparer | Honed Proof\"}],[\"$\",\"meta\",\"11\",{\"name\":\"twitter:description\",\"content\":\"Job loss? Compare COBRA against marketplace plans by estimated annual cost. Free comparer from Honed Proof — plain-English results, no signup.\"}],[\"$\",\"meta\",\"12\",{\"name\":\"twitter:image\",\"content\":\"https://honedsignal.com/health/images/og.png\"}],[\"$\",\"meta\",\"13\",{\"name\":\"twitter:image:width\",\"content\":\"1200\"}],[\"$\",\"meta\",\"14\",{\"name\":\"twitter:image:height\",\"content\":\"630\"}]]\n"])</script><script>self.__next_f.push([1,"29:null\n"])</script></body></html>
