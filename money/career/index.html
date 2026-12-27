@@ -1,680 +1,86 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#0b1320" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
-  <title>Career Money Calculators | Honed Money</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #0b1320;
-      --surface: #141922;
-      --surface-hover: #191f2a;
-      --text: #f5f5f5;
-      --muted: #a8b0bd;
-      --line: #2a303b;
-      --accent: #ff5d2a;
-      --accent-ink: #171009;
-      --signal: #2ec4b6;
-      --shadow: 0 18px 50px rgba(0, 0, 0, .28);
-    }
-
-    @media (prefers-color-scheme: light) {
-      :root {
-        /* Honed Signal stays dark in light-mode environments, with a slightly
-           softer charcoal palette to respect the viewer's display setting. */
-        --bg: #10151d;
-        --surface: #1a222d;
-        --surface-hover: #202a37;
-        --text: #f5f5f5;
-        --muted: #b2bbc8;
-        --line: #333d49;
-        --accent: #ff5d2a;
-        --accent-ink: #171009;
-        --signal: #77a4d3;
-        --shadow: 0 18px 50px rgba(0, 0, 0, .24);
-      }
-    }
-
-    * { box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      margin: 0;
-      min-width: 0;
-      min-height: 100vh;
-      background:
-        linear-gradient(var(--line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--line) 1px, transparent 1px),
-        var(--bg);
-      background-size: 48px 48px;
-      background-position: -1px -1px;
-      color: var(--text);
-      font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(180deg, var(--bg) 0, color-mix(in srgb, var(--bg) 92%, transparent) 21rem, color-mix(in srgb, var(--bg) 85%, transparent) 100%);
-      z-index: -1;
-    }
-
-    a { color: inherit; }
-
-    .page {
-      width: min(1120px, calc(100% - 40px));
-      margin: 0 auto;
-      padding: max(22px, env(safe-area-inset-top)) 0 max(56px, env(safe-area-inset-bottom));
-    }
-
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 42px;
-      color: var(--muted);
-      font-size: .91rem;
-      font-weight: 650;
-      text-decoration: none;
-      transition: color .18s ease;
-    }
-
-    .back-link:hover,
-    .back-link:focus-visible { color: var(--accent); }
-
-    .back-link:focus-visible,
-    .tool-link:focus-visible {
-      outline: 3px solid color-mix(in srgb, var(--accent) 64%, transparent);
-      outline-offset: 3px;
-    }
-
-    .intro {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(230px, 340px);
-      align-items: end;
-      gap: 48px;
-      padding: 66px 0 45px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .intro h1 {
-      max-width: 760px;
-      margin: 0;
-      font-family: "Newsreader", Georgia, serif;
-      font-size: clamp(3.3rem, 8vw, 6.5rem);
-      font-weight: 600;
-      line-height: .88;
-      letter-spacing: -.055em;
-    }
-
-    .intro h1 span {
-      display: block;
-      color: var(--accent);
-    }
-
-    .intro-copy {
-      margin: 0 0 3px;
-      color: var(--muted);
-      font-size: clamp(1rem, 1.5vw, 1.15rem);
-      line-height: 1.65;
-    }
-
-    .tools {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      padding-top: 20px;
-    }
-
-    .tool-card {
-      position: relative;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-rows: auto 1fr auto;
-      gap: 14px 24px;
-      min-height: 300px;
-      padding: 30px;
-      overflow: hidden;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow);
-      transition: background-color .18s ease, border-color .18s ease;
-    }
-
-    .tool-card:nth-child(1),
-    .tool-card:nth-child(4),
-    .tool-card:nth-child(5) { border-radius: 4px 26px 4px 4px; }
-
-    .tool-card:nth-child(2),
-    .tool-card:nth-child(3) { border-radius: 26px 4px 4px 4px; }
-
-    .tool-card:hover {
-      background: var(--surface-hover);
-      border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
-    }
-
-    .tool-number {
-      color: var(--signal);
-      font-size: .79rem;
-      font-weight: 700;
-      letter-spacing: .13em;
-    }
-
-    .tool-icon {
-      display: grid;
-      width: 48px;
-      height: 48px;
-      place-items: center;
-      color: var(--accent);
-      border: 1px solid var(--line);
-      border-radius: 50%;
-    }
-
-    .tool-icon svg {
-      width: 23px;
-      height: 23px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.7;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .tool-copy { grid-column: 1 / -1; align-self: center; }
-
-    .tool-card h2 {
-      max-width: 410px;
-      margin: 0 0 9px;
-      font-family: "Newsreader", Georgia, serif;
-      font-size: clamp(1.75rem, 3vw, 2.45rem);
-      font-weight: 600;
-      line-height: 1;
-      letter-spacing: -.03em;
-    }
-
-    .tool-card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: .98rem;
-      line-height: 1.55;
-    }
-
-    .tool-link {
-      grid-column: 1 / -1;
-      display: inline-flex;
-      width: fit-content;
-      align-items: center;
-      justify-content: center;
-      gap: 13px;
-      min-height: 48px;
-      padding: 0 18px;
-      background: #FF5D2A;
-      color: var(--accent-ink);
-      border-radius: 3px;
-      font-size: .9rem;
-      font-weight: 750;
-      text-decoration: none;
-      transition: filter .18s ease, gap .18s ease;
-    }
-
-    .tool-link::after {
-      content: "→";
-      font-size: 1.08rem;
-    }
-
-    .tool-link:hover { filter: brightness(1.08); gap: 18px; }
-
-    @media (max-width: 760px) {
-      .page { width: min(100% - 28px, 600px); padding-top: max(14px, env(safe-area-inset-top)); }
-
-      .intro {
-        grid-template-columns: 1fr;
-        gap: 23px;
-        padding: 46px 0 31px;
-      }
-
-      .intro h1 { font-size: clamp(3.25rem, 17vw, 5.1rem); }
-      .intro-copy { max-width: 31rem; }
-      .tools { grid-template-columns: 1fr; gap: 14px; }
-      .tool-card { min-height: 276px; padding: 25px; }
-      .tool-card:nth-child(n) { border-radius: 3px 22px 3px 3px; }
-    }
-
-    @media (max-width: 370px) {
-      .page { width: calc(100% - 22px); }
-      .tool-card { padding: 21px; }
-      .tool-icon { width: 42px; height: 42px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
-    }
-  
-    /* Hero tool treatment */
-    .hs-hero-tool {
-      border: 2px solid var(--orange);
-      border-radius: 18px;
-      padding: 28px clamp(20px, 4vw, 36px);
-      margin: 0 0 32px;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--orange) 8%, var(--surface)), var(--surface));
-      position: relative;
-    }
-    .hs-hero-tool .hero-badge {
-      display: inline-block;
-      background: #FF5D2A;
-      color: var(--orange-on);
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 4px 12px;
-      border-radius: 20px;
-      margin-bottom: 12px;
-    }
-    .hs-hero-tool h2 { margin: 0 0 8px; font-size: 1.5rem; }
-    .hs-hero-tool p { color: var(--muted); margin: 0 0 16px; }
-    .hs-hero-tool .tool-link {
-      display: inline-block;
-      background: #FF5D2A;
-      color: var(--orange-on);
-      padding: 12px 28px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .hs-hero-tool .tool-link:hover { filter: brightness(1.08); }
-    .hs-next-steps { margin: 0 0 8px; }
-    .hs-next-steps h3 {
-      font-size: 1.05rem;
-      margin: 0 0 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .hs-next-steps .step-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 28px;
-    }
-    .hs-next-steps .step-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      text-decoration: none;
-      font-size: 0.92rem;
-      background: var(--surface);
-    }
-    .hs-next-steps .step-link:hover { border-color: var(--orange); }
-    .hs-next-steps .step-link .cue {
-      color: var(--orange);
-      font-weight: 600;
-    }
-    .hs-all-tools-label {
-      font-size: 0.95rem;
-      color: var(--muted);
-      margin: 0 0 12px;
-      font-weight: 600;
-    }
-
-    </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed." />
-<link rel="canonical" href="https://honedsignal.com/money/career/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"CollectionPage",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>Career Money Calculators | Honed Money</title><meta name="description" content="Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><link rel="canonical" href="https://honedsignal.com/money/career/"/><meta property="og:title" content="Career Money Calculators | Honed Money"/><meta property="og:description" content="Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Career Money Calculators | Honed Money"/><meta name="twitter:description" content="Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage",
 "name":"Career Money Calculators | Honed Money","url":"https://honedsignal.com/money/career/",
-"description":"Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed."}
-</script>
-<!-- honed-seo-end -->
-  <link rel="stylesheet" href="/money/print.css" media="print">
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-2">
-/* Theme kit (tranche 2): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --bg: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-hover: #EFEDE8;
-  --text: #0B1320;
-  --muted: #5F636A;
-  --line: #D9D5CC;
-  --accent: #C44820;
-  --accent-ink: #171009;
-  --signal: #0D7A6E;
-}
-@media print {
-  html[data-theme="dark"] {
-  --bg: #FAF8F4 !important;
-  --surface: #FFFFFF !important;
-  --surface-hover: #EFEDE8 !important;
-  --text: #0B1320 !important;
-  --muted: #5F636A !important;
-  --line: #D9D5CC !important;
-  --accent: #C44820 !important;
-  --accent-ink: #171009 !important;
-  --signal: #0D7A6E !important;
-  }
-}
-</style>
-</head>
-<body>
-  <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-    <a class="back-link" href="/money/" aria-label="Back to Honed Money">← Honed Money</a>
-
-    <section class="intro" aria-labelledby="page-title">
-      <style data-hs-hero>
-.hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
-.hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
-.hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
-@media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
-</style>
-<div class="hs-hero">
-  <img src="/money/images/career.webp" alt="" aria-hidden="true">
-  <div class="shade"></div>
-  <h1 id="page-title" class="hs-hero-title">Career <span>&amp; Salary</span></h1>
-</div>
-      <p class="intro-copy">Put job decisions into numbers—from comparing offers to pricing your next freelance project.</p>
-    </section>
-
-    <section class="hs-hero-tool" aria-label="Start here">
-      <span class="hero-badge">Start here</span>
-      <h2>Job Offer Comparison</h2>
-      <p></p>
-      <a class="tool-link" href="/money/job-offer-comparison-calculator/">Open tool</a>
-    </section>
-
-    <div class="hs-next-steps">
-      <h3>Next steps</h3>
-      <div class="step-links">
-      <a class="step-link" href="/money/salary-vs-hourly-calculator/"><span class="cue">Compare pay types →</span>Salary vs Hourly Calculator</a>
-      <a class="step-link" href="/money/relocation-cost-calculator/"><span class="cue">Moving for work? →</span>Relocation Cost Calculator</a>
-      </div>
-    </div>
-
-    <p class="hs-all-tools-label">All calculators in this section:</p>
-    <section class="tools" aria-label="Career and salary calculators">
-      <article class="tool-card">
-        <span class="tool-number">01 / OFFER</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M9 7.5V5h6v2.5M4 11.5c4.8 2 11.2 2 16 0M10 13h4"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Job Offer Comparison</h2>
-          <p>Which offer is really better?</p>
-        </div>
-        <a class="tool-link" href="/money/job-offer-comparison-calculator/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">02 / PAY</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M8 12h8M13 9l3 3-3 3"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Salary vs. Hourly</h2>
-          <p>Convert pay both ways.</p>
-        </div>
-        <a class="tool-link" href="/money/salary-vs-hourly-calculator/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">03 / MOVE</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 8.5h10v9H4zM14 11h3l3 3v3.5h-6z"/><path d="M7 17.5a2 2 0 1 0 4 0M16 17.5a2 2 0 1 0 4 0"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Relocation Cost Calculator</h2>
-          <p>Is the move worth it?</p>
-        </div>
-        <a class="tool-link" href="/money/relocation-cost-calculator/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">04 / RATE</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M14.5 8.8c-.6-.5-1.5-.8-2.5-.8-1.4 0-2.5.7-2.5 1.8 0 2.8 5 1.2 5 4.1 0 1.2-1.1 2.1-2.7 2.1-1.1 0-2.1-.4-2.8-1M12 6.5v11"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Freelance Rate Calculator</h2>
-          <p>What to charge per hour.</p>
-        </div>
-        <a class="tool-link" href="/money/freelance-rate-calculator/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">05 / EXIT</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M8 7.5V5h8v2.5M8.5 12h7M12 9.5v5"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Severance Pay Estimator</h2>
-          <p>What does the package cover?</p>
-        </div>
-        <a class="tool-link" href="/money/severance-pay-estimator/">Open tool</a>
-      </article>
-                <article class="tool-card">
-        <span class="tool-number">06 / MOVE</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Salary vs Cost of Living</h2>
-          <p>What salary matches your life in another city?</p>
-        </div>
-        <a class="tool-link" href="/money/cost-of-living-salary/">Open tool</a>
-      </article>
-      <article class="tool-card">
-        <span class="tool-number">07 / EQUITY</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Stock Options & RSU Value</h2>
-          <p>What your equity is worth after taxes.</p>
-        </div>
-        <a class="tool-link" href="/money/equity-compensation/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">08 / FED</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Federal Employee Take-Home Pay Calculator</h2>
-          <p>What a federal salary really pays.</p>
-        </div>
-        <a class="tool-link" href="/money/federal-take-home/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">09 / LICENSE</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>License & Certification Cost Tracker</h2>
-          <p>What keeping your license costs yearly.</p>
-        </div>
-        <a class="tool-link" href="/money/license-cost-tracker/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">10 / TOTAL</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Total Compensation Calculator</h2>
-          <p>What your job is really worth.</p>
-        </div>
-        <a class="tool-link" href="/money/total-compensation/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">11 / RISK</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Malpractice Insurance Cost Calculator</h2>
-          <p>What will it cost you?</p>
-        </div>
-        <a class="tool-link" href="/money/malpractice-insurance/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">12 / SALES</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Commission Income Planner</h2>
-          <p>What you'll actually earn on commission.</p>
-        </div>
-        <a class="tool-link" href="/money/commission-income/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">13 / LOANS</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>PSLF Progress Tracker</h2>
-          <p>Track qualifying payments toward loan forgiveness.</p>
-        </div>
-        <a class="tool-link" href="/money/pslf-tracker/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <div class="card-top">
-          <span class="card-number">01</span>
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 10 13l4 4 6-8"/><path d="M15 9h5v5"/></svg>
-          </span>
-        </div>
-        <h2>Freelance Hourly Rate Calculator</h2>
-        <p>What hourly rate should you charge as a freelancer? Work backward from your income target.</p>
-        <a class="tool-link" href="/money/freelance-hourly-rate/">Open tool</a>
-      </article>
-      <article class="tool-card">
-        <span class="tool-number">14 / TIME OFF</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Time-Off Value Calculator</h2>
-          <p>Vacation days are money. Price them.</p>
-        </div>
-        <a class="tool-link" href="/money/time-off-value/">Open tool</a>
-      </article>
-      <article class="tool-card">
-        <span class="tool-number">15 / CAREER</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>W-2 vs. 1099 Calculator</h2>
-          <p>$35/hr contractor or $27/hr employee? All costs in.</p>
-        </div>
-        <a class="tool-link" href="/money/w2-vs-1099-calculator/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">16 / CAREER</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Staffing Agency vs. Direct Hire</h2>
-          <p>$24 via agency, $22 direct — price the gaps.</p>
-        </div>
-        <a class="tool-link" href="/money/staffing-vs-direct/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">17 / CAREER</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Part-Time vs. Full-Time Calculator</h2>
-          <p>Would full-time actually leave you better off?</p>
-        </div>
-        <a class="tool-link" href="/money/part-time-vs-full-time/">Open tool</a>
-      </article>
-
-      <article class="tool-card">
-        <span class="tool-number">18 / QUIZ</span>
-        <span class="tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </span>
-        <div class="tool-copy">
-          <h2>Am I Exempt From Overtime?</h2>
-          <p>Salary doesn’t always mean no overtime. Screen the tests.</p>
-        </div>
-        <a class="tool-link" href="/money/exempt-status-screener/">Open tool</a>
-      </article>
-
-
-
-
-</section>
-  </main>
-<div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-</body>
-</html>
+"description":"Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed."}</script><style>@media print {
+.mdp * { background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important; }
+.mdp { background: #fff !important;
+    color: #000 !important; }
+.mdp { font-size: 12pt;
+    line-height: 1.45; }
+.mdp /* Chrome/Safari link URLs are noise on paper. */
+  a { color: #000 !important; text-decoration: none !important; }
+.mdp a[href^="http"]:after { content: ""; }
+.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */
+  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type="submit"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }
+.mdp /* Keep form state readable: show inputs as plain values. */
+  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;
+    color: #000 !important; }
+.mdp /* Avoid splitting result blocks across pages. */
+  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }
+.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }
+.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }
+}</style><style>[data-theme="light"] .mdp { --bg:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--text:#0B1320;--muted:#5F636A;--line:#D9D5CC;--accent:#C44820;--accent-ink:#171009;--signal:#0D7A6E;--shadow:0 18px 50px rgba(0, 0, 0, .28) }
+[data-theme="dark"] .mdp { --bg:#0b1320;--surface:#141922;--surface-hover:#191f2a;--text:#f5f5f5;--muted:#a8b0bd;--line:#2a303b;--accent:#ff5d2a;--accent-ink:#171009;--signal:#2ec4b6;--shadow:0 18px 50px rgba(0, 0, 0, .28) }
+  .mdp .tool-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 64%, transparent); outline-offset: 3px; }
+  .mdp .tool-icon { display: grid; width: 48px; height: 48px; place-items: center; color: var(--accent); border: 1px solid var(--line); border-radius: 50%; }
+  .mdp .tool-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .mdp .tool-link { grid-column: 1 / -1; display: inline-flex; width: fit-content; align-items: center; justify-content: center; gap: 13px; min-height: 48px; padding: 0 18px; background: #FF5D2A; color: var(--accent-ink); border-radius: 3px; font-size: .9rem; font-weight: 750; text-decoration: none; transition: filter .18s ease, gap .18s ease; }
+  .mdp .tool-link::after { content: "→"; font-size: 1.08rem; }
+  .mdp .tool-link:hover { filter: brightness(1.08); gap: 18px; }
+@media (max-width: 370px) {
+  .mdp .tool-icon { width: 42px; height: 42px; }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a aria-label="Back to Honed Money" class="back-link" href="/money/">← Honed Money</a></p></div><div class="hs-raw"><div class="hs-hero">
+<img alt="" aria-hidden="true" src="/money/images/career.webp"/>
+<div class="shade"></div>
+<h1 class="hs-hero-title" id="page-title">Career <span>&amp; Salary</span></h1>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Put job decisions into numbers—from comparing offers to pricing your next freelance project.</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Start here</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Job Offer Comparison</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary"></span><div><p class="hs-p"><a class="tool-link" href="/money/job-offer-comparison-calculator/">Open tool</a></p></div><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>Next steps</span></h3><div><p class="hs-p"><a class="step-link" href="/money/salary-vs-hourly-calculator/"><span class="cue">Compare pay types →</span>Salary vs Hourly Calculator</a>
+<a class="step-link" href="/money/relocation-cost-calculator/"><span class="cue">Moving for work? →</span>Relocation Cost Calculator</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">All calculators in this section:</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">01 / OFFER</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg viewbox="0 0 24 24"><path d="M4 7.5h16v11H4z"></path><path d="M9 7.5V5h6v2.5M4 11.5c4.8 2 11.2 2 16 0M10 13h4"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Job Offer Comparison</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Which offer is really better?</span><div><p class="hs-p"><a class="tool-link" href="/money/job-offer-comparison-calculator/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">02 / PAY</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg viewbox="0 0 24 24"><path d="M4 6h16v12H4z"></path><path d="M8 12h8M13 9l3 3-3 3"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Salary vs. Hourly</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Convert pay both ways.</span><div><p class="hs-p"><a class="tool-link" href="/money/salary-vs-hourly-calculator/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">03 / MOVE</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg viewbox="0 0 24 24"><path d="M4 8.5h10v9H4zM14 11h3l3 3v3.5h-6z"></path><path d="M7 17.5a2 2 0 1 0 4 0M16 17.5a2 2 0 1 0 4 0"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Relocation Cost Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Is the move worth it?</span><div><p class="hs-p"><a class="tool-link" href="/money/relocation-cost-calculator/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">04 / RATE</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M14.5 8.8c-.6-.5-1.5-.8-2.5-.8-1.4 0-2.5.7-2.5 1.8 0 2.8 5 1.2 5 4.1 0 1.2-1.1 2.1-2.7 2.1-1.1 0-2.1-.4-2.8-1M12 6.5v11"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Freelance Rate Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What to charge per hour.</span><div><p class="hs-p"><a class="tool-link" href="/money/freelance-rate-calculator/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">05 / EXIT</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg viewbox="0 0 24 24"><path d="M4 7.5h16v11H4z"></path><path d="M8 7.5V5h8v2.5M8.5 12h7M12 9.5v5"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Severance Pay Estimator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What does the package cover?</span><div><p class="hs-p"><a class="tool-link" href="/money/severance-pay-estimator/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">06 / MOVE</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Salary vs Cost of Living</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What salary matches your life in another city?</span><div><p class="hs-p"><a class="tool-link" href="/money/cost-of-living-salary/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">07 / EQUITY</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="7"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Stock Options & RSU Value</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What your equity is worth after taxes.</span><div><p class="hs-p"><a class="tool-link" href="/money/equity-compensation/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">08 / FED</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Federal Employee Take-Home Pay Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What a federal salary really pays.</span><div><p class="hs-p"><a class="tool-link" href="/money/federal-take-home/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">09 / LICENSE</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>License & Certification Cost Tracker</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What keeping your license costs yearly.</span><div><p class="hs-p"><a class="tool-link" href="/money/license-cost-tracker/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">10 / TOTAL</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Total Compensation Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What your job is really worth.</span><div><p class="hs-p"><a class="tool-link" href="/money/total-compensation/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">11 / RISK</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Malpractice Insurance Cost Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What will it cost you?</span><div><p class="hs-p"><a class="tool-link" href="/money/malpractice-insurance/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">12 / SALES</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Commission Income Planner</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What you&#x27;ll actually earn on commission.</span><div><p class="hs-p"><a class="tool-link" href="/money/commission-income/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">13 / LOANS</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>PSLF Progress Tracker</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Track qualifying payments toward loan forgiveness.</span><div><p class="hs-p"><a class="tool-link" href="/money/pslf-tracker/">Open tool</a></p></div><div><p class="hs-p"><span class="card-number">01</span>
+<span aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 19 10 13l4 4 6-8"></path><path d="M15 9h5v5"></path></svg>
+</span></p></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Freelance Hourly Rate Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What hourly rate should you charge as a freelancer? Work backward from your income target.</span><div><p class="hs-p"><a class="tool-link" href="/money/freelance-hourly-rate/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">14 / TIME OFF</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Time-Off Value Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Vacation days are money. Price them.</span><div><p class="hs-p"><a class="tool-link" href="/money/time-off-value/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">15 / CAREER</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>W-2 vs. 1099 Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">$35/hr contractor or $27/hr employee? All costs in.</span><div><p class="hs-p"><a class="tool-link" href="/money/w2-vs-1099-calculator/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">16 / CAREER</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Staffing Agency vs. Direct Hire</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">$24 via agency, $22 direct — price the gaps.</span><div><p class="hs-p"><a class="tool-link" href="/money/staffing-vs-direct/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">17 / CAREER</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Part-Time vs. Full-Time Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Would full-time actually leave you better off?</span><div><p class="hs-p"><a class="tool-link" href="/money/part-time-vs-full-time/">Open tool</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">18 / QUIZ</span><div class="hs-raw"><span aria-hidden="true" class="tool-icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</span></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Am I Exempt From Overtime?</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Salary doesn’t always mean no overtime. Screen the tests.</span><div><p class="hs-p"><a class="tool-link" href="/money/exempt-status-screener/">Open tool</a></p></div><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n1a:\"ViewportBoundary\"\n1b:I[97367,[\"$2\"],\"$1a\"]\n1d:\"MetadataBoundary\"\n1e:I[97367,[\"$2\"],\"$1d\"]\n1f:\"$Sreact.suspense\"\n21:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n16:X\n17:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[\"$L18\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]],\"$L19\"]}],\"p\":false,\"v\":null}}]]\n15:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"career\",\"s\":[\"decide\",\"guides\"]},\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$16\"},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"career\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1b\",null,{\"children\":\"$L1c\"}],[\"$\",\"$L1e\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1f\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L20\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$21\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"22:I[97367,[\"$2\"],\"OutletBoundary\"]\n16:C\n19:[\"$\",\"$L22\",null,{\"children\":[\"$\",\"$1f\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@23\"}]}]\n"])</script><script>self.__next_f.push([1,"26:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n24:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}25:T5a6,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --bg:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--text:#0B1320;--muted:#5F636A;--line:#D9D5CC;--accent:#C44820;--accent-ink:#171009;--signal:#0D7A6E;--shadow:0 18px 50px rgba(0, 0, 0, .28) }\n[data-theme=\"dark\"] .mdp { --bg:#0b1320;--surface:#141922;--surface-hover:#191f2a;--text:#f5f5f5;--muted:#a8b0bd;--line:#2a303b;--accent:#ff5d2a;--accent-ink:#171009;--signal:#2ec4b6;--shadow:0 18px 50px rgba(0, 0, 0, .28) }\n  .mdp .tool-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 64%, transparent); outline-offset: 3px; }\n  .mdp .tool-icon { display: grid; width: 48px; height: 48px; place-items: center; color: var(--accent); border: 1px solid var(--line); border-radius: 50%; }\n  .mdp .tool-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }\n  .mdp .tool-link { grid-column: 1 / -1; display: inline-flex; width: fit-content; align-items: center; justify-content: center; gap: 13px; min-height: 48px; padding: 0 18px; background: #FF5D2A; color: var(--accent-ink); border-radius: 3px; font-size: .9rem; font-weight: 750; text-decoration: none; transition: filter .18s ease, gap .18s ease; }\n  .mdp .tool-link::after { content: \"→\"; font-size: 1.08rem; }\n  .mdp .tool-link:hover { filter: brightness(1.08); gap: 18px; }\n@media (max-width: 370px) {\n  .mdp .tool-icon { width: 42px; height: 42px; }\n}"])</script><script>self.__next_f.push([1,"18:[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"CollectionPage\\\",\\n\\\"name\\\":\\\"Career Money Calculators | Honed Money\\\",\\\"url\\\":\\\"https://honedsignal.com/money/career/\\\",\\n\\\"description\\\":\\\"Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed.\\\"}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$24\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$25\"}}],[\"$\",\"$L26\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,null,null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[\"$L27\",\"$L28\",\"$L29\",\"$L2a\",\"$L2b\",\"$L2c\",\"$L2d\",\"$L2e\",\"$L2f\",\"$L30\",\"$L31\",\"$L32\",\"$L33\",\"$L34\",\"$L35\",\"$L36\",\"$L37\",\"$L38\",\"$L39\",\"$L3a\",\"$L3b\",\"$L3c\",\"$L3d\",\"$L3e\",\"$L3f\",\"$L40\",\"$L41\",\"$L42\",\"$L43\",\"$L44\",\"$L45\",\"$L46\",\"$L47\",\"$L48\",\"$L49\",\"$L4a\",\"$L4b\",\"$L4c\",\"$L4d\",\"$L4e\",\"$L4f\",\"$L50\",\"$L51\",\"$L52\",\"$L53\",\"$L54\",\"$L55\",\"$L56\",\"$L57\",\"$L58\",\"$L59\",\"$L5a\",\"$L5b\",\"$L5c\",\"$L5d\",\"$L5e\",\"$L5f\",\"$L60\",\"$L61\",\"$L62\",\"$L63\",\"$L64\",\"$L65\",\"$L66\",\"$L67\",\"$L68\",\"$L69\",\"$L6a\",\"$L6b\",\"$L6c\",\"$L6d\",\"$L6e\",\"$L6f\",\"$L70\",\"$L71\",\"$L72\",\"$L73\",\"$L74\",\"$L75\",\"$L76\",\"$L77\",\"$L78\",\"$L79\",\"$L7a\",\"$L7b\",\"$L7c\",\"$L7d\",\"$L7e\",\"$L7f\",\"$L80\",\"$L81\",\"$L82\",\"$L83\",\"$L84\",\"$L85\",\"$L86\",\"$L87\",\"$L88\",\"$L89\",\"$L8a\",\"$L8b\",\"$L8c\",\"$L8d\",\"$L8e\",\"$L8f\"]}]]}],\"$L90\"]}],\"$L91\"]}]\n"])</script><script>self.__next_f.push([1,"92:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n93:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n94:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n95:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n27:[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Back to Honed Money\\\" class=\\\"back-link\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\u003c/p\u003e\"}}]\n28:[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/career.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003eCareer \u003cspan\u003e\u0026amp; Salary\u003c/span\u003e\u003c/h1\u003e\\n\u003c/div\u003e\"}}]\n29:[\"$\",\"$L92\",\"2\",{\"children\":\"Put job decisions into numbers—from comparing offers to pricing your next freelance project.\"}]\n2a:[\"$\",\"$L92\",\"3\",{\"children\":\"Start here\"}]\n2b:[\"$\",\"$L93\",\"4\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Job Offer Comparison\"}}]}]\n2c:[\"$\",\"$L92\",\"5\",{\"children\":\"\"}]\n2d:[\"$\",\"div\",\"6\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/job-offer-comparison-calculator/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n2e:[\"$\",\"$L93\",\"7\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Next steps\"}}]}]\n2f:[\"$\",\"div\",\"8\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"step-link\\\" href=\\\"/money/salary-vs-hourly-calculator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eCompare pay types →\u003c/span\u003eSalary vs Hourly Calculator\u003c/a\u003e\\n\u003ca class=\\\"step-link\\\" href=\\\"/money/relocation-cost-calculator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eMoving for work? →\u003c/span\u003eRelocation Cost Calculator\u003c/a\u003e\u003c/p\u003e\"}}]\n30:[\"$\",\"$L92\",\"9\",{\"children\":\"All calculators in this section:\"}]\n31:[\"$\",\"$L92\",\"10\",{\"children\":\"01 / OFFER\"}]\n32:[\"$\",\"div\",\"11\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 7.5h16v11H4z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M9 7.5V5h6v2.5M4 11.5c4.8 2 11.2 2 16 0M10 13h4\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n33:[\"$\",\"$L93\",\"12\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Job Offer Comparison\"}}]}]\n34:[\"$\",\"$L92\",\"13\",{\"children\":\"Which offer is really better?\"}]\n35:[\"$\",\"div\",\"14\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/job-offer-comparison-calculator/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n36:[\"$\",\"$L92\",\"15\",{\"children\":\"02 / PAY\"}]\n37:[\"$\",\"div\",\"16\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 6h16v12H4z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M8 12h8M13 9l3 3-3 3\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n38:[\"$\",\"$L93\",\"17\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Salary vs. Hourly\"}}]}]\n39:[\"$\",\"$L92\",\"18\",{\"children\":\"Convert pay both ways.\"}]\n3a:[\"$\",\"div\",\"19\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/salary-vs-hourly-calculator/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n3b:[\"$\",\"$L92\",\"20\",{\"children\":\"03 / MOVE\"}]\n3c:[\"$\",\"div\",\"21\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 8.5h10v9H4zM14 11h3l3 3v3.5h-6z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M7 17.5a2 2 0 1 0 4 0M16 17.5a2 2 0 1 0 4 0\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n3d:[\"$\",\"$L93\",\"22\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Relocation Cost Calculator\"}}]}]\n3e:[\"$\",\"$L92\",\"23\",{\"children\":\"Is the move worth it?\"}]\n3f:[\"$\",\"div\",\"24\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/relocation-cost-calculator/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n40:[\"$\",\"$L92\",\"25\",{\"children\":\"04 / RATE\"}]\n41:[\"$\",\"div\",\"26\",{\"className\""])</script><script>self.__next_f.push([1,":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"12\\\" cy=\\\"12\\\" r=\\\"8\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M14.5 8.8c-.6-.5-1.5-.8-2.5-.8-1.4 0-2.5.7-2.5 1.8 0 2.8 5 1.2 5 4.1 0 1.2-1.1 2.1-2.7 2.1-1.1 0-2.1-.4-2.8-1M12 6.5v11\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n42:[\"$\",\"$L93\",\"27\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Freelance Rate Calculator\"}}]}]\n43:[\"$\",\"$L92\",\"28\",{\"children\":\"What to charge per hour.\"}]\n44:[\"$\",\"div\",\"29\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/freelance-rate-calculator/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n45:[\"$\",\"$L92\",\"30\",{\"children\":\"05 / EXIT\"}]\n46:[\"$\",\"div\",\"31\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 7.5h16v11H4z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M8 7.5V5h8v2.5M8.5 12h7M12 9.5v5\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n47:[\"$\",\"$L93\",\"32\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Severance Pay Estimator\"}}]}]\n48:[\"$\",\"$L92\",\"33\",{\"children\":\"What does the package cover?\"}]\n49:[\"$\",\"div\",\"34\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/severance-pay-estimator/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n4a:[\"$\",\"$L92\",\"35\",{\"children\":\"06 / MOVE\"}]\n4b:[\"$\",\"div\",\"36\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n4c:[\"$\",\"$L93\",\"37\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Salary vs Cost of Living\"}}]}]\n4d:[\"$\",\"$L92\",\"38\",{\"children\":\"What salary matches your life in another city?\"}]\n4e:[\"$\",\"div\",\"39\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/cost-of-living-salary/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n4f:[\"$\",\"$L92\",\"40\",{\"children\":\"07 / EQUITY\"}]\n50:[\"$\",\"div\",\"41\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003crect height=\\\"14\\\" rx=\\\"2\\\" width=\\\"20\\\" x=\\\"2\\\" y=\\\"7\\\"\u003e\u003c/rect\u003e\u003cpath d=\\\"M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n51:[\"$\",\"$L93\",\"42\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Stock Options \u0026 RSU Value\"}}]}]\n52:[\"$\",\"$L92\",\"43\",{\"children\":\"What your equity is worth after taxes.\"}]\n53:[\"$\",\"div\",\"44\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/equity-compensation/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n54:[\"$\",\"$L92\",\"45\",{\"children\":\"08 / FED\"}]\n55:[\"$\",\"div\",\"46\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n56:[\"$\",\"$L93\",\"47\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Federal Employee Take-Home Pay Calculator\"}}]}]\n57:[\"$\",\"$L92\",\"48\",{\"children\":\"What a federal salary really pays.\"}]\n58:[\"$\",\"div\",\"49\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/federal-take-home/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n59:[\"$\",\"$L92\",\"50\",{\"children\":\"09 / LICENSE\"}]\n5a:[\"$\",\"div\",\"51\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n5b:[\"$\",\"$L93\",\"52\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"danger"])</script><script>self.__next_f.push([1,"ouslySetInnerHTML\":{\"__html\":\"License \u0026 Certification Cost Tracker\"}}]}]\n5c:[\"$\",\"$L92\",\"53\",{\"children\":\"What keeping your license costs yearly.\"}]\n5d:[\"$\",\"div\",\"54\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/license-cost-tracker/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n5e:[\"$\",\"$L92\",\"55\",{\"children\":\"10 / TOTAL\"}]\n5f:[\"$\",\"div\",\"56\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n60:[\"$\",\"$L93\",\"57\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Total Compensation Calculator\"}}]}]\n61:[\"$\",\"$L92\",\"58\",{\"children\":\"What your job is really worth.\"}]\n62:[\"$\",\"div\",\"59\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/total-compensation/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n63:[\"$\",\"$L92\",\"60\",{\"children\":\"11 / RISK\"}]\n64:[\"$\",\"div\",\"61\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n65:[\"$\",\"$L93\",\"62\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Malpractice Insurance Cost Calculator\"}}]}]\n66:[\"$\",\"$L92\",\"63\",{\"children\":\"What will it cost you?\"}]\n67:[\"$\",\"div\",\"64\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/malpractice-insurance/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n68:[\"$\",\"$L92\",\"65\",{\"children\":\"12 / SALES\"}]\n69:[\"$\",\"div\",\"66\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n6a:[\"$\",\"$L93\",\"67\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Commission Income Planner\"}}]}]\n6b:[\"$\",\"$L92\",\"68\",{\"children\":\"What you'll actually earn on commission.\"}]\n6c:[\"$\",\"div\",\"69\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/commission-income/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n6d:[\"$\",\"$L92\",\"70\",{\"children\":\"13 / LOANS\"}]\n6e:[\"$\",\"div\",\"71\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n6f:[\"$\",\"$L93\",\"72\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"PSLF Progress Tracker\"}}]}]\n70:[\"$\",\"$L92\",\"73\",{\"children\":\"Track qualifying payments toward loan forgiveness.\"}]\n71:[\"$\",\"div\",\"74\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/pslf-tracker/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n72:[\"$\",\"div\",\"75\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003cspan class=\\\"card-number\\\"\u003e01\u003c/span\u003e\\n\u003cspan aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 19 10 13l4 4 6-8\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M15 9h5v5\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\u003c/p\u003e\"}}]\n73:[\"$\",\"$L93\",\"76\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Freelance Hourly Rate Calculator\"}}]}]\n74:[\"$\",\"$L92\",\"77\",{\"children\":\"What hourly ra"])</script><script>self.__next_f.push([1,"te should you charge as a freelancer? Work backward from your income target.\"}]\n75:[\"$\",\"div\",\"78\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/freelance-hourly-rate/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n76:[\"$\",\"$L92\",\"79\",{\"children\":\"14 / TIME OFF\"}]\n77:[\"$\",\"div\",\"80\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"12\\\" cy=\\\"12\\\" r=\\\"9\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M12 7v5l3 3\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n78:[\"$\",\"$L93\",\"81\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Time-Off Value Calculator\"}}]}]\n79:[\"$\",\"$L92\",\"82\",{\"children\":\"Vacation days are money. Price them.\"}]\n7a:[\"$\",\"div\",\"83\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/time-off-value/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n7b:[\"$\",\"$L92\",\"84\",{\"children\":\"15 / CAREER\"}]\n7c:[\"$\",\"div\",\"85\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n7d:[\"$\",\"$L93\",\"86\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"W-2 vs. 1099 Calculator\"}}]}]\n7e:[\"$\",\"$L92\",\"87\",{\"children\":\"$$35/hr contractor or $27/hr employee? All costs in.\"}]\n7f:[\"$\",\"div\",\"88\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/w2-vs-1099-calculator/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n80:[\"$\",\"$L92\",\"89\",{\"children\":\"16 / CAREER\"}]\n81:[\"$\",\"div\",\"90\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n82:[\"$\",\"$L93\",\"91\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Staffing Agency vs. Direct Hire\"}}]}]\n83:[\"$\",\"$L92\",\"92\",{\"children\":\"$$24 via agency, $22 direct — price the gaps.\"}]\n84:[\"$\",\"div\",\"93\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/staffing-vs-direct/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n85:[\"$\",\"$L92\",\"94\",{\"children\":\"17 / CAREER\"}]\n86:[\"$\",\"div\",\"95\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n87:[\"$\",\"$L93\",\"96\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Part-Time vs. Full-Time Calculator\"}}]}]\n88:[\"$\",\"$L92\",\"97\",{\"children\":\"Would full-time actually leave you better off?\"}]\n89:[\"$\",\"div\",\"98\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/part-time-vs-full-time/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n8a:[\"$\",\"$L92\",\"99\",{\"children\":\"18 / QUIZ\"}]\n8b:[\"$\",\"div\",\"100\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"}}]\n8c:[\"$\",\"$L93\",\"101\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Am I Exempt From Overtime?\"}}]}]\n8d:[\"$\",\"$L92\",\"102\",{\"children\":\"Salary doesn’t always mean no overt"])</script><script>self.__next_f.push([1,"ime. Screen the tests.\"}]\n8e:[\"$\",\"div\",\"103\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/exempt-status-screener/\\\"\u003eOpen tool\u003c/a\u003e\u003c/p\u003e\"}}]\n8f:[\"$\",\"div\",\"104\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n90:[\"$\",\"$L94\",null,{}]\n96:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}97:T5a6,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --bg:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--text:#0B1320;--muted:#5F636A;--line:#D9D5CC;--accent:#C44820;--accent-ink:#171009;--signal:#0D7A6E;--shadow:0 18px 50px rgba(0, 0, 0, .28) }\n[data-theme=\"dark\"] .mdp { --bg:#0b1320;--surface:#141922;--surface-hover:#191f2a;--text:#f5f5f5;--muted:#a8b0bd;--line:#2a303b;--accent:#ff5d2a;--accent-ink:#171009;--signal:#2ec4b6;--shadow:0 18px 50px rgba(0, 0, 0, .28) }\n  .mdp .tool-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 64%, transparent); outline-offset: 3px; }\n  .mdp .tool-icon { display: grid; width: 48px; height: 48px; place-items: center; color: var(--accent); border: 1px solid var(--line); border-radius: 50%; }\n  .mdp .tool-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }\n  .mdp .tool-link { grid-column: 1 / -1; display: inline-flex; width: fit-content; align-items: center; justify-content: center; gap: 13px; min-height: 48px; padding: 0 18px; background: #FF5D2A; color: var(--accent-ink); border-radius: 3px; font-size: .9rem; font-weight: 750; text-decoration: none; transition: filter .18s ease, gap .18s ease; }\n  .mdp .tool-link::after { content: \"→\"; font-size: 1.08rem; }\n  .mdp .tool-link:hover { filter: brightness(1.08); gap: 18px; }\n@media (max-width: 370px) {\n  .mdp .tool-icon { width: 42px; height: 42px; }\n}"])</script><script>self.__next_f.push([1,"91:[\"$\",\"$L95\",null,{\"page\":{\"url\":\"/money/career/\",\"title\":\"Career Money Calculators | Honed Money\",\"description\":\"Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed.\",\"og\":{},\"twitter\":{},\"canonical\":\"https://honedsignal.com/money/career/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Back to Honed Money\\\" class=\\\"back-link\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/career.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003eCareer \u003cspan\u003e\u0026amp; Salary\u003c/span\u003e\u003c/h1\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Put job decisions into numbers—from comparing offers to pricing your next freelance project.\"},{\"type\":\"para\",\"html\":\"Start here\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Job Offer Comparison\"},{\"type\":\"para\",\"html\":\"\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/job-offer-comparison-calculator/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"heading\",\"level\":3,\"html\":\"Next steps\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"step-link\\\" href=\\\"/money/salary-vs-hourly-calculator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eCompare pay types →\u003c/span\u003eSalary vs Hourly Calculator\u003c/a\u003e\\n\u003ca class=\\\"step-link\\\" href=\\\"/money/relocation-cost-calculator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eMoving for work? →\u003c/span\u003eRelocation Cost Calculator\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"All calculators in this section:\"},{\"type\":\"para\",\"html\":\"01 / OFFER\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 7.5h16v11H4z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M9 7.5V5h6v2.5M4 11.5c4.8 2 11.2 2 16 0M10 13h4\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Job Offer Comparison\"},{\"type\":\"para\",\"html\":\"Which offer is really better?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/job-offer-comparison-calculator/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"02 / PAY\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 6h16v12H4z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M8 12h8M13 9l3 3-3 3\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Salary vs. Hourly\"},{\"type\":\"para\",\"html\":\"Convert pay both ways.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/salary-vs-hourly-calculator/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"03 / MOVE\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 8.5h10v9H4zM14 11h3l3 3v3.5h-6z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M7 17.5a2 2 0 1 0 4 0M16 17.5a2 2 0 1 0 4 0\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Relocation Cost Calculator\"},{\"type\":\"para\",\"html\":\"Is the move worth it?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/relocation-cost-calculator/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"04 / RATE\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"12\\\" cy=\\\"12\\\" r=\\\"8\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M14.5 8.8c-.6-.5-1.5-.8-2.5-.8-1.4 0-2.5.7-2.5 1.8 0 2.8 5 1.2 5 4.1 0 1.2-1.1 2.1-2.7 2.1-1.1 0-2.1-.4-2.8-1M12 6.5v11\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Freelance Rate Calculator\"},{\"type\":\"para\",\"html\":\"What to charge per hour.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/freelance-rate-calculator/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"05 / EXIT\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 7.5h16v11H4z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M8 7.5V5h8v2.5M8.5 12h7M12 9.5v5\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Severance Pay Estimator\"},{\"type\":\"para\",\"html\":\"What does the package cover?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/severance-pay-estimator/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"06 / MOVE\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Salary vs Cost of Living\"},{\"type\":\"para\",\"html\":\"What salary matches your life in another city?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/cost-of-living-salary/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"07 / EQUITY\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg viewbox=\\\"0 0 24 24\\\"\u003e\u003crect height=\\\"14\\\" rx=\\\"2\\\" width=\\\"20\\\" x=\\\"2\\\" y=\\\"7\\\"\u003e\u003c/rect\u003e\u003cpath d=\\\"M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Stock Options \u0026 RSU Value\"},{\"type\":\"para\",\"html\":\"What your equity is worth after taxes.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/equity-compensation/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"08 / FED\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Federal Employee Take-Home Pay Calculator\"},{\"type\":\"para\",\"html\":\"What a federal salary really pays.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/federal-take-home/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"09 / LICENSE\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"License \u0026 Certification Cost Tracker\"},{\"type\":\"para\",\"html\":\"What keeping your license costs yearly.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/license-cost-tracker/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"10 / TOTAL\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Total Compensation Calculator\"},{\"type\":\"para\",\"html\":\"What your job is really worth.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/total-compensation/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"11 / RISK\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Malpractice Insurance Cost Calculator\"},{\"type\":\"para\",\"html\":\"What will it cost you?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/malpractice-insurance/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"12 / SALES\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Commission Income Planner\"},{\"type\":\"para\",\"html\":\"What you'll actually earn on commission.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/commission-income/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"13 / LOANS\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"PSLF Progress Tracker\"},{\"type\":\"para\",\"html\":\"Track qualifying payments toward loan forgiveness.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/pslf-tracker/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"\u003cspan class=\\\"card-number\\\"\u003e01\u003c/span\u003e\\n\u003cspan aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 19 10 13l4 4 6-8\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M15 9h5v5\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Freelance Hourly Rate Calculator\"},{\"type\":\"para\",\"html\":\"What hourly rate should you charge as a freelancer? Work backward from your income target.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/freelance-hourly-rate/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"14 / TIME OFF\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"12\\\" cy=\\\"12\\\" r=\\\"9\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M12 7v5l3 3\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Time-Off Value Calculator\"},{\"type\":\"para\",\"html\":\"Vacation days are money. Price them.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/time-off-value/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"15 / CAREER\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"W-2 vs. 1099 Calculator\"},{\"type\":\"para\",\"html\":\"$$35/hr contractor or $27/hr employee? All costs in.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/w2-vs-1099-calculator/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"16 / CAREER\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Staffing Agency vs. Direct Hire\"},{\"type\":\"para\",\"html\":\"$$24 via agency, $22 direct — price the gaps.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/staffing-vs-direct/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"17 / CAREER\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Part-Time vs. Full-Time Calculator\"},{\"type\":\"para\",\"html\":\"Would full-time actually leave you better off?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/part-time-vs-full-time/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"18 / QUIZ\"},{\"type\":\"raw\",\"html\":\"\u003cspan aria-hidden=\\\"true\\\" class=\\\"tool-icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/span\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Am I Exempt From Overtime?\"},{\"type\":\"para\",\"html\":\"Salary doesn’t always mean no overtime. Screen the tests.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/exempt-status-screener/\\\"\u003eOpen tool\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/money/images/career.webp\"],\"scripts\":[\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"CollectionPage\\\",\\n\\\"name\\\":\\\"Career Money Calculators | Honed Money\\\",\\\"url\\\":\\\"https://honedsignal.com/money/career/\\\",\\n\\\"description\\\":\\\"Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed.\\\"}\",\"printCss\":\"$96\",\"printCssDropped\":2,\"pageCss\":\"$97\",\"pageCssDropped\":62,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\"],\"sharedOrder\":[],\"recentTools\":false,\"inputHints\":false,\"shareResult\":false,\"fuzzy\":false,\"searchAutocomplete\":false,\"homeAutocomplete\":false}}]\n"])</script><script>self.__next_f.push([1,"1c:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"20:[[\"$\",\"title\",\"0\",{\"children\":\"Career Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/career/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Career Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"Career Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"Free career calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}]]\n23:null\n"])</script></body></html>

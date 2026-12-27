@@ -1,716 +1,233 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <title>Position Size Calculator | Honed Money</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Public+Sans:wght@400;500;600;700;800&display=swap');
-
-    :root {
-      color-scheme: dark;
-      --ink: #f5f5f5;
-      --muted: #b8c1ca;
-      --faint: #98a6b3;
-      --paper: #0b1320;
-      --surface: #131923;
-      --surface-2: #1b2430;
-      --line: #35404c;
-      --field: #0f141c;
-      --blue: #78a5d4;
-      --blue-soft: #182d41;
-      --orange: #ff5d2a;
-      --orange-ink: #171008;
-      --green: #39ff14;
-      --green-soft: #16341a;
-      --red: #ff6b70;
-      --red-soft: #3a1b20;
-      --focus: #8bb9e6;
-      --shadow: 0 22px 64px rgba(0, 0, 0, .36);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #080b10;
-        --surface: #111721;
-        --surface-2: #19222d;
-        --line: #3a4653;
-        --field: #0c1118;
-      }
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-width: 320px;
-      background:
-        linear-gradient(90deg, transparent 0, transparent calc(50% - 1px), color-mix(in srgb, var(--line) 22%, transparent) 50%, transparent calc(50% + 1px)) center top / min(92vw, 1200px) 100% no-repeat,
-        var(--paper);
-      color: var(--ink);
-      font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-    button, input { font: inherit; }
-    a { color: inherit; }
-    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
-    .home-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      margin-top: max(12px, env(safe-area-inset-top));
-      color: var(--muted);
-      font-size: .9rem;
-      font-weight: 700;
-      text-decoration: none;
-      text-underline-offset: 4px;
-    }
-    .home-link:hover { color: var(--orange); text-decoration: underline; }
-    .home-link:focus-visible,
-    button:focus-visible,
-    input:focus-visible,
-    summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-
-    .intro {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
-      gap: 52px;
-      align-items: end;
-      padding: 46px 0 38px;
-      border-bottom: 1px solid var(--line);
-    }
-    h1 {
-      max-width: 760px;
-      margin: 0;
-      font-size: clamp(2.5rem, 6.2vw, 5.4rem);
-      line-height: .95;
-      letter-spacing: -.055em;
-      font-weight: 800;
-    }
-    .intro p { margin: 0 0 4px; color: var(--muted); font-size: clamp(1rem, 1.8vw, 1.17rem); }
-
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr);
-      gap: 24px;
-      padding: 28px 0 54px;
-      align-items: start;
-    }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow);
-    }
-    .panel-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 21px 24px 18px;
-      border-bottom: 1px solid var(--line);
-    }
-    h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.01em; }
-    .step {
-      color: var(--faint);
-      font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: .73rem;
-      font-weight: 600;
-    }
-    form { padding: 24px; }
-    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .field { min-width: 0; }
-    label { display: block; margin-bottom: 8px; font-size: .9rem; font-weight: 700; }
-    .input-shell { position: relative; }
-    .prefix, .suffix {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--faint);
-      font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: .9rem;
-      pointer-events: none;
-    }
-    .prefix { left: 14px; }
-    .suffix { right: 14px; }
-    input {
-      width: 100%;
-      min-height: 50px;
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      background: var(--field);
-      color: var(--ink);
-      padding: 12px 42px 12px 30px;
-      font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 1rem;
-      font-weight: 600;
-    }
-    input:hover { border-color: var(--blue); }
-    input[aria-invalid="true"] { border-color: var(--red); background: var(--red-soft); }
-    .hint { display: block; min-height: 2.6em; margin-top: 7px; color: var(--faint); font-size: .76rem; line-height: 1.35; }
-    .error {
-      display: none;
-      margin: 20px 0 0;
-      padding: 12px 14px;
-      background: var(--red-soft);
-      color: var(--red);
-      border-radius: 4px;
-      font-size: .87rem;
-      font-weight: 700;
-    }
-    .error.show { display: block; }
-    .calculate {
-      width: 100%;
-      min-height: 54px;
-      margin-top: 22px;
-      border: 0;
-      border-radius: 4px;
-      background: var(--ink);
-      color: var(--paper);
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .calculate:hover { background: var(--blue); color: #fff; }
-
-    .result-panel { position: sticky; top: 16px; overflow: hidden; }
-    .empty-state { padding: 64px 28px 70px; text-align: center; }
-    .empty-rule { width: 52px; height: 5px; margin: 0 auto 20px; background: var(--orange); }
-    .empty-state strong { display: block; font-size: 1.08rem; }
-    .empty-state span { display: block; max-width: 360px; margin: 8px auto 0; color: var(--muted); font-size: .9rem; }
-    .results { display: none; }
-    .results.show { display: block; }
-    .hero-result { padding: 27px 24px 24px; background: var(--blue-soft); border-bottom: 1px solid var(--line); }
-    .hero-label { color: var(--muted); font-size: .78rem; font-weight: 700; }
-    .hero-number {
-      margin-top: 2px;
-      font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: clamp(2.7rem, 7vw, 4.35rem);
-      font-weight: 600;
-      line-height: 1;
-      letter-spacing: -.055em;
-    }
-    .hero-number .unit { font-family: "Public Sans", sans-serif; font-size: .25em; letter-spacing: 0; text-transform: uppercase; }
-    .limit-note { margin: 13px 0 0; color: var(--muted); font-size: .83rem; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; }
-    .stat { min-width: 0; padding: 19px 24px; border-bottom: 1px solid var(--line); }
-    .stat:nth-child(odd) { border-right: 1px solid var(--line); }
-    .stat-name { color: var(--faint); font-size: .74rem; font-weight: 700; }
-    .stat-value { margin-top: 5px; font-family: "IBM Plex Mono", monospace; font-size: 1.08rem; font-weight: 600; overflow-wrap: anywhere; }
-    .stat-value.risk { color: var(--red); }
-    .stat-value.safe { color: var(--green); }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 20px 24px 12px; }
-    .action {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 47px;
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      background: var(--surface-2);
-      color: var(--ink);
-      font-weight: 800;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .action:hover { border-color: var(--blue); }
-    .action.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }
-    .action.email:hover { filter: brightness(1.08); }
-    .copy-status { min-height: 22px; margin: 0 24px 8px; color: var(--green); font-size: .78rem; font-weight: 700; text-align: center; }
-    details { margin: 0 24px 22px; border-top: 1px solid var(--line); }
-    summary { padding: 17px 0; font-weight: 800; cursor: pointer; }
-    .explanation { padding: 0 0 4px; color: var(--muted); font-size: .9rem; }
-    .explanation p { margin: 0 0 12px; }
-    .formula {
-      padding: 12px 14px;
-      background: var(--surface-2);
-      color: var(--ink);
-      border-radius: 4px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: .78rem;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-
-    .method {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-      padding: 28px 0 74px;
-      border-top: 1px solid var(--line);
-    }
-    .method h2 { margin-bottom: 10px; }
-    .method p, .method ul { margin: 0; color: var(--muted); font-size: .86rem; }
-    .method ul { padding-left: 1.1rem; }
-    .method li + li { margin-top: 6px; }
-    .disclaimer { font-size: .78rem !important; color: var(--faint) !important; }
-
-    @media (max-width: 760px) {
-      .wrap { width: min(100% - 28px, 680px); }
-      .intro { grid-template-columns: 1fr; gap: 18px; padding: 26px 0 28px; }
-      h1 { font-size: clamp(2.55rem, 14vw, 4.2rem); }
-      .workspace { grid-template-columns: 1fr; padding-top: 18px; }
-      .result-panel { position: static; }
-      .field-grid { grid-template-columns: 1fr; gap: 16px; }
-      .hint { min-height: 0; }
-      .method { grid-template-columns: 1fr; padding-bottom: 42px; }
-    }
-
-    @media (max-width: 430px) {
-      .panel-head, form, .hero-result { padding-left: 18px; padding-right: 18px; }
-      .stat { padding: 17px 18px; }
-      .stats { grid-template-columns: 1fr; }
-      .stat:nth-child(odd) { border-right: 0; }
-      .actions { grid-template-columns: 1fr; padding-left: 18px; padding-right: 18px; }
-      details { margin-left: 18px; margin-right: 18px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-    }
-  </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="How many shares fit your risk? Free position size calculator from Honed Money — plain-English results, no signup needed." />
-<link rel="canonical" href="https://honedsignal.com/money/position-size-calculator/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>Position Size Calculator | Honed Money</title><meta name="description" content="How many shares fit your risk? Free position size calculator from Honed Money — plain-English results, no signup needed."/><link rel="canonical" href="https://honedsignal.com/money/position-size-calculator/"/><meta property="og:title" content="Position Size Calculator | Honed Money"/><meta property="og:description" content="How many shares fit your risk? Free position size calculator from Honed Money — plain-English results, no signup needed."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Position Size Calculator | Honed Money"/><meta name="twitter:description" content="How many shares fit your risk? Free position size calculator from Honed Money — plain-English results, no signup needed."/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication",
 "name":"Position Size Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any",
 "url":"https://honedsignal.com/money/position-size-calculator/","description":"How many shares fit your risk?. Free position size calculator from Honed Money — plain-English results, no signup needed.",
-"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-</script>
-<!-- honed-seo-end -->
-  <link rel="stylesheet" href="/money/print.css" media="print">
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-3i">
-/* Theme kit (tranche 3I): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --faint: #82868A;
-  --paper: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-2: #EFEDE8;
-  --line: #D9D5CC;
-  --field: #FAF8F4;
-  --blue: #0D7A6E;
-  --blue-soft: #D9F2EE;
-  --orange: #C44820;
-  --green: #147C36;
-  --green-soft: #E1F4E6;
-  --red: #BD3941;
-  --red-soft: #FAE7E8;
-  --focus: #0A665C;
-  --shadow: 0 22px 64px rgba(11, 19, 32,.12);
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>@media print {
+.mdp * { background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important; }
+.mdp { background: #fff !important;
+    color: #000 !important; }
+.mdp { font-size: 12pt;
+    line-height: 1.45; }
+.mdp /* Chrome/Safari link URLs are noise on paper. */
+  a { color: #000 !important; text-decoration: none !important; }
+.mdp a[href^="http"]:after { content: ""; }
+.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */
+  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type="submit"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }
+.mdp /* Keep form state readable: show inputs as plain values. */
+  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;
+    color: #000 !important; }
+.mdp /* Avoid splitting result blocks across pages. */
+  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }
+.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }
+.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }
+}</style><style>[data-theme="light"] .mdp { --ink:#0B1320;--muted:#5F636A;--faint:#82868A;--paper:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--line:#D9D5CC;--field:#FAF8F4;--blue:#0D7A6E;--blue-soft:#D9F2EE;--orange:#C44820;--green:#147C36;--green-soft:#E1F4E6;--red:#BD3941;--red-soft:#FAE7E8;--focus:#0A665C;--shadow:0 22px 64px rgba(11, 19, 32,.12) }
+  .mdp .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+  .mdp .home-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: max(12px, env(safe-area-inset-top)); color: var(--muted); font-size: .9rem; font-weight: 700; text-decoration: none; text-underline-offset: 4px; }
+  .mdp .home-link:hover { color: var(--orange); text-decoration: underline; }
+  .mdp .home-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .mdp button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .mdp input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .mdp summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .mdp .workspace { display: grid; grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr); gap: 24px; padding: 28px 0 54px; align-items: start; }
+  .mdp .panel { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .mdp .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 21px 24px 18px; border-bottom: 1px solid var(--line); }
+  .mdp h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.01em; }
+  .mdp .step { color: var(--faint); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .73rem; font-weight: 600; }
+  .mdp form { padding: 24px; }
+  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .mdp .field { min-width: 0; }
+  .mdp label { display: block; margin-bottom: 8px; font-size: .9rem; font-weight: 700; }
+  .mdp .input-shell { position: relative; }
+  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .9rem; pointer-events: none; }
+  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .9rem; pointer-events: none; }
+  .mdp .prefix { left: 14px; }
+  .mdp .suffix { right: 14px; }
+  .mdp input:hover { border-color: var(--blue); }
+  .mdp input[aria-invalid="true"] { border-color: var(--red); background: var(--red-soft); }
+  .mdp .hint { display: block; min-height: 2.6em; margin-top: 7px; color: var(--faint); font-size: .76rem; line-height: 1.35; }
+  .mdp .error { display: none; margin: 20px 0 0; padding: 12px 14px; background: var(--red-soft); color: var(--red); border-radius: 4px; font-size: .87rem; font-weight: 700; }
+  .mdp .error.show { display: block; }
+  .mdp .calculate { width: 100%; min-height: 54px; margin-top: 22px; border: 0; border-radius: 4px; background: var(--ink); color: var(--paper); font-weight: 800; cursor: pointer; }
+  .mdp .calculate:hover { background: var(--blue); color: #fff; }
+  .mdp .result-panel { position: sticky; top: 16px; overflow: hidden; }
+  .mdp .empty-state { padding: 64px 28px 70px; text-align: center; }
+  .mdp .empty-rule { width: 52px; height: 5px; margin: 0 auto 20px; background: var(--orange); }
+  .mdp .empty-state strong { display: block; font-size: 1.08rem; }
+  .mdp .empty-state span { display: block; max-width: 360px; margin: 8px auto 0; color: var(--muted); font-size: .9rem; }
+  .mdp .results { display: none; }
+  .mdp .results.show { display: block; }
+  .mdp .hero-result { padding: 27px 24px 24px; background: var(--blue-soft); border-bottom: 1px solid var(--line); }
+  .mdp .hero-label { color: var(--muted); font-size: .78rem; font-weight: 700; }
+  .mdp .hero-number { margin-top: 2px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: clamp(2.7rem, 7vw, 4.35rem); font-weight: 600; line-height: 1; letter-spacing: -.055em; }
+  .mdp .hero-number .unit { font-family: "Public Sans", sans-serif; font-size: .25em; letter-spacing: 0; text-transform: uppercase; }
+  .mdp .limit-note { margin: 13px 0 0; color: var(--muted); font-size: .83rem; }
+  .mdp .stats { display: grid; grid-template-columns: 1fr 1fr; }
+  .mdp .stat { min-width: 0; padding: 19px 24px; border-bottom: 1px solid var(--line); }
+  .mdp .stat:nth-child(odd) { border-right: 1px solid var(--line); }
+  .mdp .stat-name { color: var(--faint); font-size: .74rem; font-weight: 700; }
+  .mdp .stat-value { margin-top: 5px; font-family: "IBM Plex Mono", monospace; font-size: 1.08rem; font-weight: 600; overflow-wrap: anywhere; }
+  .mdp .stat-value.risk { color: var(--red); }
+  .mdp .stat-value.safe { color: var(--green); }
+  .mdp .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 20px 24px 12px; }
+  .mdp .action { display: inline-flex; align-items: center; justify-content: center; min-height: 47px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); color: var(--ink); font-weight: 800; text-decoration: none; cursor: pointer; }
+  .mdp .action:hover { border-color: var(--blue); }
+  .mdp .action.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }
+  .mdp .action.email:hover { filter: brightness(1.08); }
+  .mdp .copy-status { min-height: 22px; margin: 0 24px 8px; color: var(--green); font-size: .78rem; font-weight: 700; text-align: center; }
+  .mdp details { margin: 0 24px 22px; border-top: 1px solid var(--line); }
+  .mdp summary { padding: 17px 0; font-weight: 800; cursor: pointer; }
+  .mdp .explanation { padding: 0 0 4px; color: var(--muted); font-size: .9rem; }
+  .mdp .explanation p { margin: 0 0 12px; }
+  .mdp .formula { padding: 12px 14px; background: var(--surface-2); color: var(--ink); border-radius: 4px; font-family: "IBM Plex Mono", monospace; font-size: .78rem; line-height: 1.6; overflow-wrap: anywhere; }
+  .mdp .method { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 28px 0 74px; border-top: 1px solid var(--line); }
+  .mdp .method h2 { margin-bottom: 10px; }
+  .mdp .method p { margin: 0; color: var(--muted); font-size: .86rem; }
+  .mdp .method ul { margin: 0; color: var(--muted); font-size: .86rem; }
+  .mdp .method ul { padding-left: 1.1rem; }
+  .mdp .method li + li { margin-top: 6px; }
+  .mdp .disclaimer { font-size: .78rem !important; color: var(--faint) !important; }
+@media (max-width: 760px) {
+  .mdp .wrap { width: min(100% - 28px, 680px); }
+  .mdp .workspace { grid-template-columns: 1fr; padding-top: 18px; }
+  .mdp .result-panel { position: static; }
+  .mdp .field-grid { grid-template-columns: 1fr; gap: 16px; }
+  .mdp .hint { min-height: 0; }
+  .mdp .method { grid-template-columns: 1fr; padding-bottom: 42px; }
 }
-html[data-theme="light"] .hs-next { background: #FFFFFF; border-color: #D9D5CC; }
-html[data-theme="light"] .hs-next h3 { color: #9E3A1A; }
-html[data-theme="light"] .hs-next a { color: #0B1320; }
-html[data-theme="light"] .hs-next a:hover { color: #C44820; }
-html[data-theme="light"] .hs-next a span.arr { color: #C44820; }
-html[data-theme="light"] .hs-reviewed { color: #5F636A !important; }
-html[data-theme="light"] .hs-legal { color: #5F636A !important; border-top-color: #D9D5CC !important; }
-html[data-theme="light"] .hs-legal a { color: #0D7A6E !important; }
-@media print {
-  html[data-theme="dark"] {
-    --ink: #0B1320 !important;
-    --muted: #5F636A !important;
-    --faint: #82868A !important;
-    --paper: #FAF8F4 !important;
-    --surface: #FFFFFF !important;
-    --surface-2: #EFEDE8 !important;
-    --line: #D9D5CC !important;
-    --field: #FAF8F4 !important;
-    --blue: #0D7A6E !important;
-    --blue-soft: #D9F2EE !important;
-    --orange: #C44820 !important;
-    --green: #147C36 !important;
-    --green-soft: #E1F4E6 !important;
-    --red: #BD3941 !important;
-    --red-soft: #FAE7E8 !important;
-    --focus: #0A665C !important;
-    --shadow: 0 22px 64px rgba(11, 19, 32,.12) !important;
-  }
-}
-</style>
-</head>
-<body>
-  <div class="wrap">
-    <a class="home-link" href="/money/" aria-label="Back to Honed Money">← Honed Money</a>
+@media (max-width: 430px) {
+  .mdp .panel-head { padding-left: 18px; padding-right: 18px; }
+  .mdp form { padding-left: 18px; padding-right: 18px; }
+  .mdp .hero-result { padding-left: 18px; padding-right: 18px; }
+  .mdp .stat { padding: 17px 18px; }
+  .mdp .stats { grid-template-columns: 1fr; }
+  .mdp .stat:nth-child(odd) { border-right: 0; }
+  .mdp .actions { grid-template-columns: 1fr; padding-left: 18px; padding-right: 18px; }
+  .mdp details { margin-left: 18px; margin-right: 18px; }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div class="hs-raw"><div class="wrap">
+<a aria-label="Back to Honed Money" class="home-link" href="/money/">← Honed Money</a>
+<header class="intro">
 
-    <header class="intro">
-      <style data-hs-hero>
-.hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
-.hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
-.hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
-@media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
-</style>
 <div class="hs-hero">
-  <img src="/money/images/investing.webp" alt="" aria-hidden="true">
-  <div class="shade"></div>
-  <h1 class="hs-hero-title">Position Size Calculator</h1>
+<img alt="" aria-hidden="true" src="/money/images/investing.webp"/>
+<div class="shade"></div>
+<h1 class="hs-hero-title">Position Size Calculator</h1>
 </div>
-      <p>Set a loss limit before the trade. Get a whole-share amount that stays within your risk budget and available cash.</p>
-    </header>
-
-    <main class="workspace">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-      <section class="panel input-panel" aria-labelledby="inputs-title">
-        <div class="panel-head">
-          <h2 id="inputs-title">Trade details</h2>
-          <span class="step">01 / INPUTS</span>
-        </div>
-        <form id="calculator" novalidate>
-          <div class="field-grid">
-            <div class="field">
-              <label for="account">Account size</label>
-              <div class="input-shell">
-                <span class="prefix">$</span>
-                <input id="account" name="account" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="25,000" autocomplete="off" />
-              </div>
-              <span class="hint">Cash available for this account.</span>
-            </div>
-            <div class="field">
-              <label for="riskPercent">Risk per trade</label>
-              <div class="input-shell">
-                <input id="riskPercent" name="riskPercent" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" placeholder="1" autocomplete="off" />
-                <span class="suffix">%</span>
-              </div>
-              <span class="hint">The most you are willing to lose.</span>
-            </div>
-            <div class="field">
-              <label for="entry">Entry price</label>
-              <div class="input-shell">
-                <span class="prefix">$</span>
-                <input id="entry" name="entry" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="50.00" autocomplete="off" />
-              </div>
-              <span class="hint">The planned price per share.</span>
-            </div>
-            <div class="field">
-              <label for="stop">Stop-loss price</label>
-              <div class="input-shell">
-                <span class="prefix">$</span>
-                <input id="stop" name="stop" type="number" min="0" step="0.01" inputmode="decimal" placeholder="47.50" autocomplete="off" />
-              </div>
-              <span class="hint">Where you plan to exit if the trade moves against you.</span>
-            </div>
-          </div>
-          <div id="error" class="error" role="alert"></div>
-          <button class="calculate" type="submit">Calculate position size</button>
-        </form>
-      </section>
-
-      <section class="panel result-panel" aria-labelledby="results-title" aria-live="polite">
-        <div class="panel-head">
-          <h2 id="results-title">Your position</h2>
-          <span class="step">02 / RESULT</span>
-        </div>
-        <div id="empty" class="empty-state">
-          <div class="empty-rule"></div>
-          <strong>Your share count will appear here.</strong>
-          <span>Enter all four values, then calculate. The result uses whole shares and assumes no borrowed money.</span>
-        </div>
-        <div id="results" class="results">
-          <div class="hero-result">
-            <div class="hero-label">Maximum position</div>
-            <div class="hero-number"><span id="shares">0</span> <span class="unit">shares</span></div>
-            <p id="limitNote" class="limit-note"></p>
-          </div>
-          <div class="stats">
-            <div class="stat">
-              <div class="stat-name">Risk budget</div>
-              <div id="riskBudget" class="stat-value risk">$0.00</div>
-            </div>
-            <div class="stat">
-              <div class="stat-name">Estimated loss at stop</div>
-              <div id="estimatedLoss" class="stat-value safe">$0.00</div>
-            </div>
-            <div class="stat">
-              <div class="stat-name">Position cost</div>
-              <div id="positionCost" class="stat-value">$0.00</div>
-            </div>
-            <div class="stat">
-              <div class="stat-name">Risk per share</div>
-              <div id="riskPerShare" class="stat-value">$0.00</div>
-            </div>
-          </div>
-          <div class="actions">
-            <a id="email" class="action email" href="#" role="button">Email my results</a>
-            <button id="copy" class="action" type="button">Copy results</button>
-          </div>
-          <div id="copyStatus" class="copy-status" role="status"></div>
-          <details>
-            <summary>Explain these results</summary>
-            <div id="explanation" class="explanation"></div>
-          </details>
-        </div>
-      </section>
-    </main>
-
-    <section class="method" aria-label="Method and limitations">
-      <div>
-        <h2>How it works</h2>
-        <p>Risk budget = account size × risk percentage. Risk per share = the distance between the entry and stop prices. The calculator divides the budget by that distance, rounds down to a whole share, and caps the result at what the account can buy without borrowing.</p>
-      </div>
-      <div>
-        <h2>Know the limits</h2>
-        <ul>
-          <li>Real losses can be larger if price gaps past your stop.</li>
-          <li>Fees, taxes, slippage, and existing positions are not included.</li>
-          <li class="disclaimer">For informational and educational purposes only. This is not investment advice or a recommendation to trade.</li>
-        </ul>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    (function () {
-      "use strict";
-
-      var form = document.getElementById("calculator");
-      var accountEl = document.getElementById("account");
-      var riskEl = document.getElementById("riskPercent");
-      var entryEl = document.getElementById("entry");
-      var stopEl = document.getElementById("stop");
-      var errorEl = document.getElementById("error");
-      var emptyEl = document.getElementById("empty");
-      var resultsEl = document.getElementById("results");
-      var copyStatus = document.getElementById("copyStatus");
-      var lastResult = null;
-
-      var money = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-      var whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-
-      function valueOf(el) {
-        return Number(el.value);
-      }
-
-      function markInvalid(elements) {
-        [accountEl, riskEl, entryEl, stopEl].forEach(function (el) {
-          el.setAttribute("aria-invalid", elements.indexOf(el) !== -1 ? "true" : "false");
-        });
-      }
-
-      function showError(message, elements) {
-        errorEl.textContent = message;
-        errorEl.classList.add("show");
-        markInvalid(elements || []);
-        resultsEl.classList.remove("show");
-        emptyEl.style.display = "block";
-      }
-
-      function clearError() {
-        errorEl.textContent = "";
-        errorEl.classList.remove("show");
-        markInvalid([]);
-      }
-
-      function buildText(r) {
-        return [
-          "Position Size Calculator results",
-          "",
-          "Maximum position: " + whole.format(r.shares) + " shares",
-          "Position cost: " + money.format(r.positionCost),
-          "Risk budget: " + money.format(r.riskBudget),
-          "Risk per share: " + money.format(r.riskPerShare),
-          "Estimated loss at stop: " + money.format(r.estimatedLoss),
-          "Entry price: " + money.format(r.entry),
-          "Stop-loss price: " + money.format(r.stop),
-          "",
-          r.limitText,
-          "",
-          "For informational and educational purposes only. Not investment advice."
-        ].join("\n");
-      }
-
-      function render(r) {
-        document.getElementById("shares").textContent = whole.format(r.shares);
-        document.getElementById("riskBudget").textContent = money.format(r.riskBudget);
-        document.getElementById("estimatedLoss").textContent = money.format(r.estimatedLoss);
-        document.getElementById("positionCost").textContent = money.format(r.positionCost);
-        document.getElementById("riskPerShare").textContent = money.format(r.riskPerShare);
-        document.getElementById("limitNote").textContent = r.limitText;
-
-        var leftover = Math.max(0, r.riskBudget - r.estimatedLoss);
-        var positionPercent = (r.positionCost / r.account) * 100;
-        var direction = r.stop < r.entry ? "below" : "above";
-        var explanation = document.getElementById("explanation");
-        explanation.innerHTML = "";
-
-        var first = document.createElement("p");
-        first.textContent = "You set aside " + money.format(r.riskBudget) + " as the most you want to lose. Your stop is " + money.format(r.riskPerShare) + " per share " + direction + " your entry, so " + whole.format(r.shares) + " shares would put about " + money.format(r.estimatedLoss) + " at risk if the stop fills at the exact price.";
-        explanation.appendChild(first);
-
-        var second = document.createElement("p");
-        second.textContent = "The position would cost " + money.format(r.positionCost) + ", or " + positionPercent.toFixed(1) + "% of the account. Rounding to whole shares leaves " + money.format(leftover) + " of the risk budget unused.";
-        explanation.appendChild(second);
-
-        var formula = document.createElement("div");
-        formula.className = "formula";
-        formula.textContent = money.format(r.riskBudget) + " ÷ " + money.format(r.riskPerShare) + " = " + (r.riskBudget / r.riskPerShare).toFixed(2) + " shares → " + whole.format(r.shares) + " whole shares";
-        explanation.appendChild(formula);
-
-        emptyEl.style.display = "none";
-        resultsEl.classList.add("show");
-        copyStatus.textContent = "";
-      }
-
-      form.addEventListener("submit", function (event) {
-        event.preventDefault();
-        clearError();
-
-        var account = valueOf(accountEl);
-        var riskPercent = valueOf(riskEl);
-        var entry = valueOf(entryEl);
-        var stop = valueOf(stopEl);
-        var missing = [];
-        if (!Number.isFinite(account) || account <= 0) missing.push(accountEl);
-        if (!Number.isFinite(riskPercent) || riskPercent <= 0) missing.push(riskEl);
-        if (!Number.isFinite(entry) || entry <= 0) missing.push(entryEl);
-        if (!Number.isFinite(stop) || stop < 0) missing.push(stopEl);
-
-        if (missing.length) {
-          showError("Enter a valid positive number in every field. The stop-loss price may be zero.", missing);
-          return;
-        }
-        if (riskPercent > 100) {
-          showError("Risk per trade cannot be more than 100% of the account.", [riskEl]);
-          return;
-        }
-        if (entry === stop) {
-          showError("Entry and stop-loss prices must be different so there is a measurable risk per share.", [entryEl, stopEl]);
-          return;
-        }
-
-        var riskBudget = account * (riskPercent / 100);
-        var riskPerShare = Math.abs(entry - stop);
-        var byRisk = Math.floor(riskBudget / riskPerShare);
-        var byCash = Math.floor(account / entry);
-        var shares = Math.min(byRisk, byCash);
-
-        if (shares < 1) {
-          showError("These inputs allow less than one whole share. Increase the risk budget or account size, or reduce the distance between entry and stop.", []);
-          return;
-        }
-
-        var cashLimited = byCash < byRisk;
-        lastResult = {
-          account: account,
-          riskPercent: riskPercent,
-          entry: entry,
-          stop: stop,
-          riskBudget: riskBudget,
-          riskPerShare: riskPerShare,
-          shares: shares,
-          estimatedLoss: shares * riskPerShare,
-          positionCost: shares * entry,
-          limitText: cashLimited
-            ? "Available cash sets the limit; the risk formula alone would allow " + whole.format(byRisk) + " shares."
-            : "Your risk budget sets the limit; the result is rounded down to whole shares."
-        };
-        render(lastResult);
-      });
-
-      [accountEl, riskEl, entryEl, stopEl].forEach(function (el) {
-        el.addEventListener("input", function () {
-          if (errorEl.classList.contains("show")) clearError();
-        });
-      });
-
-      document.getElementById("email").addEventListener("click", function (event) {
-        if (!lastResult) {
-          event.preventDefault();
-          return;
-        }
-        var subject = encodeURIComponent("My position size calculation");
-        var body = encodeURIComponent(buildText(lastResult));
-        this.setAttribute("href", "mail"+"to:?subject=" + subject + "&body=" + body);
-      });
-
-      document.getElementById("copy").addEventListener("click", function () {
-        if (!lastResult) return;
-        var text = buildText(lastResult);
-
-        function success() {
-          copyStatus.textContent = "Results copied.";
-          window.setTimeout(function () { copyStatus.textContent = ""; }, 2600);
-        }
-        function fallback() {
-          var area = document.createElement("textarea");
-          area.value = text;
-          area.setAttribute("readonly", "");
-          area.style.position = "fixed";
-          area.style.opacity = "0";
-          document.body.appendChild(area);
-          area.select();
-          try {
-            if (document.execCommand("copy")) success();
-            else copyStatus.textContent = "Copy failed. Select the results manually.";
-          } catch (err) {
-            copyStatus.textContent = "Copy failed. Select the results manually.";
-          }
-          document.body.removeChild(area);
-        }
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(success).catch(fallback);
-        } else {
-          fallback();
-        }
-      });
-    })();
-  </script>
-<p class="hs-reviewed" style="text-align:center;color:#8a93a3;font-size:.75rem;margin:16px auto 0;max-width:640px;padding:0 16px;">Last reviewed: October 2026.</p>
-<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff5d2a}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff5d2a}.hs-next a span.arr{color:#ff5d2a;margin-right:6px}</style>
-<div class="hs-next"><h3>What's next?</h3><ul><li><a href="/money/investing/"><span class="arr">→</span>More Investing calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div>
-<div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-<script src="/money/recent-tools.js" defer></script>
-<script src="/money/share-result.js" defer></script>
-</body>
-</html>
+<p>Set a loss limit before the trade. Get a whole-share amount that stays within your risk budget and available cash.</p>
+</header>
+<main class="workspace">
+<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch=""><div aria-label="Page theme" class="hs-theme-seg" role="group"><button aria-pressed="false" data-theme-choice="system" type="button">System</button><button aria-pressed="false" data-theme-choice="light" type="button">Light</button><button aria-pressed="true" data-theme-choice="dark" type="button">Dark</button></div></div></div>
+<section aria-labelledby="inputs-title" class="panel input-panel">
+<div class="panel-head">
+<h2 id="inputs-title">Trade details</h2>
+<span class="step">01 / INPUTS</span>
+</div>
+<form id="calculator" novalidate="">
+<div class="field-grid">
+<div class="field">
+<label for="account">Account size</label>
+<div class="input-shell">
+<span class="prefix">$</span>
+<input autocomplete="off" id="account" inputmode="decimal" min="0.01" name="account" placeholder="25,000" step="0.01" type="number"/>
+</div>
+<span class="hint">Cash available for this account.</span>
+</div>
+<div class="field">
+<label for="riskPercent">Risk per trade</label>
+<div class="input-shell">
+<input autocomplete="off" id="riskPercent" inputmode="decimal" max="100" min="0.01" name="riskPercent" placeholder="1" step="0.01" type="number"/>
+<span class="suffix">%</span>
+</div>
+<span class="hint">The most you are willing to lose.</span>
+</div>
+<div class="field">
+<label for="entry">Entry price</label>
+<div class="input-shell">
+<span class="prefix">$</span>
+<input autocomplete="off" id="entry" inputmode="decimal" min="0.01" name="entry" placeholder="50.00" step="0.01" type="number"/>
+</div>
+<span class="hint">The planned price per share.</span>
+</div>
+<div class="field">
+<label for="stop">Stop-loss price</label>
+<div class="input-shell">
+<span class="prefix">$</span>
+<input autocomplete="off" id="stop" inputmode="decimal" min="0" name="stop" placeholder="47.50" step="0.01" type="number"/>
+</div>
+<span class="hint">Where you plan to exit if the trade moves against you.</span>
+</div>
+</div>
+<div class="error" id="error" role="alert"></div>
+<button class="calculate" type="submit">Calculate position size</button>
+</form>
+</section>
+<section aria-labelledby="results-title" aria-live="polite" class="panel result-panel">
+<div class="panel-head">
+<h2 id="results-title">Your position</h2>
+<span class="step">02 / RESULT</span>
+</div>
+<div class="empty-state" id="empty">
+<div class="empty-rule"></div>
+<strong>Your share count will appear here.</strong>
+<span>Enter all four values, then calculate. The result uses whole shares and assumes no borrowed money.</span>
+</div>
+<div class="results" id="results">
+<div class="hero-result">
+<div class="hero-label">Maximum position</div>
+<div class="hero-number"><span id="shares">0</span> <span class="unit">shares</span></div>
+<p class="limit-note" id="limitNote"></p>
+</div>
+<div class="stats">
+<div class="stat">
+<div class="stat-name">Risk budget</div>
+<div class="stat-value risk" id="riskBudget">$0.00</div>
+</div>
+<div class="stat">
+<div class="stat-name">Estimated loss at stop</div>
+<div class="stat-value safe" id="estimatedLoss">$0.00</div>
+</div>
+<div class="stat">
+<div class="stat-name">Position cost</div>
+<div class="stat-value" id="positionCost">$0.00</div>
+</div>
+<div class="stat">
+<div class="stat-name">Risk per share</div>
+<div class="stat-value" id="riskPerShare">$0.00</div>
+</div>
+</div>
+<div class="actions">
+<a class="action email" href="#" id="email" role="button">Email my results</a>
+<button class="action" id="copy" type="button">Copy results</button>
+</div>
+<div class="copy-status" id="copyStatus" role="status"></div>
+<details>
+<summary>Explain these results</summary>
+<div class="explanation" id="explanation"></div>
+</details>
+</div>
+</section>
+</main>
+<section aria-label="Method and limitations" class="method">
+<div>
+<h2>How it works</h2>
+<p>Risk budget = account size × risk percentage. Risk per share = the distance between the entry and stop prices. The calculator divides the budget by that distance, rounds down to a whole share, and caps the result at what the account can buy without borrowing.</p>
+</div>
+<div>
+<h2>Know the limits</h2>
+<ul>
+<li>Real losses can be larger if price gaps past your stop.</li>
+<li>Fees, taxes, slippage, and existing positions are not included.</li>
+<li class="disclaimer">For informational and educational purposes only. This is not investment advice or a recommendation to trade.</li>
+</ul>
+</div>
+</section>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Last reviewed: October 2026.</span><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>What's next?</span></h3><div class="hs-list"><ul><li><a href="/money/investing/"><span class="arr">→</span>More Investing calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n19:\"ViewportBoundary\"\n1a:I[97367,[\"$2\"],\"$19\"]\n1c:\"MetadataBoundary\"\n1d:I[97367,[\"$2\"],\"$1c\"]\n1e:\"$Sreact.suspense\"\n20:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n16:X\n17:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":\"$L18\",\"p\":false,\"v\":null}}]]\n15:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"position-size-calculator\",\"s\":[\"decide\",\"guides\"]},\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$16\"},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"position-size-calculator\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1a\",null,{\"children\":\"$L1b\"}],[\"$\",\"$L1d\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L1f\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$20\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"22:I[97367,[\"$2\"],\"OutletBoundary\"]\n16:C\n18:[\"$\",\"$1\",\"c\",{\"children\":[\"$L21\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L22\",null,{\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@23\"}]}]]}]\n"])</script><script>self.__next_f.push([1,"24:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}25:T1cbc,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#0B1320;--muted:#5F636A;--faint:#82868A;--paper:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--line:#D9D5CC;--field:#FAF8F4;--blue:#0D7A6E;--blue-soft:#D9F2EE;--orange:#C44820;--green:#147C36;--green-soft:#E1F4E6;--red:#BD3941;--red-soft:#FAE7E8;--focus:#0A665C;--shadow:0 22px 64px rgba(11, 19, 32,.12) }\n  .mdp .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }\n  .mdp .home-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: max(12px, env(safe-area-inset-top)); color: var(--muted); font-size: .9rem; font-weight: 700; text-decoration: none; text-underline-offset: 4px; }\n  .mdp .home-link:hover { color: var(--orange); text-decoration: underline; }\n  .mdp .home-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp .workspace { display: grid; grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr); gap: 24px; padding: 28px 0 54px; align-items: start; }\n  .mdp .panel { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }\n  .mdp .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 21px 24px 18px; border-bottom: 1px solid var(--line); }\n  .mdp h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.01em; }\n  .mdp .step { color: var(--faint); font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: .73rem; font-weight: 600; }\n  .mdp form { padding: 24px; }\n  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }\n  .mdp .field { min-width: 0; }\n  .mdp label { display: block; margin-bottom: 8px; font-size: .9rem; font-weight: 700; }\n  .mdp .input-shell { position: relative; }\n  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: .9rem; pointer-events: none; }\n  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: .9rem; pointer-events: none; }\n  .mdp .prefix { left: 14px; }\n  .mdp .suffix { right: 14px; }\n  .mdp input:hover { border-color: var(--blue); }\n  .mdp input[aria-invalid=\"true\"] { border-color: var(--red); background: var(--red-soft); }\n  .mdp .hint { display: block; min-height: 2.6em; margin-top: 7px; color: var(--faint); font-size: .76rem; line-height: 1.35; }\n  .mdp .error { display: none; margin: 20px 0 0; padding: 12px 14px; background: var(--red-soft); color: var(--red); border-radius: 4px; font-size: .87rem; font-weight: 700; }\n  .mdp .error.show { display: block; }\n  .mdp .calculate { width: 100%; min-height: 54px; margin-top: 22px; border: 0; border-radius: 4px; background: var(--ink); color: var(--paper); font-weight: 800; cursor: pointer; }\n  .mdp .calculate:hover { background: var(--blue); color: #fff; }\n  .mdp .result-panel { position: sticky; top: 16px; overflow: hidden; }\n  .mdp .empty-state { padding: 64px 28px 70px; text-align: center; }\n  .mdp .empty-rule { width: 52px; height: 5px; margin: 0 auto 20px; background: var(--orange); }\n  .mdp .empty-state strong { display: block; font-size: 1.08rem; }\n  .mdp .empty-state span { display: block; max-width: 360px; margin: 8px auto 0; color: var(--muted); font-size: .9rem; }\n  .mdp .results { display: none; }\n  .mdp .results.show { display: block; }\n  .mdp .hero-result { padding: 27px 24px 24px; background: var(--blue-soft); border-bottom: 1px solid var(--line); }\n  .mdp .hero-label { color: var(--muted); font-size: .78rem; font-weight: 700; }\n  .mdp .hero-number { margin-top: 2px; font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: clamp(2.7rem, 7vw, 4.35rem); font-weight: 600; line-height: 1; letter-spacing: -.055em; }\n  .mdp .hero-number .unit { font-family: \"Public Sans\", sans-serif; font-size: .25em; letter-spacing: 0; text-transform: uppercase; }\n  .mdp .limit-note { margin: 13px 0 0; color: var(--muted); font-size: .83rem; }\n  .mdp .stats { display: grid; grid-template-columns: 1fr 1fr; }\n  .mdp .stat { min-width: 0; padding: 19px 24px; border-bottom: 1px solid var(--line); }\n  .mdp .stat:nth-child(odd) { border-right: 1px solid var(--line); }\n  .mdp .stat-name { color: var(--faint); font-size: .74rem; font-weight: 700; }\n  .mdp .stat-value { margin-top: 5px; font-family: \"IBM Plex Mono\", monospace; font-size: 1.08rem; font-weight: 600; overflow-wrap: anywhere; }\n  .mdp .stat-value.risk { color: var(--red); }\n  .mdp .stat-value.safe { color: var(--green); }\n  .mdp .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 20px 24px 12px; }\n  .mdp .action { display: inline-flex; align-items: center; justify-content: center; min-height: 47px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); color: var(--ink); font-weight: 800; text-decoration: none; cursor: pointer; }\n  .mdp .action:hover { border-color: var(--blue); }\n  .mdp .action.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }\n  .mdp .action.email:hover { filter: brightness(1.08); }\n  .mdp .copy-status { min-height: 22px; margin: 0 24px 8px; color: var(--green); font-size: .78rem; font-weight: 700; text-align: center; }\n  .mdp details { margin: 0 24px 22px; border-top: 1px solid var(--line); }\n  .mdp summary { padding: 17px 0; font-weight: 800; cursor: pointer; }\n  .mdp .explanation { padding: 0 0 4px; color: var(--muted); font-size: .9rem; }\n  .mdp .explanation p { margin: 0 0 12px; }\n  .mdp .formula { padding: 12px 14px; background: var(--surface-2); color: var(--ink); border-radius: 4px; font-family: \"IBM Plex Mono\", monospace; font-size: .78rem; line-height: 1.6; overflow-wrap: anywhere; }\n  .mdp .method { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 28px 0 74px; border-top: 1px solid var(--line); }\n  .mdp .method h2 { margin-bottom: 10px; }\n  .mdp .method p { margin: 0; color: var(--muted); font-size: .86rem; }\n  .mdp .method ul { margin: 0; color: var(--muted); font-size: .86rem; }\n  .mdp .method ul { padding-left: 1.1rem; }\n  .mdp .method li + li { margin-top: 6px; }\n  .mdp .disclaimer { font-size: .78rem !important; color: var(--faint) !important; }\n@media (max-width: 760px) {\n  .mdp .wrap { width: min(100% - 28px, 680px); }\n  .mdp .workspace { grid-template-columns: 1fr; padding-top: 18px; }\n  .mdp .result-panel { position: static; }\n  .mdp .field-grid { grid-template-columns: 1fr; gap: 16px; }\n  .mdp .hint { min-height: 0; }\n  .mdp .method { grid-template-columns: 1fr; padding-bottom: 42px; }\n}\n@media (max-width: 430px) {\n  .mdp .panel-head { padding-left: 18px; padding-right: 18px; }\n  .mdp form { padding-left: 18px; padding-right: 18px; }\n  .mdp .hero-result { padding-left: 18px; padding-right: 18px; }\n  .mdp .stat { padding: 17px 18px; }\n  .mdp .stats { grid-template-columns: 1fr; }\n  .mdp .stat:nth-child(odd) { border-right: 0; }\n  .mdp .actions { grid-template-columns: 1fr; padding-left: 18px; padding-right: 18px; }\n  .mdp details { margin-left: 18px; margin-right: 18px; }\n}"])</script><script>self.__next_f.push([1,"21:[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Position Size Calculator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/position-size-calculator/\\\",\\\"description\\\":\\\"How many shares fit your risk?. Free position size calculator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$24\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$25\"}}],\"$L26\",\"$L27\"]}]\n"])</script><script>self.__next_f.push([1,"28:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n2f:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n29:T131a,"])</script><script>self.__next_f.push([1,"\u003cdiv class=\"wrap\"\u003e\n\u003ca aria-label=\"Back to Honed Money\" class=\"home-link\" href=\"/money/\"\u003e← Honed Money\u003c/a\u003e\n\u003cheader class=\"intro\"\u003e\n\n\u003cdiv class=\"hs-hero\"\u003e\n\u003cimg alt=\"\" aria-hidden=\"true\" src=\"/money/images/investing.webp\"/\u003e\n\u003cdiv class=\"shade\"\u003e\u003c/div\u003e\n\u003ch1 class=\"hs-hero-title\"\u003ePosition Size Calculator\u003c/h1\u003e\n\u003c/div\u003e\n\u003cp\u003eSet a loss limit before the trade. Get a whole-share amount that stays within your risk budget and available cash.\u003c/p\u003e\n\u003c/header\u003e\n\u003cmain class=\"workspace\"\u003e\n\u003cdiv class=\"hs-theme-row\"\u003e\u003cdiv class=\"hs-theme-switch\" data-hs-theme-switch=\"\"\u003e\u003cdiv aria-label=\"Page theme\" class=\"hs-theme-seg\" role=\"group\"\u003e\u003cbutton aria-pressed=\"false\" data-theme-choice=\"system\" type=\"button\"\u003eSystem\u003c/button\u003e\u003cbutton aria-pressed=\"false\" data-theme-choice=\"light\" type=\"button\"\u003eLight\u003c/button\u003e\u003cbutton aria-pressed=\"true\" data-theme-choice=\"dark\" type=\"button\"\u003eDark\u003c/button\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003csection aria-labelledby=\"inputs-title\" class=\"panel input-panel\"\u003e\n\u003cdiv class=\"panel-head\"\u003e\n\u003ch2 id=\"inputs-title\"\u003eTrade details\u003c/h2\u003e\n\u003cspan class=\"step\"\u003e01 / INPUTS\u003c/span\u003e\n\u003c/div\u003e\n\u003cform id=\"calculator\" novalidate=\"\"\u003e\n\u003cdiv class=\"field-grid\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"account\"\u003eAccount size\u003c/label\u003e\n\u003cdiv class=\"input-shell\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" id=\"account\" inputmode=\"decimal\" min=\"0.01\" name=\"account\" placeholder=\"25,000\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eCash available for this account.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"riskPercent\"\u003eRisk per trade\u003c/label\u003e\n\u003cdiv class=\"input-shell\"\u003e\n\u003cinput autocomplete=\"off\" id=\"riskPercent\" inputmode=\"decimal\" max=\"100\" min=\"0.01\" name=\"riskPercent\" placeholder=\"1\" step=\"0.01\" type=\"number\"/\u003e\n\u003cspan class=\"suffix\"\u003e%\u003c/span\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eThe most you are willing to lose.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"entry\"\u003eEntry price\u003c/label\u003e\n\u003cdiv class=\"input-shell\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" id=\"entry\" inputmode=\"decimal\" min=\"0.01\" name=\"entry\" placeholder=\"50.00\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eThe planned price per share.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"stop\"\u003eStop-loss price\u003c/label\u003e\n\u003cdiv class=\"input-shell\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" id=\"stop\" inputmode=\"decimal\" min=\"0\" name=\"stop\" placeholder=\"47.50\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eWhere you plan to exit if the trade moves against you.\u003c/span\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"error\" id=\"error\" role=\"alert\"\u003e\u003c/div\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eCalculate position size\u003c/button\u003e\n\u003c/form\u003e\n\u003c/section\u003e\n\u003csection aria-labelledby=\"results-title\" aria-live=\"polite\" class=\"panel result-panel\"\u003e\n\u003cdiv class=\"panel-head\"\u003e\n\u003ch2 id=\"results-title\"\u003eYour position\u003c/h2\u003e\n\u003cspan class=\"step\"\u003e02 / RESULT\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"empty-state\" id=\"empty\"\u003e\n\u003cdiv class=\"empty-rule\"\u003e\u003c/div\u003e\n\u003cstrong\u003eYour share count will appear here.\u003c/strong\u003e\n\u003cspan\u003eEnter all four values, then calculate. The result uses whole shares and assumes no borrowed money.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"results\" id=\"results\"\u003e\n\u003cdiv class=\"hero-result\"\u003e\n\u003cdiv class=\"hero-label\"\u003eMaximum position\u003c/div\u003e\n\u003cdiv class=\"hero-number\"\u003e\u003cspan id=\"shares\"\u003e0\u003c/span\u003e \u003cspan class=\"unit\"\u003eshares\u003c/span\u003e\u003c/div\u003e\n\u003cp class=\"limit-note\" id=\"limitNote\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"stats\"\u003e\n\u003cdiv class=\"stat\"\u003e\n\u003cdiv class=\"stat-name\"\u003eRisk budget\u003c/div\u003e\n\u003cdiv class=\"stat-value risk\" id=\"riskBudget\"\u003e$0.00\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"stat\"\u003e\n\u003cdiv class=\"stat-name\"\u003eEstimated loss at stop\u003c/div\u003e\n\u003cdiv class=\"stat-value safe\" id=\"estimatedLoss\"\u003e$0.00\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"stat\"\u003e\n\u003cdiv class=\"stat-name\"\u003ePosition cost\u003c/div\u003e\n\u003cdiv class=\"stat-value\" id=\"positionCost\"\u003e$0.00\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"stat\"\u003e\n\u003cdiv class=\"stat-name\"\u003eRisk per share\u003c/div\u003e\n\u003cdiv class=\"stat-value\" id=\"riskPerShare\"\u003e$0.00\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"actions\"\u003e\n\u003ca class=\"action email\" href=\"#\" id=\"email\" role=\"button\"\u003eEmail my results\u003c/a\u003e\n\u003cbutton class=\"action\" id=\"copy\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003c/div\u003e\n\u003cdiv class=\"copy-status\" id=\"copyStatus\" role=\"status\"\u003e\u003c/div\u003e\n\u003cdetails\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explanation\" id=\"explanation\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/main\u003e\n\u003csection aria-label=\"Method and limitations\" class=\"method\"\u003e\n\u003cdiv\u003e\n\u003ch2\u003eHow it works\u003c/h2\u003e\n\u003cp\u003eRisk budget = account size × risk percentage. Risk per share = the distance between the entry and stop prices. The calculator divides the budget by that distance, rounds down to a whole share, and caps the result at what the account can buy without borrowing.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv\u003e\n\u003ch2\u003eKnow the limits\u003c/h2\u003e\n\u003cul\u003e\n\u003cli\u003eReal losses can be larger if price gaps past your stop.\u003c/li\u003e\n\u003cli\u003eFees, taxes, slippage, and existing positions are not included.\u003c/li\u003e\n\u003cli class=\"disclaimer\"\u003eFor informational and educational purposes only. This is not investment advice or a recommendation to trade.\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e"])</script><script>self.__next_f.push([1,"26:[\"$\",\"$L28\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,null,null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$29\"}}],\"$L2a\",\"$L2b\",\"$L2c\",\"$L2d\"]}]]}],\"$L2e\"]}]\n30:T131a,"])</script><script>self.__next_f.push([1,"\u003cdiv class=\"wrap\"\u003e\n\u003ca aria-label=\"Back to Honed Money\" class=\"home-link\" href=\"/money/\"\u003e← Honed Money\u003c/a\u003e\n\u003cheader class=\"intro\"\u003e\n\n\u003cdiv class=\"hs-hero\"\u003e\n\u003cimg alt=\"\" aria-hidden=\"true\" src=\"/money/images/investing.webp\"/\u003e\n\u003cdiv class=\"shade\"\u003e\u003c/div\u003e\n\u003ch1 class=\"hs-hero-title\"\u003ePosition Size Calculator\u003c/h1\u003e\n\u003c/div\u003e\n\u003cp\u003eSet a loss limit before the trade. Get a whole-share amount that stays within your risk budget and available cash.\u003c/p\u003e\n\u003c/header\u003e\n\u003cmain class=\"workspace\"\u003e\n\u003cdiv class=\"hs-theme-row\"\u003e\u003cdiv class=\"hs-theme-switch\" data-hs-theme-switch=\"\"\u003e\u003cdiv aria-label=\"Page theme\" class=\"hs-theme-seg\" role=\"group\"\u003e\u003cbutton aria-pressed=\"false\" data-theme-choice=\"system\" type=\"button\"\u003eSystem\u003c/button\u003e\u003cbutton aria-pressed=\"false\" data-theme-choice=\"light\" type=\"button\"\u003eLight\u003c/button\u003e\u003cbutton aria-pressed=\"true\" data-theme-choice=\"dark\" type=\"button\"\u003eDark\u003c/button\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003csection aria-labelledby=\"inputs-title\" class=\"panel input-panel\"\u003e\n\u003cdiv class=\"panel-head\"\u003e\n\u003ch2 id=\"inputs-title\"\u003eTrade details\u003c/h2\u003e\n\u003cspan class=\"step\"\u003e01 / INPUTS\u003c/span\u003e\n\u003c/div\u003e\n\u003cform id=\"calculator\" novalidate=\"\"\u003e\n\u003cdiv class=\"field-grid\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"account\"\u003eAccount size\u003c/label\u003e\n\u003cdiv class=\"input-shell\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" id=\"account\" inputmode=\"decimal\" min=\"0.01\" name=\"account\" placeholder=\"25,000\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eCash available for this account.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"riskPercent\"\u003eRisk per trade\u003c/label\u003e\n\u003cdiv class=\"input-shell\"\u003e\n\u003cinput autocomplete=\"off\" id=\"riskPercent\" inputmode=\"decimal\" max=\"100\" min=\"0.01\" name=\"riskPercent\" placeholder=\"1\" step=\"0.01\" type=\"number\"/\u003e\n\u003cspan class=\"suffix\"\u003e%\u003c/span\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eThe most you are willing to lose.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"entry\"\u003eEntry price\u003c/label\u003e\n\u003cdiv class=\"input-shell\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" id=\"entry\" inputmode=\"decimal\" min=\"0.01\" name=\"entry\" placeholder=\"50.00\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eThe planned price per share.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"stop\"\u003eStop-loss price\u003c/label\u003e\n\u003cdiv class=\"input-shell\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" id=\"stop\" inputmode=\"decimal\" min=\"0\" name=\"stop\" placeholder=\"47.50\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eWhere you plan to exit if the trade moves against you.\u003c/span\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"error\" id=\"error\" role=\"alert\"\u003e\u003c/div\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eCalculate position size\u003c/button\u003e\n\u003c/form\u003e\n\u003c/section\u003e\n\u003csection aria-labelledby=\"results-title\" aria-live=\"polite\" class=\"panel result-panel\"\u003e\n\u003cdiv class=\"panel-head\"\u003e\n\u003ch2 id=\"results-title\"\u003eYour position\u003c/h2\u003e\n\u003cspan class=\"step\"\u003e02 / RESULT\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"empty-state\" id=\"empty\"\u003e\n\u003cdiv class=\"empty-rule\"\u003e\u003c/div\u003e\n\u003cstrong\u003eYour share count will appear here.\u003c/strong\u003e\n\u003cspan\u003eEnter all four values, then calculate. The result uses whole shares and assumes no borrowed money.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"results\" id=\"results\"\u003e\n\u003cdiv class=\"hero-result\"\u003e\n\u003cdiv class=\"hero-label\"\u003eMaximum position\u003c/div\u003e\n\u003cdiv class=\"hero-number\"\u003e\u003cspan id=\"shares\"\u003e0\u003c/span\u003e \u003cspan class=\"unit\"\u003eshares\u003c/span\u003e\u003c/div\u003e\n\u003cp class=\"limit-note\" id=\"limitNote\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"stats\"\u003e\n\u003cdiv class=\"stat\"\u003e\n\u003cdiv class=\"stat-name\"\u003eRisk budget\u003c/div\u003e\n\u003cdiv class=\"stat-value risk\" id=\"riskBudget\"\u003e$0.00\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"stat\"\u003e\n\u003cdiv class=\"stat-name\"\u003eEstimated loss at stop\u003c/div\u003e\n\u003cdiv class=\"stat-value safe\" id=\"estimatedLoss\"\u003e$0.00\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"stat\"\u003e\n\u003cdiv class=\"stat-name\"\u003ePosition cost\u003c/div\u003e\n\u003cdiv class=\"stat-value\" id=\"positionCost\"\u003e$0.00\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"stat\"\u003e\n\u003cdiv class=\"stat-name\"\u003eRisk per share\u003c/div\u003e\n\u003cdiv class=\"stat-value\" id=\"riskPerShare\"\u003e$0.00\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"actions\"\u003e\n\u003ca class=\"action email\" href=\"#\" id=\"email\" role=\"button\"\u003eEmail my results\u003c/a\u003e\n\u003cbutton class=\"action\" id=\"copy\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003c/div\u003e\n\u003cdiv class=\"copy-status\" id=\"copyStatus\" role=\"status\"\u003e\u003c/div\u003e\n\u003cdetails\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explanation\" id=\"explanation\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/main\u003e\n\u003csection aria-label=\"Method and limitations\" class=\"method\"\u003e\n\u003cdiv\u003e\n\u003ch2\u003eHow it works\u003c/h2\u003e\n\u003cp\u003eRisk budget = account size × risk percentage. Risk per share = the distance between the entry and stop prices. The calculator divides the budget by that distance, rounds down to a whole share, and caps the result at what the account can buy without borrowing.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv\u003e\n\u003ch2\u003eKnow the limits\u003c/h2\u003e\n\u003cul\u003e\n\u003cli\u003eReal losses can be larger if price gaps past your stop.\u003c/li\u003e\n\u003cli\u003eFees, taxes, slippage, and existing positions are not included.\u003c/li\u003e\n\u003cli class=\"disclaimer\"\u003eFor informational and educational purposes only. This is not investment advice or a recommendation to trade.\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e"])</script><script>self.__next_f.push([1,"31:T209e,"])</script><script>self.__next_f.push([1,"\n    (function () {\n      \"use strict\";\n\n      var form = document.getElementById(\"calculator\");\n      var accountEl = document.getElementById(\"account\");\n      var riskEl = document.getElementById(\"riskPercent\");\n      var entryEl = document.getElementById(\"entry\");\n      var stopEl = document.getElementById(\"stop\");\n      var errorEl = document.getElementById(\"error\");\n      var emptyEl = document.getElementById(\"empty\");\n      var resultsEl = document.getElementById(\"results\");\n      var copyStatus = document.getElementById(\"copyStatus\");\n      var lastResult = null;\n\n      var money = new Intl.NumberFormat(\"en-US\", {\n        style: \"currency\",\n        currency: \"USD\",\n        minimumFractionDigits: 2,\n        maximumFractionDigits: 2\n      });\n      var whole = new Intl.NumberFormat(\"en-US\", { maximumFractionDigits: 0 });\n\n      function valueOf(el) {\n        return Number(el.value);\n      }\n\n      function markInvalid(elements) {\n        [accountEl, riskEl, entryEl, stopEl].forEach(function (el) {\n          el.setAttribute(\"aria-invalid\", elements.indexOf(el) !== -1 ? \"true\" : \"false\");\n        });\n      }\n\n      function showError(message, elements) {\n        errorEl.textContent = message;\n        errorEl.classList.add(\"show\");\n        markInvalid(elements || []);\n        resultsEl.classList.remove(\"show\");\n        emptyEl.style.display = \"block\";\n      }\n\n      function clearError() {\n        errorEl.textContent = \"\";\n        errorEl.classList.remove(\"show\");\n        markInvalid([]);\n      }\n\n      function buildText(r) {\n        return [\n          \"Position Size Calculator results\",\n          \"\",\n          \"Maximum position: \" + whole.format(r.shares) + \" shares\",\n          \"Position cost: \" + money.format(r.positionCost),\n          \"Risk budget: \" + money.format(r.riskBudget),\n          \"Risk per share: \" + money.format(r.riskPerShare),\n          \"Estimated loss at stop: \" + money.format(r.estimatedLoss),\n          \"Entry price: \" + money.format(r.entry),\n          \"Stop-loss price: \" + money.format(r.stop),\n          \"\",\n          r.limitText,\n          \"\",\n          \"For informational and educational purposes only. Not investment advice.\"\n        ].join(\"\\n\");\n      }\n\n      function render(r) {\n        document.getElementById(\"shares\").textContent = whole.format(r.shares);\n        document.getElementById(\"riskBudget\").textContent = money.format(r.riskBudget);\n        document.getElementById(\"estimatedLoss\").textContent = money.format(r.estimatedLoss);\n        document.getElementById(\"positionCost\").textContent = money.format(r.positionCost);\n        document.getElementById(\"riskPerShare\").textContent = money.format(r.riskPerShare);\n        document.getElementById(\"limitNote\").textContent = r.limitText;\n\n        var leftover = Math.max(0, r.riskBudget - r.estimatedLoss);\n        var positionPercent = (r.positionCost / r.account) * 100;\n        var direction = r.stop \u003c r.entry ? \"below\" : \"above\";\n        var explanation = document.getElementById(\"explanation\");\n        explanation.innerHTML = \"\";\n\n        var first = document.createElement(\"p\");\n        first.textContent = \"You set aside \" + money.format(r.riskBudget) + \" as the most you want to lose. Your stop is \" + money.format(r.riskPerShare) + \" per share \" + direction + \" your entry, so \" + whole.format(r.shares) + \" shares would put about \" + money.format(r.estimatedLoss) + \" at risk if the stop fills at the exact price.\";\n        explanation.appendChild(first);\n\n        var second = document.createElement(\"p\");\n        second.textContent = \"The position would cost \" + money.format(r.positionCost) + \", or \" + positionPercent.toFixed(1) + \"% of the account. Rounding to whole shares leaves \" + money.format(leftover) + \" of the risk budget unused.\";\n        explanation.appendChild(second);\n\n        var formula = document.createElement(\"div\");\n        formula.className = \"formula\";\n        formula.textContent = money.format(r.riskBudget) + \" ÷ \" + money.format(r.riskPerShare) + \" = \" + (r.riskBudget / r.riskPerShare).toFixed(2) + \" shares → \" + whole.format(r.shares) + \" whole shares\";\n        explanation.appendChild(formula);\n\n        emptyEl.style.display = \"none\";\n        resultsEl.classList.add(\"show\");\n        copyStatus.textContent = \"\";\n      }\n\n      form.addEventListener(\"submit\", function (event) {\n        event.preventDefault();\n        clearError();\n\n        var account = valueOf(accountEl);\n        var riskPercent = valueOf(riskEl);\n        var entry = valueOf(entryEl);\n        var stop = valueOf(stopEl);\n        var missing = [];\n        if (!Number.isFinite(account) || account \u003c= 0) missing.push(accountEl);\n        if (!Number.isFinite(riskPercent) || riskPercent \u003c= 0) missing.push(riskEl);\n        if (!Number.isFinite(entry) || entry \u003c= 0) missing.push(entryEl);\n        if (!Number.isFinite(stop) || stop \u003c 0) missing.push(stopEl);\n\n        if (missing.length) {\n          showError(\"Enter a valid positive number in every field. The stop-loss price may be zero.\", missing);\n          return;\n        }\n        if (riskPercent \u003e 100) {\n          showError(\"Risk per trade cannot be more than 100% of the account.\", [riskEl]);\n          return;\n        }\n        if (entry === stop) {\n          showError(\"Entry and stop-loss prices must be different so there is a measurable risk per share.\", [entryEl, stopEl]);\n          return;\n        }\n\n        var riskBudget = account * (riskPercent / 100);\n        var riskPerShare = Math.abs(entry - stop);\n        var byRisk = Math.floor(riskBudget / riskPerShare);\n        var byCash = Math.floor(account / entry);\n        var shares = Math.min(byRisk, byCash);\n\n        if (shares \u003c 1) {\n          showError(\"These inputs allow less than one whole share. Increase the risk budget or account size, or reduce the distance between entry and stop.\", []);\n          return;\n        }\n\n        var cashLimited = byCash \u003c byRisk;\n        lastResult = {\n          account: account,\n          riskPercent: riskPercent,\n          entry: entry,\n          stop: stop,\n          riskBudget: riskBudget,\n          riskPerShare: riskPerShare,\n          shares: shares,\n          estimatedLoss: shares * riskPerShare,\n          positionCost: shares * entry,\n          limitText: cashLimited\n            ? \"Available cash sets the limit; the risk formula alone would allow \" + whole.format(byRisk) + \" shares.\"\n            : \"Your risk budget sets the limit; the result is rounded down to whole shares.\"\n        };\n        render(lastResult);\n      });\n\n      [accountEl, riskEl, entryEl, stopEl].forEach(function (el) {\n        el.addEventListener(\"input\", function () {\n          if (errorEl.classList.contains(\"show\")) clearError();\n        });\n      });\n\n      document.getElementById(\"email\").addEventListener(\"click\", function (event) {\n        if (!lastResult) {\n          event.preventDefault();\n          return;\n        }\n        var subject = encodeURIComponent(\"My position size calculation\");\n        var body = encodeURIComponent(buildText(lastResult));\n        this.setAttribute(\"href\", \"mail\"+\"to:?subject=\" + subject + \"\u0026body=\" + body);\n      });\n\n      document.getElementById(\"copy\").addEventListener(\"click\", function () {\n        if (!lastResult) return;\n        var text = buildText(lastResult);\n\n        function success() {\n          copyStatus.textContent = \"Results copied.\";\n          window.setTimeout(function () { copyStatus.textContent = \"\"; }, 2600);\n        }\n        function fallback() {\n          var area = document.createElement(\"textarea\");\n          area.value = text;\n          area.setAttribute(\"readonly\", \"\");\n          area.style.position = \"fixed\";\n          area.style.opacity = \"0\";\n          document.body.appendChild(area);\n          area.select();\n          try {\n            if (document.execCommand(\"copy\")) success();\n            else copyStatus.textContent = \"Copy failed. Select the results manually.\";\n          } catch (err) {\n            copyStatus.textContent = \"Copy failed. Select the results manually.\";\n          }\n          document.body.removeChild(area);\n        }\n\n        if (navigator.clipboard \u0026\u0026 navigator.clipboard.writeText) {\n          navigator.clipboard.writeText(text).then(success).catch(fallback);\n        } else {\n          fallback();\n        }\n      });\n    })();\n  "])</script><script>self.__next_f.push([1,"32:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}33:T1cbc,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#0B1320;--muted:#5F636A;--faint:#82868A;--paper:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--line:#D9D5CC;--field:#FAF8F4;--blue:#0D7A6E;--blue-soft:#D9F2EE;--orange:#C44820;--green:#147C36;--green-soft:#E1F4E6;--red:#BD3941;--red-soft:#FAE7E8;--focus:#0A665C;--shadow:0 22px 64px rgba(11, 19, 32,.12) }\n  .mdp .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }\n  .mdp .home-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: max(12px, env(safe-area-inset-top)); color: var(--muted); font-size: .9rem; font-weight: 700; text-decoration: none; text-underline-offset: 4px; }\n  .mdp .home-link:hover { color: var(--orange); text-decoration: underline; }\n  .mdp .home-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp .workspace { display: grid; grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr); gap: 24px; padding: 28px 0 54px; align-items: start; }\n  .mdp .panel { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }\n  .mdp .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 21px 24px 18px; border-bottom: 1px solid var(--line); }\n  .mdp h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.01em; }\n  .mdp .step { color: var(--faint); font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: .73rem; font-weight: 600; }\n  .mdp form { padding: 24px; }\n  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }\n  .mdp .field { min-width: 0; }\n  .mdp label { display: block; margin-bottom: 8px; font-size: .9rem; font-weight: 700; }\n  .mdp .input-shell { position: relative; }\n  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: .9rem; pointer-events: none; }\n  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: .9rem; pointer-events: none; }\n  .mdp .prefix { left: 14px; }\n  .mdp .suffix { right: 14px; }\n  .mdp input:hover { border-color: var(--blue); }\n  .mdp input[aria-invalid=\"true\"] { border-color: var(--red); background: var(--red-soft); }\n  .mdp .hint { display: block; min-height: 2.6em; margin-top: 7px; color: var(--faint); font-size: .76rem; line-height: 1.35; }\n  .mdp .error { display: none; margin: 20px 0 0; padding: 12px 14px; background: var(--red-soft); color: var(--red); border-radius: 4px; font-size: .87rem; font-weight: 700; }\n  .mdp .error.show { display: block; }\n  .mdp .calculate { width: 100%; min-height: 54px; margin-top: 22px; border: 0; border-radius: 4px; background: var(--ink); color: var(--paper); font-weight: 800; cursor: pointer; }\n  .mdp .calculate:hover { background: var(--blue); color: #fff; }\n  .mdp .result-panel { position: sticky; top: 16px; overflow: hidden; }\n  .mdp .empty-state { padding: 64px 28px 70px; text-align: center; }\n  .mdp .empty-rule { width: 52px; height: 5px; margin: 0 auto 20px; background: var(--orange); }\n  .mdp .empty-state strong { display: block; font-size: 1.08rem; }\n  .mdp .empty-state span { display: block; max-width: 360px; margin: 8px auto 0; color: var(--muted); font-size: .9rem; }\n  .mdp .results { display: none; }\n  .mdp .results.show { display: block; }\n  .mdp .hero-result { padding: 27px 24px 24px; background: var(--blue-soft); border-bottom: 1px solid var(--line); }\n  .mdp .hero-label { color: var(--muted); font-size: .78rem; font-weight: 700; }\n  .mdp .hero-number { margin-top: 2px; font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: clamp(2.7rem, 7vw, 4.35rem); font-weight: 600; line-height: 1; letter-spacing: -.055em; }\n  .mdp .hero-number .unit { font-family: \"Public Sans\", sans-serif; font-size: .25em; letter-spacing: 0; text-transform: uppercase; }\n  .mdp .limit-note { margin: 13px 0 0; color: var(--muted); font-size: .83rem; }\n  .mdp .stats { display: grid; grid-template-columns: 1fr 1fr; }\n  .mdp .stat { min-width: 0; padding: 19px 24px; border-bottom: 1px solid var(--line); }\n  .mdp .stat:nth-child(odd) { border-right: 1px solid var(--line); }\n  .mdp .stat-name { color: var(--faint); font-size: .74rem; font-weight: 700; }\n  .mdp .stat-value { margin-top: 5px; font-family: \"IBM Plex Mono\", monospace; font-size: 1.08rem; font-weight: 600; overflow-wrap: anywhere; }\n  .mdp .stat-value.risk { color: var(--red); }\n  .mdp .stat-value.safe { color: var(--green); }\n  .mdp .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 20px 24px 12px; }\n  .mdp .action { display: inline-flex; align-items: center; justify-content: center; min-height: 47px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); color: var(--ink); font-weight: 800; text-decoration: none; cursor: pointer; }\n  .mdp .action:hover { border-color: var(--blue); }\n  .mdp .action.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }\n  .mdp .action.email:hover { filter: brightness(1.08); }\n  .mdp .copy-status { min-height: 22px; margin: 0 24px 8px; color: var(--green); font-size: .78rem; font-weight: 700; text-align: center; }\n  .mdp details { margin: 0 24px 22px; border-top: 1px solid var(--line); }\n  .mdp summary { padding: 17px 0; font-weight: 800; cursor: pointer; }\n  .mdp .explanation { padding: 0 0 4px; color: var(--muted); font-size: .9rem; }\n  .mdp .explanation p { margin: 0 0 12px; }\n  .mdp .formula { padding: 12px 14px; background: var(--surface-2); color: var(--ink); border-radius: 4px; font-family: \"IBM Plex Mono\", monospace; font-size: .78rem; line-height: 1.6; overflow-wrap: anywhere; }\n  .mdp .method { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 28px 0 74px; border-top: 1px solid var(--line); }\n  .mdp .method h2 { margin-bottom: 10px; }\n  .mdp .method p { margin: 0; color: var(--muted); font-size: .86rem; }\n  .mdp .method ul { margin: 0; color: var(--muted); font-size: .86rem; }\n  .mdp .method ul { padding-left: 1.1rem; }\n  .mdp .method li + li { margin-top: 6px; }\n  .mdp .disclaimer { font-size: .78rem !important; color: var(--faint) !important; }\n@media (max-width: 760px) {\n  .mdp .wrap { width: min(100% - 28px, 680px); }\n  .mdp .workspace { grid-template-columns: 1fr; padding-top: 18px; }\n  .mdp .result-panel { position: static; }\n  .mdp .field-grid { grid-template-columns: 1fr; gap: 16px; }\n  .mdp .hint { min-height: 0; }\n  .mdp .method { grid-template-columns: 1fr; padding-bottom: 42px; }\n}\n@media (max-width: 430px) {\n  .mdp .panel-head { padding-left: 18px; padding-right: 18px; }\n  .mdp form { padding-left: 18px; padding-right: 18px; }\n  .mdp .hero-result { padding-left: 18px; padding-right: 18px; }\n  .mdp .stat { padding: 17px 18px; }\n  .mdp .stats { grid-template-columns: 1fr; }\n  .mdp .stat:nth-child(odd) { border-right: 0; }\n  .mdp .actions { grid-template-columns: 1fr; padding-left: 18px; padding-right: 18px; }\n  .mdp details { margin-left: 18px; margin-right: 18px; }\n}"])</script><script>self.__next_f.push([1,"27:[\"$\",\"$L2f\",null,{\"page\":{\"url\":\"/money/position-size-calculator/\",\"title\":\"Position Size Calculator | Honed Money\",\"description\":\"How many shares fit your risk? Free position size calculator from Honed Money — plain-English results, no signup needed.\",\"og\":{},\"twitter\":{},\"canonical\":\"https://honedsignal.com/money/position-size-calculator/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[],\"blocks\":[{\"type\":\"raw\",\"html\":\"$30\"},{\"type\":\"para\",\"html\":\"Last reviewed: October 2026.\"},{\"type\":\"heading\",\"level\":3,\"html\":\"What's next?\"},{\"type\":\"list\",\"ordered\":false,\"items\":[\"\u003ca href=\\\"/money/investing/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Investing calculators\u003c/a\u003e\",\"\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\"]},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/money/images/investing.webp\"],\"scripts\":[\"$31\",\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Position Size Calculator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/position-size-calculator/\\\",\\\"description\\\":\\\"How many shares fit your risk?. Free position size calculator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\",\"printCss\":\"$32\",\"printCssDropped\":2,\"pageCss\":\"$33\",\"pageCssDropped\":37,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\",\"/money/recent-tools.js\",\"/money/share-result.js\"],\"sharedOrder\":[\"recentTools\",\"shareResult\"],\"recentTools\":true,\"inputHints\":false,\"shareResult\":true,\"fuzzy\":false,\"searchAutocomplete\":false,\"homeAutocomplete\":false}}]\n"])</script><script>self.__next_f.push([1,"34:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n35:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n36:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n2a:[\"$\",\"$L34\",\"1\",{\"children\":\"Last reviewed: October 2026.\"}]\n2b:[\"$\",\"$L35\",\"2\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"What's next?\"}}]}]\n2c:[\"$\",\"div\",\"3\",{\"className\":\"hs-list\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cul\u003e\u003cli\u003e\u003ca href=\\\"/money/investing/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Investing calculators\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\u003c/li\u003e\u003c/ul\u003e\"}}]\n2d:[\"$\",\"div\",\"4\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n2e:[\"$\",\"$L36\",null,{}]\n"])</script><script>self.__next_f.push([1,"1b:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"1f:[[\"$\",\"title\",\"0\",{\"children\":\"Position Size Calculator | Honed Money\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"How many shares fit your risk? Free position size calculator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/position-size-calculator/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Position Size Calculator | Honed Money\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"How many shares fit your risk? Free position size calculator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"Position Size Calculator | Honed Money\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"How many shares fit your risk? Free position size calculator from Honed Money — plain-English results, no signup needed.\"}]]\n23:null\n"])</script></body></html>

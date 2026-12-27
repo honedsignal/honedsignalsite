@@ -1,748 +1,234 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <title>Dog Ownership Cost Calculator | Honed Money</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --ink: #17202b;
-      --muted: #536273;
-      --faint: #728094;
-      --paper: #f4f7fa;
-      --surface: #ffffff;
-      --surface-2: #e9eef4;
-      --line: #cad3de;
-      --blue: #426f9f;
-      --orange: #e77f00;
-      --orange-hover: #ca6e00;
-      --orange-ink: #14110d;
-      --red: #c83840;
-      --focus: #285f9a;
-      --shadow: 0 18px 48px rgba(15, 28, 43, .12);
-    }
-    html[data-theme="dark"] {
-        --ink: #f5f7fa;
-        --muted: #b3bdca;
-        --faint: #8994a3;
-        --paper: #0b1320;
-        --surface: #141922;
-        --surface-2: #1c2430;
-        --line: #303948;
-        --blue: #2ec4b6;
-        --orange: #ff5d2a;
-        --orange-hover: #ffab42;
-        --orange-ink: #14110d;
-        --red: #ff767d;
-        --focus: #8ab4e4;
-        --shadow: 0 22px 56px rgba(0, 0, 0, .38);
-      }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-width: 320px;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.5;
-    }
-    button, input { font: inherit; }
-    a { color: inherit; }
-    .page {
-      width: min(1120px, calc(100% - 40px));
-      margin: 0 auto;
-      padding: 22px 0 64px;
-    }
-    .back-link {
-      display: inline-block;
-      margin-bottom: 44px;
-      color: var(--muted);
-      font-size: .92rem;
-      font-weight: 750;
-      text-decoration: none;
-    }
-    .back-link:hover { color: var(--orange); }
-    .back-link:focus-visible,
-    button:focus-visible,
-    input:focus-visible,
-    summary:focus-visible {
-      outline: 3px solid var(--focus);
-      outline-offset: 3px;
-    }
-    .intro {
-      max-width: 760px;
-      margin-bottom: 34px;
-    }
-    .eyebrow {
-      margin: 0 0 12px;
-      color: var(--orange);
-      font-size: .78rem;
-      font-weight: 800;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
-    h1 {
-      margin: 0;
-      max-width: 780px;
-      font-size: clamp(2.35rem, 6vw, 4.7rem);
-      line-height: .98;
-      letter-spacing: -.055em;
-      font-weight: 780;
-    }
-    .lede {
-      margin: 22px 0 0;
-      max-width: 650px;
-      color: var(--muted);
-      font-size: clamp(1.03rem, 2vw, 1.2rem);
-    }
-    .calculator {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
-      gap: 24px;
-      align-items: start;
-    }
-    .panel {
-      overflow: hidden;
-      background: var(--surface);
-      box-shadow: var(--shadow);
-      border-radius: 18px;
-    }
-    .form-panel, .result-shell { padding: 30px; }
-    .section-heading {
-      margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: -.02em;
-    }
-    .section-note {
-      margin: 6px 0 24px;
-      color: var(--muted);
-      font-size: .92rem;
-    }
-    .fields {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-    }
-    .field { min-width: 0; }
-    .field.full { grid-column: 1 / -1; }
-    label {
-      display: block;
-      margin-bottom: 7px;
-      font-size: .88rem;
-      font-weight: 750;
-    }
-    .input-wrap { position: relative; }
-    .prefix, .suffix {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--faint);
-      pointer-events: none;
-      font-size: .92rem;
-      font-weight: 700;
-    }
-    .prefix { left: 14px; }
-    .suffix { right: 14px; }
-    input {
-      width: 100%;
-      min-height: 50px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--paper);
-      color: var(--ink);
-      padding: 11px 14px;
-      appearance: textfield;
-    }
-    input.has-prefix { padding-left: 31px; }
-    input.has-suffix { padding-right: 64px; }
-    input::placeholder { color: var(--faint); opacity: .72; }
-    input::-webkit-inner-spin-button,
-    input::-webkit-outer-spin-button { appearance: none; margin: 0; }
-    input[aria-invalid="true"] { border-color: var(--red); }
-    .error {
-      min-height: 1.25em;
-      margin: 7px 0 0;
-      color: var(--red);
-      font-size: .79rem;
-    }
-    .calculate {
-      width: 100%;
-      min-height: 52px;
-      margin-top: 6px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--blue);
-      color: #fff;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .calculate:hover { filter: brightness(1.08); }
-    .result-shell { min-height: 546px; }
-    .empty-state {
-      min-height: 486px;
-      display: grid;
-      align-content: center;
-      gap: 18px;
-    }
-    .empty-mark {
-      width: 74px;
-      height: 74px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: var(--surface-2);
-      color: var(--orange);
-    }
-    .empty-mark svg { width: 42px; height: 42px; }
-    .empty-state h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.025em; }
-    .empty-state p { margin: 0; max-width: 340px; color: var(--muted); }
-    .results[hidden], .empty-state[hidden] { display: none; }
-    .result-top {
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--line);
-    }
-    .result-label {
-      margin: 0 0 8px;
-      color: var(--muted);
-      font-size: .82rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: .08em;
-    }
-    .big-number {
-      margin: 0;
-      font-size: clamp(2.65rem, 7vw, 4.65rem);
-      line-height: 1;
-      letter-spacing: -.06em;
-      font-weight: 800;
-    }
-    .big-caption { margin: 9px 0 0; color: var(--muted); }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 20px 0;
-    }
-    .metric {
-      min-width: 0;
-      padding: 15px;
-      background: var(--surface-2);
-      border-radius: 11px;
-    }
-    .metric span { display: block; color: var(--muted); font-size: .78rem; }
-    .metric strong { display: block; margin-top: 4px; font-size: 1.05rem; }
-    .breakdown {
-      margin: 0 0 22px;
-      padding: 0;
-      list-style: none;
-    }
-    .breakdown li {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--line);
-      color: var(--muted);
-      font-size: .9rem;
-    }
-    .breakdown li:last-child { border-bottom: 0; }
-    .breakdown strong { color: var(--ink); white-space: nowrap; }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .action {
-      min-height: 48px;
-      display: grid;
-      place-items: center;
-      border-radius: 10px;
-      padding: 10px 13px;
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--ink);
-      font-weight: 800;
-      text-align: center;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .action:hover { background: var(--surface-2); }
-    .email {
-      border-color: var(--orange);
-      background: #FF5D2A;
-      color: var(--orange-ink);
-    }
-    .email:hover { background: var(--orange-hover); border-color: var(--orange-hover); }
-    details {
-      margin-top: 12px;
-      border-top: 1px solid var(--line);
-      padding-top: 14px;
-    }
-    summary { cursor: pointer; font-weight: 800; color: var(--blue); }
-    details p { margin: 12px 0 0; color: var(--muted); font-size: .9rem; }
-    .disclaimer {
-      margin: 26px 0 0;
-      color: var(--faint);
-      font-size: .78rem;
-      text-align: center;
-    }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 24px;
-      z-index: 10;
-      max-width: calc(100% - 32px);
-      padding: 11px 16px;
-      border-radius: 9px;
-      background: var(--ink);
-      color: var(--paper);
-      font-size: .88rem;
-      font-weight: 750;
-      opacity: 0;
-      pointer-events: none;
-      transform: translate(-50%, 20px);
-      transition: opacity .2s ease, transform .2s ease;
-      box-shadow: var(--shadow);
-    }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
-    @media (max-width: 900px) {
-      .metrics { grid-template-columns: 1fr 1fr; }
-      .metric:first-child { grid-column: 1 / -1; }
-    }
-    @media (max-width: 820px) {
-      .page { width: min(100% - 28px, 680px); padding-top: 18px; }
-      .back-link { margin-bottom: 34px; }
-      .calculator { grid-template-columns: 1fr; }
-      .result-shell { min-height: auto; }
-      .empty-state { min-height: 280px; }
-    }
-    @media (max-width: 520px) {
-      .page { width: min(100% - 20px, 500px); padding-bottom: 36px; }
-      .intro { margin-bottom: 26px; }
-      h1 { font-size: clamp(2.25rem, 13vw, 3.5rem); }
-      .form-panel, .result-shell { padding: 21px; }
-      .fields { grid-template-columns: 1fr; gap: 13px; }
-      .field.full { grid-column: auto; }
-      .metrics, .actions { grid-template-columns: 1fr; }
-      .metric:first-child { grid-column: auto; }
-      .empty-state { min-height: 235px; }
-      .big-number { font-size: clamp(2.55rem, 15vw, 4rem); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .toast { transition: none; }
-    }
-  </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="The lifetime price of a dog. Free dog ownership cost calculator from Honed Money — plain-English results, no signup needed." />
-<link rel="canonical" href="https://honedsignal.com/money/dog-ownership-cost-calculator/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>Dog Ownership Cost Calculator | Honed Money</title><meta name="description" content="The lifetime price of a dog. Free dog ownership cost calculator from Honed Money — plain-English results, no signup needed."/><link rel="canonical" href="https://honedsignal.com/money/dog-ownership-cost-calculator/"/><meta property="og:title" content="Dog Ownership Cost Calculator | Honed Money"/><meta property="og:description" content="The lifetime price of a dog. Free dog ownership cost calculator from Honed Money — plain-English results, no signup needed."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Dog Ownership Cost Calculator | Honed Money"/><meta name="twitter:description" content="The lifetime price of a dog. Free dog ownership cost calculator from Honed Money — plain-English results, no signup needed."/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication",
 "name":"Dog Ownership Cost Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any",
 "url":"https://honedsignal.com/money/dog-ownership-cost-calculator/","description":"The lifetime price of a dog. Free dog ownership cost calculator from Honed Money — plain-English results, no signup needed.",
-"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-</script>
-<!-- honed-seo-end -->
-  <link rel="stylesheet" href="/money/print.css" media="print">
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-3h">
-/* Theme kit (tranche 3H): toggle + print forcing. Light is the original design; the dark variable block above is keyed to html[data-theme="dark"]. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-@media print {
-  html[data-theme="dark"] {
-    --ink: #17202b !important;
-    --muted: #536273 !important;
-    --faint: #728094 !important;
-    --paper: #f4f7fa !important;
-    --surface: #ffffff !important;
-    --surface-2: #e9eef4 !important;
-    --line: #cad3de !important;
-    --blue: #426f9f !important;
-    --orange: #e77f00 !important;
-    --orange-hover: #ca6e00 !important;
-    --orange-ink: #14110d !important;
-    --red: #c83840 !important;
-    --focus: #285f9a !important;
-    --shadow: 0 18px 48px rgba(15, 28, 43, .12) !important;
-  }
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>@media print {
+.mdp * { background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important; }
+.mdp { background: #fff !important;
+    color: #000 !important; }
+.mdp { font-size: 12pt;
+    line-height: 1.45; }
+.mdp /* Chrome/Safari link URLs are noise on paper. */
+  a { color: #000 !important; text-decoration: none !important; }
+.mdp a[href^="http"]:after { content: ""; }
+.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */
+  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type="submit"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }
+.mdp /* Keep form state readable: show inputs as plain values. */
+  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;
+    color: #000 !important; }
+.mdp /* Avoid splitting result blocks across pages. */
+  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }
+.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }
+.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }
+}</style><style>[data-theme="light"] .mdp { --ink:#17202b;--muted:#536273;--faint:#728094;--paper:#f4f7fa;--surface:#ffffff;--surface-2:#e9eef4;--line:#cad3de;--blue:#426f9f;--orange:#e77f00;--orange-hover:#ca6e00;--orange-ink:#14110d;--red:#c83840;--focus:#285f9a;--shadow:0 18px 48px rgba(15, 28, 43, .12) }
+[data-theme="dark"] .mdp { --ink:#f5f7fa;--muted:#b3bdca;--faint:#8994a3;--paper:#0b1320;--surface:#141922;--surface-2:#1c2430;--line:#303948;--blue:#2ec4b6;--orange:#ff5d2a;--orange-hover:#ffab42;--orange-ink:#14110d;--red:#ff767d;--focus:#8ab4e4;--shadow:0 22px 56px rgba(0, 0, 0, .38) }
+  .mdp button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .mdp input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .mdp summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .mdp .eyebrow { margin: 0 0 12px; color: var(--orange); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .mdp .lede { margin: 22px 0 0; max-width: 650px; color: var(--muted); font-size: clamp(1.03rem, 2vw, 1.2rem); }
+  .mdp .calculator { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr); gap: 24px; align-items: start; }
+  .mdp .panel { overflow: hidden; background: var(--surface); box-shadow: var(--shadow); border-radius: 18px; }
+  .mdp .form-panel { padding: 30px; }
+  .mdp .result-shell { padding: 30px; }
+  .mdp .section-heading { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }
+  .mdp .section-note { margin: 6px 0 24px; color: var(--muted); font-size: .92rem; }
+  .mdp .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .mdp .field { min-width: 0; }
+  .mdp .field.full { grid-column: 1 / -1; }
+  .mdp label { display: block; margin-bottom: 7px; font-size: .88rem; font-weight: 750; }
+  .mdp .input-wrap { position: relative; }
+  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; font-size: .92rem; font-weight: 700; }
+  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; font-size: .92rem; font-weight: 700; }
+  .mdp .prefix { left: 14px; }
+  .mdp .suffix { right: 14px; }
+  .mdp input.has-prefix { padding-left: 31px; }
+  .mdp input.has-suffix { padding-right: 64px; }
+  .mdp input::placeholder { color: var(--faint); opacity: .72; }
+  .mdp input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+  .mdp input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  .mdp input[aria-invalid="true"] { border-color: var(--red); }
+  .mdp .error { min-height: 1.25em; margin: 7px 0 0; color: var(--red); font-size: .79rem; }
+  .mdp .calculate { width: 100%; min-height: 52px; margin-top: 6px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 800; cursor: pointer; }
+  .mdp .calculate:hover { filter: brightness(1.08); }
+  .mdp .result-shell { min-height: 546px; }
+  .mdp .empty-state { min-height: 486px; display: grid; align-content: center; gap: 18px; }
+  .mdp .empty-mark { width: 74px; height: 74px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--orange); }
+  .mdp .empty-mark svg { width: 42px; height: 42px; }
+  .mdp .empty-state h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.025em; }
+  .mdp .empty-state p { margin: 0; max-width: 340px; color: var(--muted); }
+  .mdp .results[hidden] { display: none; }
+  .mdp .empty-state[hidden] { display: none; }
+  .mdp .result-top { padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .mdp .result-label { margin: 0 0 8px; color: var(--muted); font-size: .82rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+  .mdp .big-number { margin: 0; font-size: clamp(2.65rem, 7vw, 4.65rem); line-height: 1; letter-spacing: -.06em; font-weight: 800; }
+  .mdp .big-caption { margin: 9px 0 0; color: var(--muted); }
+  .mdp .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
+  .mdp .metric { min-width: 0; padding: 15px; background: var(--surface-2); border-radius: 11px; }
+  .mdp .metric span { display: block; color: var(--muted); font-size: .78rem; }
+  .mdp .metric strong { display: block; margin-top: 4px; font-size: 1.05rem; }
+  .mdp .breakdown { margin: 0 0 22px; padding: 0; list-style: none; }
+  .mdp .breakdown li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  .mdp .breakdown li:last-child { border-bottom: 0; }
+  .mdp .breakdown strong { color: var(--ink); white-space: nowrap; }
+  .mdp .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mdp .action { min-height: 48px; display: grid; place-items: center; border-radius: 10px; padding: 10px 13px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; }
+  .mdp .action:hover { background: var(--surface-2); }
+  .mdp .email { border-color: var(--orange); background: #FF5D2A; color: var(--orange-ink); }
+  .mdp .email:hover { background: var(--orange-hover); border-color: var(--orange-hover); }
+  .mdp details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .mdp summary { cursor: pointer; font-weight: 800; color: var(--blue); }
+  .mdp details p { margin: 12px 0 0; color: var(--muted); font-size: .9rem; }
+  .mdp .disclaimer { margin: 26px 0 0; color: var(--faint); font-size: .78rem; text-align: center; }
+  .mdp .toast { position: fixed; left: 50%; bottom: 24px; z-index: 10; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: 9px; background: var(--ink); color: var(--paper); font-size: .88rem; font-weight: 750; opacity: 0; pointer-events: none; transform: translate(-50%, 20px); transition: opacity .2s ease, transform .2s ease; box-shadow: var(--shadow); }
+  .mdp .toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 900px) {
+  .mdp .metrics { grid-template-columns: 1fr 1fr; }
+  .mdp .metric:first-child { grid-column: 1 / -1; }
 }
-</style>
-</head>
-<body>
-  <div class="page">
-    <a class="back-link" href="/money/">← Honed Money</a>
+@media (max-width: 820px) {
+  .mdp .calculator { grid-template-columns: 1fr; }
+  .mdp .result-shell { min-height: auto; }
+  .mdp .empty-state { min-height: 280px; }
+}
+@media (max-width: 520px) {
+  .mdp .form-panel { padding: 21px; }
+  .mdp .result-shell { padding: 21px; }
+  .mdp .fields { grid-template-columns: 1fr; gap: 13px; }
+  .mdp .field.full { grid-column: auto; }
+  .mdp .metrics { grid-template-columns: 1fr; }
+  .mdp .actions { grid-template-columns: 1fr; }
+  .mdp .metric:first-child { grid-column: auto; }
+  .mdp .empty-state { min-height: 235px; }
+  .mdp .big-number { font-size: clamp(2.55rem, 15vw, 4rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mdp .toast { transition: none; }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div class="hs-raw"><div class="page">
+<a class="back-link" href="/money/">← Honed Money</a>
+<main>
+<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch=""><div aria-label="Page theme" class="hs-theme-seg" role="group"><button aria-pressed="false" data-theme-choice="system" type="button">System</button><button aria-pressed="false" data-theme-choice="light" type="button">Light</button><button aria-pressed="true" data-theme-choice="dark" type="button">Dark</button></div></div></div>
+<header class="intro">
+<p class="eyebrow">Pets</p>
 
-    <main>
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-      <header class="intro">
-        <p class="eyebrow">Pets</p>
-        <style data-hs-hero>
-.hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
-.hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
-.hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
-@media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
-</style>
 <div class="hs-hero">
-  <img src="/money/images/pets.webp" alt="" aria-hidden="true">
-  <div class="shade"></div>
-  <h1 class="hs-hero-title">What will a lifetime with your dog cost?</h1>
+<img alt="" aria-hidden="true" src="/money/images/pets.webp"/>
+<div class="shade"></div>
+<h1 class="hs-hero-title">What will a lifetime with your dog cost?</h1>
 </div>
-        <p class="lede">Add the upfront and yearly costs to estimate the first year, a typical year after that, and the full lifetime total.</p>
-      </header>
-
-      <div class="calculator">
-        <section class="panel form-panel" aria-labelledby="inputs-heading">
-          <h2 class="section-heading" id="inputs-heading">Your estimates</h2>
-          <p class="section-note">Use yearly totals, not monthly bills. Every field is required.</p>
-          <form id="cost-form" novalidate>
-            <div class="fields">
-              <div class="field full">
-                <label for="adoption">Adoption or purchase cost</label>
-                <div class="input-wrap">
-                  <span class="prefix">$</span>
-                  <input class="has-prefix" id="adoption" name="adoption" type="number" min="0" step="1" inputmode="decimal" placeholder="350" aria-describedby="adoption-error" />
-                </div>
-                <p class="error" id="adoption-error"></p>
-              </div>
-
-              <div class="field">
-                <label for="food">Food per year</label>
-                <div class="input-wrap">
-                  <span class="prefix">$</span>
-                  <input class="has-prefix" id="food" name="food" type="number" min="0" step="1" inputmode="decimal" placeholder="720" aria-describedby="food-error" />
-                </div>
-                <p class="error" id="food-error"></p>
-              </div>
-
-              <div class="field">
-                <label for="vet">Veterinary care per year</label>
-                <div class="input-wrap">
-                  <span class="prefix">$</span>
-                  <input class="has-prefix" id="vet" name="vet" type="number" min="0" step="1" inputmode="decimal" placeholder="600" aria-describedby="vet-error" />
-                </div>
-                <p class="error" id="vet-error"></p>
-              </div>
-
-              <div class="field">
-                <label for="insurance">Pet insurance per year</label>
-                <div class="input-wrap">
-                  <span class="prefix">$</span>
-                  <input class="has-prefix" id="insurance" name="insurance" type="number" min="0" step="1" inputmode="decimal" placeholder="540" aria-describedby="insurance-error" />
-                </div>
-                <p class="error" id="insurance-error"></p>
-              </div>
-
-              <div class="field">
-                <label for="other">Other costs per year</label>
-                <div class="input-wrap">
-                  <span class="prefix">$</span>
-                  <input class="has-prefix" id="other" name="other" type="number" min="0" step="1" inputmode="decimal" placeholder="400" aria-describedby="other-error" />
-                </div>
-                <p class="error" id="other-error"></p>
-              </div>
-
-              <div class="field full">
-                <label for="lifespan">Expected lifespan</label>
-                <div class="input-wrap">
-                  <input class="has-suffix" id="lifespan" name="lifespan" type="number" min="1" max="40" step="1" inputmode="numeric" placeholder="12" aria-describedby="lifespan-error" />
-                  <span class="suffix">years</span>
-                </div>
-                <p class="error" id="lifespan-error"></p>
-              </div>
-            </div>
-            <button class="calculate" type="submit">Calculate dog ownership cost</button>
-          </form>
-        </section>
-
-        <section class="panel result-shell" aria-live="polite" aria-labelledby="results-heading">
-          <div class="empty-state" id="empty-state">
-            <div class="empty-mark" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 27c-5-1-9-7-8-14 7 0 12 4 14 9m18 5c5-1 9-7 8-14-7 0-12 4-14 9"/>
-                <path d="M21 23c3-4 7-6 11-6s8 2 11 6c4 5 5 13 2 19-3 7-8 11-13 11s-10-4-13-11c-3-6-2-14 2-19Z"/>
-                <path d="M28 35h8l-4 5-4-5Z" fill="currentColor"/><path d="M32 40v5m0 0c-2 0-4-1-5-3m5 3c2 0 4-1 5-3"/>
-                <circle cx="25" cy="30" r="1.5" fill="currentColor" stroke="none"/><circle cx="39" cy="30" r="1.5" fill="currentColor" stroke="none"/>
-              </svg>
-            </div>
-            <h2>Ready for your numbers</h2>
-            <p>Enter your estimates to see the total. Nothing is calculated until you press the button.</p>
-          </div>
-
-          <div class="results" id="results" hidden>
-            <div class="result-top">
-              <p class="result-label" id="results-heading">Estimated lifetime cost</p>
-              <p class="big-number" id="lifetime-cost">$0</p>
-              <p class="big-caption" id="lifetime-caption"></p>
-            </div>
-
-            <div class="metrics">
-              <div class="metric"><span>First year</span><strong id="first-year">$0</strong></div>
-              <div class="metric"><span>Later year</span><strong id="later-year">$0</strong></div>
-              <div class="metric"><span>Monthly average</span><strong id="per-month">$0</strong></div>
-            </div>
-
-            <ul class="breakdown" aria-label="Lifetime cost breakdown">
-              <li><span>Adoption or purchase</span><strong id="adoption-total">$0</strong></li>
-              <li><span>Food</span><strong id="food-total">$0</strong></li>
-              <li><span>Veterinary care</span><strong id="vet-total">$0</strong></li>
-              <li><span>Pet insurance</span><strong id="insurance-total">$0</strong></li>
-              <li><span>Other yearly costs</span><strong id="other-total">$0</strong></li>
-            </ul>
-
-            <div class="actions">
-              <a class="action email" id="email-results" href="#" role="button">Email my results</a>
-              <button class="action" id="copy-results" type="button">Copy results</button>
-            </div>
-
-            <details>
-              <summary>Explain these results</summary>
-              <p id="explanation"></p>
-              <p>This is a planning estimate. It assumes yearly costs stay the same and does not account for inflation, emergency care, training, grooming, boarding, damage, or end-of-life care unless you included them under other costs.</p>
-            </details>
-          </div>
-        </section>
-      </div>
-
-      <p class="disclaimer">For informational purposes only. Actual costs vary by dog, location, and care needs.</p>
-    </main>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    (function () {
-      "use strict";
-
-      var form = document.getElementById("cost-form");
-      var emptyState = document.getElementById("empty-state");
-      var results = document.getElementById("results");
-      var toast = document.getElementById("toast");
-      var resultText = "";
-      var toastTimer;
-      var fields = [
-        { id: "adoption", positive: false },
-        { id: "food", positive: false },
-        { id: "vet", positive: false },
-        { id: "insurance", positive: false },
-        { id: "other", positive: false },
-        { id: "lifespan", positive: true, whole: true, max: 40 }
-      ];
-
-      function wholeMoney(value) {
-        return new Intl.NumberFormat("en-US", {
-          style: "currency",
-          currency: "USD",
-          maximumFractionDigits: 0
-        }).format(value);
-      }
-
-      function showToast(message) {
-        clearTimeout(toastTimer);
-        toast.textContent = message;
-        toast.classList.add("show");
-        toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2200);
-      }
-
-      function clearError(input) {
-        input.setAttribute("aria-invalid", "false");
-        document.getElementById(input.id + "-error").textContent = "";
-      }
-
-      function setError(input, message) {
-        input.setAttribute("aria-invalid", "true");
-        document.getElementById(input.id + "-error").textContent = message;
-      }
-
-      fields.forEach(function (field) {
-        document.getElementById(field.id).addEventListener("input", function () { clearError(this); });
-      });
-
-      form.addEventListener("submit", function (event) {
-        event.preventDefault();
-        var values = {};
-        var valid = true;
-        var firstInvalid = null;
-
-        fields.forEach(function (field) {
-          var input = document.getElementById(field.id);
-          var raw = input.value.trim();
-          var value = Number(raw);
-          clearError(input);
-
-          if (raw === "" || !Number.isFinite(value)) {
-            setError(input, "Enter a number.");
-            valid = false;
-            firstInvalid = firstInvalid || input;
-          } else if (field.positive && value <= 0) {
-            setError(input, "Enter a number greater than zero.");
-            valid = false;
-            firstInvalid = firstInvalid || input;
-          } else if (!field.positive && value < 0) {
-            setError(input, "Enter zero or a positive amount.");
-            valid = false;
-            firstInvalid = firstInvalid || input;
-          } else if (field.whole && !Number.isInteger(value)) {
-            setError(input, "Enter a whole number of years.");
-            valid = false;
-            firstInvalid = firstInvalid || input;
-          } else if (field.max && value > field.max) {
-            setError(input, "Enter " + field.max + " years or less.");
-            valid = false;
-            firstInvalid = firstInvalid || input;
-          }
-          values[field.id] = value;
-        });
-
-        if (!valid) {
-          firstInvalid.focus();
-          return;
-        }
-
-        var yearly = values.food + values.vet + values.insurance + values.other;
-        var firstYear = values.adoption + yearly;
-        var lifetime = values.adoption + (yearly * values.lifespan);
-        var monthly = lifetime / (values.lifespan * 12);
-        var foodTotal = values.food * values.lifespan;
-        var vetTotal = values.vet * values.lifespan;
-        var insuranceTotal = values.insurance * values.lifespan;
-        var otherTotal = values.other * values.lifespan;
-        var categories = [
-          { name: "food", value: foodTotal },
-          { name: "veterinary care", value: vetTotal },
-          { name: "pet insurance", value: insuranceTotal },
-          { name: "other costs", value: otherTotal },
-          { name: "the adoption or purchase cost", value: values.adoption }
-        ];
-        categories.sort(function (a, b) { return b.value - a.value; });
-        var leading = categories[0];
-        var leadingShare = lifetime > 0 ? Math.round((leading.value / lifetime) * 100) : 0;
-        var lifeLabel = values.lifespan + (values.lifespan === 1 ? " year" : " years");
-
-        document.getElementById("lifetime-cost").textContent = wholeMoney(lifetime);
-        document.getElementById("lifetime-caption").textContent = "Across an expected " + lifeLabel;
-        document.getElementById("first-year").textContent = wholeMoney(firstYear);
-        document.getElementById("later-year").textContent = wholeMoney(yearly);
-        document.getElementById("per-month").textContent = wholeMoney(monthly);
-        document.getElementById("adoption-total").textContent = wholeMoney(values.adoption);
-        document.getElementById("food-total").textContent = wholeMoney(foodTotal);
-        document.getElementById("vet-total").textContent = wholeMoney(vetTotal);
-        document.getElementById("insurance-total").textContent = wholeMoney(insuranceTotal);
-        document.getElementById("other-total").textContent = wholeMoney(otherTotal);
-
-        var explanation;
-        if (lifetime === 0) {
-          explanation = "Your current entries produce a $0 estimate. Add the costs you expect to pay for a more useful planning total.";
-        } else {
-          explanation = "Your first year is higher because it includes the one-time adoption or purchase cost. After that, your entered yearly costs total " + wholeMoney(yearly) + ". Across the full estimate, " + leading.name + " is the largest category at about " + leadingShare + "% of the total.";
-        }
-        document.getElementById("explanation").textContent = explanation;
-
-        resultText = [
-          "Dog ownership cost estimate",
-          "",
-          "Expected lifespan: " + lifeLabel,
-          "Estimated lifetime cost: " + wholeMoney(lifetime),
-          "First-year cost: " + wholeMoney(firstYear),
-          "Typical later year: " + wholeMoney(yearly),
-          "Average per month: " + wholeMoney(monthly),
-          "",
-          "Lifetime breakdown",
-          "Adoption or purchase: " + wholeMoney(values.adoption),
-          "Food: " + wholeMoney(foodTotal),
-          "Veterinary care: " + wholeMoney(vetTotal),
-          "Pet insurance: " + wholeMoney(insuranceTotal),
-          "Other yearly costs: " + wholeMoney(otherTotal),
-          "",
-          "This planning estimate assumes yearly costs stay the same. It may not include inflation, emergency care, training, grooming, boarding, damage, or end-of-life care.",
-          "For informational purposes only."
-        ].join("\n");
-
-        document.getElementById("email-results").href = "mail"+"to:?subject=" + encodeURIComponent("My dog ownership cost estimate") + "&body=" + encodeURIComponent(resultText);
-        emptyState.hidden = true;
-        results.hidden = false;
-
-        if (window.matchMedia("(max-width: 820px)").matches) {
-          results.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      });
-
-      document.getElementById("copy-results").addEventListener("click", function () {
-        if (!resultText) return;
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(resultText).then(function () {
-            showToast("Results copied");
-          }).catch(function () { fallbackCopy(); });
-        } else {
-          fallbackCopy();
-        }
-      });
-
-      function fallbackCopy() {
-        var area = document.createElement("textarea");
-        area.value = resultText;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        try {
-          var copied = document.execCommand("copy");
-          showToast(copied ? "Results copied" : "Select and copy the results manually");
-        } catch (error) {
-          showToast("Copy was blocked by this browser");
-        }
-        document.body.removeChild(area);
-      }
-    }());
-  </script>
-<p class="hs-reviewed" style="text-align:center;color:#8a93a3;font-size:.75rem;margin:16px auto 0;max-width:640px;padding:0 16px;">Last reviewed: October 2026.</p>
-<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff5d2a}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff5d2a}.hs-next a span.arr{color:#ff5d2a;margin-right:6px}</style>
-<div class="hs-next"><h3>What's next?</h3><ul><li><a href="/money/dog-ownership-cost-calculator/"><span class="arr">→</span>More Dog Ownership Cost Calculator calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div>
-<div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-<script src="/money/recent-tools.js" defer></script>
-<script src="/money/share-result.js" defer></script>
-</body>
-</html>
+<p class="lede">Add the upfront and yearly costs to estimate the first year, a typical year after that, and the full lifetime total.</p>
+</header>
+<div class="calculator">
+<section aria-labelledby="inputs-heading" class="panel form-panel">
+<h2 class="section-heading" id="inputs-heading">Your estimates</h2>
+<p class="section-note">Use yearly totals, not monthly bills. Every field is required.</p>
+<form id="cost-form" novalidate="">
+<div class="fields">
+<div class="field full">
+<label for="adoption">Adoption or purchase cost</label>
+<div class="input-wrap">
+<span class="prefix">$</span>
+<input aria-describedby="adoption-error" class="has-prefix" id="adoption" inputmode="decimal" min="0" name="adoption" placeholder="350" step="1" type="number"/>
+</div>
+<p class="error" id="adoption-error"></p>
+</div>
+<div class="field">
+<label for="food">Food per year</label>
+<div class="input-wrap">
+<span class="prefix">$</span>
+<input aria-describedby="food-error" class="has-prefix" id="food" inputmode="decimal" min="0" name="food" placeholder="720" step="1" type="number"/>
+</div>
+<p class="error" id="food-error"></p>
+</div>
+<div class="field">
+<label for="vet">Veterinary care per year</label>
+<div class="input-wrap">
+<span class="prefix">$</span>
+<input aria-describedby="vet-error" class="has-prefix" id="vet" inputmode="decimal" min="0" name="vet" placeholder="600" step="1" type="number"/>
+</div>
+<p class="error" id="vet-error"></p>
+</div>
+<div class="field">
+<label for="insurance">Pet insurance per year</label>
+<div class="input-wrap">
+<span class="prefix">$</span>
+<input aria-describedby="insurance-error" class="has-prefix" id="insurance" inputmode="decimal" min="0" name="insurance" placeholder="540" step="1" type="number"/>
+</div>
+<p class="error" id="insurance-error"></p>
+</div>
+<div class="field">
+<label for="other">Other costs per year</label>
+<div class="input-wrap">
+<span class="prefix">$</span>
+<input aria-describedby="other-error" class="has-prefix" id="other" inputmode="decimal" min="0" name="other" placeholder="400" step="1" type="number"/>
+</div>
+<p class="error" id="other-error"></p>
+</div>
+<div class="field full">
+<label for="lifespan">Expected lifespan</label>
+<div class="input-wrap">
+<input aria-describedby="lifespan-error" class="has-suffix" id="lifespan" inputmode="numeric" max="40" min="1" name="lifespan" placeholder="12" step="1" type="number"/>
+<span class="suffix">years</span>
+</div>
+<p class="error" id="lifespan-error"></p>
+</div>
+</div>
+<button class="calculate" type="submit">Calculate dog ownership cost</button>
+</form>
+</section>
+<section aria-labelledby="results-heading" aria-live="polite" class="panel result-shell">
+<div class="empty-state" id="empty-state">
+<div aria-hidden="true" class="empty-mark">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" viewbox="0 0 64 64">
+<path d="M20 27c-5-1-9-7-8-14 7 0 12 4 14 9m18 5c5-1 9-7 8-14-7 0-12 4-14 9"></path>
+<path d="M21 23c3-4 7-6 11-6s8 2 11 6c4 5 5 13 2 19-3 7-8 11-13 11s-10-4-13-11c-3-6-2-14 2-19Z"></path>
+<path d="M28 35h8l-4 5-4-5Z" fill="currentColor"></path><path d="M32 40v5m0 0c-2 0-4-1-5-3m5 3c2 0 4-1 5-3"></path>
+<circle cx="25" cy="30" fill="currentColor" r="1.5" stroke="none"></circle><circle cx="39" cy="30" fill="currentColor" r="1.5" stroke="none"></circle>
+</svg>
+</div>
+<h2>Ready for your numbers</h2>
+<p>Enter your estimates to see the total. Nothing is calculated until you press the button.</p>
+</div>
+<div class="results" hidden="" id="results">
+<div class="result-top">
+<p class="result-label" id="results-heading">Estimated lifetime cost</p>
+<p class="big-number" id="lifetime-cost">$0</p>
+<p class="big-caption" id="lifetime-caption"></p>
+</div>
+<div class="metrics">
+<div class="metric"><span>First year</span><strong id="first-year">$0</strong></div>
+<div class="metric"><span>Later year</span><strong id="later-year">$0</strong></div>
+<div class="metric"><span>Monthly average</span><strong id="per-month">$0</strong></div>
+</div>
+<ul aria-label="Lifetime cost breakdown" class="breakdown">
+<li><span>Adoption or purchase</span><strong id="adoption-total">$0</strong></li>
+<li><span>Food</span><strong id="food-total">$0</strong></li>
+<li><span>Veterinary care</span><strong id="vet-total">$0</strong></li>
+<li><span>Pet insurance</span><strong id="insurance-total">$0</strong></li>
+<li><span>Other yearly costs</span><strong id="other-total">$0</strong></li>
+</ul>
+<div class="actions">
+<a class="action email" href="#" id="email-results" role="button">Email my results</a>
+<button class="action" id="copy-results" type="button">Copy results</button>
+</div>
+<details>
+<summary>Explain these results</summary>
+<p id="explanation"></p>
+<p>This is a planning estimate. It assumes yearly costs stay the same and does not account for inflation, emergency care, training, grooming, boarding, damage, or end-of-life care unless you included them under other costs.</p>
+</details>
+</div>
+</section>
+</div>
+<p class="disclaimer">For informational purposes only. Actual costs vary by dog, location, and care needs.</p>
+</main>
+</div></div><div class="hs-raw"><div aria-live="polite" class="toast" id="toast" role="status"></div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Last reviewed: October 2026.</span><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>What's next?</span></h3><div class="hs-list"><ul><li><a href="/money/dog-ownership-cost-calculator/"><span class="arr">→</span>More Dog Ownership Cost Calculator calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n19:\"ViewportBoundary\"\n1a:I[97367,[\"$2\"],\"$19\"]\n1c:\"MetadataBoundary\"\n1d:I[97367,[\"$2\"],\"$1c\"]\n1e:\"$Sreact.suspense\"\n20:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n16:X\n17:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":\"$L18\",\"p\":false,\"v\":null}}]]\n15:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"dog-ownership-cost-calculator\",\"s\":[\"decide\",\"guides\"]},\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$16\"},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"dog-ownership-cost-calculator\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1a\",null,{\"children\":\"$L1b\"}],[\"$\",\"$L1d\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L1f\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$20\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"22:I[97367,[\"$2\"],\"OutletBoundary\"]\n16:C\n18:[\"$\",\"$1\",\"c\",{\"children\":[\"$L21\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L22\",null,{\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@23\"}]}]]}]\n"])</script><script>self.__next_f.push([1,"24:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}25:T1afe,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#17202b;--muted:#536273;--faint:#728094;--paper:#f4f7fa;--surface:#ffffff;--surface-2:#e9eef4;--line:#cad3de;--blue:#426f9f;--orange:#e77f00;--orange-hover:#ca6e00;--orange-ink:#14110d;--red:#c83840;--focus:#285f9a;--shadow:0 18px 48px rgba(15, 28, 43, .12) }\n[data-theme=\"dark\"] .mdp { --ink:#f5f7fa;--muted:#b3bdca;--faint:#8994a3;--paper:#0b1320;--surface:#141922;--surface-2:#1c2430;--line:#303948;--blue:#2ec4b6;--orange:#ff5d2a;--orange-hover:#ffab42;--orange-ink:#14110d;--red:#ff767d;--focus:#8ab4e4;--shadow:0 22px 56px rgba(0, 0, 0, .38) }\n  .mdp button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp .eyebrow { margin: 0 0 12px; color: var(--orange); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }\n  .mdp .lede { margin: 22px 0 0; max-width: 650px; color: var(--muted); font-size: clamp(1.03rem, 2vw, 1.2rem); }\n  .mdp .calculator { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr); gap: 24px; align-items: start; }\n  .mdp .panel { overflow: hidden; background: var(--surface); box-shadow: var(--shadow); border-radius: 18px; }\n  .mdp .form-panel { padding: 30px; }\n  .mdp .result-shell { padding: 30px; }\n  .mdp .section-heading { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }\n  .mdp .section-note { margin: 6px 0 24px; color: var(--muted); font-size: .92rem; }\n  .mdp .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }\n  .mdp .field { min-width: 0; }\n  .mdp .field.full { grid-column: 1 / -1; }\n  .mdp label { display: block; margin-bottom: 7px; font-size: .88rem; font-weight: 750; }\n  .mdp .input-wrap { position: relative; }\n  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; font-size: .92rem; font-weight: 700; }\n  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; font-size: .92rem; font-weight: 700; }\n  .mdp .prefix { left: 14px; }\n  .mdp .suffix { right: 14px; }\n  .mdp input.has-prefix { padding-left: 31px; }\n  .mdp input.has-suffix { padding-right: 64px; }\n  .mdp input::placeholder { color: var(--faint); opacity: .72; }\n  .mdp input::-webkit-inner-spin-button { appearance: none; margin: 0; }\n  .mdp input::-webkit-outer-spin-button { appearance: none; margin: 0; }\n  .mdp input[aria-invalid=\"true\"] { border-color: var(--red); }\n  .mdp .error { min-height: 1.25em; margin: 7px 0 0; color: var(--red); font-size: .79rem; }\n  .mdp .calculate { width: 100%; min-height: 52px; margin-top: 6px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 800; cursor: pointer; }\n  .mdp .calculate:hover { filter: brightness(1.08); }\n  .mdp .result-shell { min-height: 546px; }\n  .mdp .empty-state { min-height: 486px; display: grid; align-content: center; gap: 18px; }\n  .mdp .empty-mark { width: 74px; height: 74px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--orange); }\n  .mdp .empty-mark svg { width: 42px; height: 42px; }\n  .mdp .empty-state h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.025em; }\n  .mdp .empty-state p { margin: 0; max-width: 340px; color: var(--muted); }\n  .mdp .results[hidden] { display: none; }\n  .mdp .empty-state[hidden] { display: none; }\n  .mdp .result-top { padding-bottom: 24px; border-bottom: 1px solid var(--line); }\n  .mdp .result-label { margin: 0 0 8px; color: var(--muted); font-size: .82rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }\n  .mdp .big-number { margin: 0; font-size: clamp(2.65rem, 7vw, 4.65rem); line-height: 1; letter-spacing: -.06em; font-weight: 800; }\n  .mdp .big-caption { margin: 9px 0 0; color: var(--muted); }\n  .mdp .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }\n  .mdp .metric { min-width: 0; padding: 15px; background: var(--surface-2); border-radius: 11px; }\n  .mdp .metric span { display: block; color: var(--muted); font-size: .78rem; }\n  .mdp .metric strong { display: block; margin-top: 4px; font-size: 1.05rem; }\n  .mdp .breakdown { margin: 0 0 22px; padding: 0; list-style: none; }\n  .mdp .breakdown li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .9rem; }\n  .mdp .breakdown li:last-child { border-bottom: 0; }\n  .mdp .breakdown strong { color: var(--ink); white-space: nowrap; }\n  .mdp .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n  .mdp .action { min-height: 48px; display: grid; place-items: center; border-radius: 10px; padding: 10px 13px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; }\n  .mdp .action:hover { background: var(--surface-2); }\n  .mdp .email { border-color: var(--orange); background: #FF5D2A; color: var(--orange-ink); }\n  .mdp .email:hover { background: var(--orange-hover); border-color: var(--orange-hover); }\n  .mdp details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 14px; }\n  .mdp summary { cursor: pointer; font-weight: 800; color: var(--blue); }\n  .mdp details p { margin: 12px 0 0; color: var(--muted); font-size: .9rem; }\n  .mdp .disclaimer { margin: 26px 0 0; color: var(--faint); font-size: .78rem; text-align: center; }\n  .mdp .toast { position: fixed; left: 50%; bottom: 24px; z-index: 10; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: 9px; background: var(--ink); color: var(--paper); font-size: .88rem; font-weight: 750; opacity: 0; pointer-events: none; transform: translate(-50%, 20px); transition: opacity .2s ease, transform .2s ease; box-shadow: var(--shadow); }\n  .mdp .toast.show { opacity: 1; transform: translate(-50%, 0); }\n@media (max-width: 900px) {\n  .mdp .metrics { grid-template-columns: 1fr 1fr; }\n  .mdp .metric:first-child { grid-column: 1 / -1; }\n}\n@media (max-width: 820px) {\n  .mdp .calculator { grid-template-columns: 1fr; }\n  .mdp .result-shell { min-height: auto; }\n  .mdp .empty-state { min-height: 280px; }\n}\n@media (max-width: 520px) {\n  .mdp .form-panel { padding: 21px; }\n  .mdp .result-shell { padding: 21px; }\n  .mdp .fields { grid-template-columns: 1fr; gap: 13px; }\n  .mdp .field.full { grid-column: auto; }\n  .mdp .metrics { grid-template-columns: 1fr; }\n  .mdp .actions { grid-template-columns: 1fr; }\n  .mdp .metric:first-child { grid-column: auto; }\n  .mdp .empty-state { min-height: 235px; }\n  .mdp .big-number { font-size: clamp(2.55rem, 15vw, 4rem); }\n}\n@media (prefers-reduced-motion: reduce) {\n  .mdp .toast { transition: none; }\n}"])</script><script>self.__next_f.push([1,"21:[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Dog Ownership Cost Calculator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/dog-ownership-cost-calculator/\\\",\\\"description\\\":\\\"The lifetime price of a dog. Free dog ownership cost calculator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$24\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$25\"}}],\"$L26\",\"$L27\"]}]\n"])</script><script>self.__next_f.push([1,"28:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n30:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n29:T16e0,"])</script><script>self.__next_f.push([1,"\u003cdiv class=\"page\"\u003e\n\u003ca class=\"back-link\" href=\"/money/\"\u003e← Honed Money\u003c/a\u003e\n\u003cmain\u003e\n\u003cdiv class=\"hs-theme-row\"\u003e\u003cdiv class=\"hs-theme-switch\" data-hs-theme-switch=\"\"\u003e\u003cdiv aria-label=\"Page theme\" class=\"hs-theme-seg\" role=\"group\"\u003e\u003cbutton aria-pressed=\"false\" data-theme-choice=\"system\" type=\"button\"\u003eSystem\u003c/button\u003e\u003cbutton aria-pressed=\"false\" data-theme-choice=\"light\" type=\"button\"\u003eLight\u003c/button\u003e\u003cbutton aria-pressed=\"true\" data-theme-choice=\"dark\" type=\"button\"\u003eDark\u003c/button\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003cheader class=\"intro\"\u003e\n\u003cp class=\"eyebrow\"\u003ePets\u003c/p\u003e\n\n\u003cdiv class=\"hs-hero\"\u003e\n\u003cimg alt=\"\" aria-hidden=\"true\" src=\"/money/images/pets.webp\"/\u003e\n\u003cdiv class=\"shade\"\u003e\u003c/div\u003e\n\u003ch1 class=\"hs-hero-title\"\u003eWhat will a lifetime with your dog cost?\u003c/h1\u003e\n\u003c/div\u003e\n\u003cp class=\"lede\"\u003eAdd the upfront and yearly costs to estimate the first year, a typical year after that, and the full lifetime total.\u003c/p\u003e\n\u003c/header\u003e\n\u003cdiv class=\"calculator\"\u003e\n\u003csection aria-labelledby=\"inputs-heading\" class=\"panel form-panel\"\u003e\n\u003ch2 class=\"section-heading\" id=\"inputs-heading\"\u003eYour estimates\u003c/h2\u003e\n\u003cp class=\"section-note\"\u003eUse yearly totals, not monthly bills. Every field is required.\u003c/p\u003e\n\u003cform id=\"cost-form\" novalidate=\"\"\u003e\n\u003cdiv class=\"fields\"\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"adoption\"\u003eAdoption or purchase cost\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput aria-describedby=\"adoption-error\" class=\"has-prefix\" id=\"adoption\" inputmode=\"decimal\" min=\"0\" name=\"adoption\" placeholder=\"350\" step=\"1\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"adoption-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"food\"\u003eFood per year\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput aria-describedby=\"food-error\" class=\"has-prefix\" id=\"food\" inputmode=\"decimal\" min=\"0\" name=\"food\" placeholder=\"720\" step=\"1\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"food-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"vet\"\u003eVeterinary care per year\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput aria-describedby=\"vet-error\" class=\"has-prefix\" id=\"vet\" inputmode=\"decimal\" min=\"0\" name=\"vet\" placeholder=\"600\" step=\"1\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"vet-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"insurance\"\u003ePet insurance per year\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput aria-describedby=\"insurance-error\" class=\"has-prefix\" id=\"insurance\" inputmode=\"decimal\" min=\"0\" name=\"insurance\" placeholder=\"540\" step=\"1\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"insurance-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"other\"\u003eOther costs per year\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput aria-describedby=\"other-error\" class=\"has-prefix\" id=\"other\" inputmode=\"decimal\" min=\"0\" name=\"other\" placeholder=\"400\" step=\"1\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"other-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"lifespan\"\u003eExpected lifespan\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cinput aria-describedby=\"lifespan-error\" class=\"has-suffix\" id=\"lifespan\" inputmode=\"numeric\" max=\"40\" min=\"1\" name=\"lifespan\" placeholder=\"12\" step=\"1\" type=\"number\"/\u003e\n\u003cspan class=\"suffix\"\u003eyears\u003c/span\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"lifespan-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eCalculate dog ownership cost\u003c/button\u003e\n\u003c/form\u003e\n\u003c/section\u003e\n\u003csection aria-labelledby=\"results-heading\" aria-live=\"polite\" class=\"panel result-shell\"\u003e\n\u003cdiv class=\"empty-state\" id=\"empty-state\"\u003e\n\u003cdiv aria-hidden=\"true\" class=\"empty-mark\"\u003e\n\u003csvg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.6\" viewbox=\"0 0 64 64\"\u003e\n\u003cpath d=\"M20 27c-5-1-9-7-8-14 7 0 12 4 14 9m18 5c5-1 9-7 8-14-7 0-12 4-14 9\"\u003e\u003c/path\u003e\n\u003cpath d=\"M21 23c3-4 7-6 11-6s8 2 11 6c4 5 5 13 2 19-3 7-8 11-13 11s-10-4-13-11c-3-6-2-14 2-19Z\"\u003e\u003c/path\u003e\n\u003cpath d=\"M28 35h8l-4 5-4-5Z\" fill=\"currentColor\"\u003e\u003c/path\u003e\u003cpath d=\"M32 40v5m0 0c-2 0-4-1-5-3m5 3c2 0 4-1 5-3\"\u003e\u003c/path\u003e\n\u003ccircle cx=\"25\" cy=\"30\" fill=\"currentColor\" r=\"1.5\" stroke=\"none\"\u003e\u003c/circle\u003e\u003ccircle cx=\"39\" cy=\"30\" fill=\"currentColor\" r=\"1.5\" stroke=\"none\"\u003e\u003c/circle\u003e\n\u003c/svg\u003e\n\u003c/div\u003e\n\u003ch2\u003eReady for your numbers\u003c/h2\u003e\n\u003cp\u003eEnter your estimates to see the total. Nothing is calculated until you press the button.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"results\" hidden=\"\" id=\"results\"\u003e\n\u003cdiv class=\"result-top\"\u003e\n\u003cp class=\"result-label\" id=\"results-heading\"\u003eEstimated lifetime cost\u003c/p\u003e\n\u003cp class=\"big-number\" id=\"lifetime-cost\"\u003e$0\u003c/p\u003e\n\u003cp class=\"big-caption\" id=\"lifetime-caption\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"metrics\"\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eFirst year\u003c/span\u003e\u003cstrong id=\"first-year\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eLater year\u003c/span\u003e\u003cstrong id=\"later-year\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eMonthly average\u003c/span\u003e\u003cstrong id=\"per-month\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cul aria-label=\"Lifetime cost breakdown\" class=\"breakdown\"\u003e\n\u003cli\u003e\u003cspan\u003eAdoption or purchase\u003c/span\u003e\u003cstrong id=\"adoption-total\"\u003e$0\u003c/strong\u003e\u003c/li\u003e\n\u003cli\u003e\u003cspan\u003eFood\u003c/span\u003e\u003cstrong id=\"food-total\"\u003e$0\u003c/strong\u003e\u003c/li\u003e\n\u003cli\u003e\u003cspan\u003eVeterinary care\u003c/span\u003e\u003cstrong id=\"vet-total\"\u003e$0\u003c/strong\u003e\u003c/li\u003e\n\u003cli\u003e\u003cspan\u003ePet insurance\u003c/span\u003e\u003cstrong id=\"insurance-total\"\u003e$0\u003c/strong\u003e\u003c/li\u003e\n\u003cli\u003e\u003cspan\u003eOther yearly costs\u003c/span\u003e\u003cstrong id=\"other-total\"\u003e$0\u003c/strong\u003e\u003c/li\u003e\n\u003c/ul\u003e\n\u003cdiv class=\"actions\"\u003e\n\u003ca class=\"action email\" href=\"#\" id=\"email-results\" role=\"button\"\u003eEmail my results\u003c/a\u003e\n\u003cbutton class=\"action\" id=\"copy-results\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003c/div\u003e\n\u003cdetails\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cp id=\"explanation\"\u003e\u003c/p\u003e\n\u003cp\u003eThis is a planning estimate. It assumes yearly costs stay the same and does not account for inflation, emergency care, training, grooming, boarding, damage, or end-of-life care unless you included them under other costs.\u003c/p\u003e\n\u003c/details\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003cp class=\"disclaimer\"\u003eFor informational purposes only. Actual costs vary by dog, location, and care needs.\u003c/p\u003e\n\u003c/main\u003e\n\u003c/div\u003e"])</script><script>self.__next_f.push([1,"26:[\"$\",\"$L28\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,null,null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$29\"}}],\"$L2a\",\"$L2b\",\"$L2c\",\"$L2d\",\"$L2e\"]}]]}],\"$L2f\"]}]\n31:T16e0,"])</script><script>self.__next_f.push([1,"\u003cdiv class=\"page\"\u003e\n\u003ca class=\"back-link\" href=\"/money/\"\u003e← Honed Money\u003c/a\u003e\n\u003cmain\u003e\n\u003cdiv class=\"hs-theme-row\"\u003e\u003cdiv class=\"hs-theme-switch\" data-hs-theme-switch=\"\"\u003e\u003cdiv aria-label=\"Page theme\" class=\"hs-theme-seg\" role=\"group\"\u003e\u003cbutton aria-pressed=\"false\" data-theme-choice=\"system\" type=\"button\"\u003eSystem\u003c/button\u003e\u003cbutton aria-pressed=\"false\" data-theme-choice=\"light\" type=\"button\"\u003eLight\u003c/button\u003e\u003cbutton aria-pressed=\"true\" data-theme-choice=\"dark\" type=\"button\"\u003eDark\u003c/button\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003cheader class=\"intro\"\u003e\n\u003cp class=\"eyebrow\"\u003ePets\u003c/p\u003e\n\n\u003cdiv class=\"hs-hero\"\u003e\n\u003cimg alt=\"\" aria-hidden=\"true\" src=\"/money/images/pets.webp\"/\u003e\n\u003cdiv class=\"shade\"\u003e\u003c/div\u003e\n\u003ch1 class=\"hs-hero-title\"\u003eWhat will a lifetime with your dog cost?\u003c/h1\u003e\n\u003c/div\u003e\n\u003cp class=\"lede\"\u003eAdd the upfront and yearly costs to estimate the first year, a typical year after that, and the full lifetime total.\u003c/p\u003e\n\u003c/header\u003e\n\u003cdiv class=\"calculator\"\u003e\n\u003csection aria-labelledby=\"inputs-heading\" class=\"panel form-panel\"\u003e\n\u003ch2 class=\"section-heading\" id=\"inputs-heading\"\u003eYour estimates\u003c/h2\u003e\n\u003cp class=\"section-note\"\u003eUse yearly totals, not monthly bills. Every field is required.\u003c/p\u003e\n\u003cform id=\"cost-form\" novalidate=\"\"\u003e\n\u003cdiv class=\"fields\"\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"adoption\"\u003eAdoption or purchase cost\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput aria-describedby=\"adoption-error\" class=\"has-prefix\" id=\"adoption\" inputmode=\"decimal\" min=\"0\" name=\"adoption\" placeholder=\"350\" step=\"1\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"adoption-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"food\"\u003eFood per year\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput aria-describedby=\"food-error\" class=\"has-prefix\" id=\"food\" inputmode=\"decimal\" min=\"0\" name=\"food\" placeholder=\"720\" step=\"1\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"food-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"vet\"\u003eVeterinary care per year\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput aria-describedby=\"vet-error\" class=\"has-prefix\" id=\"vet\" inputmode=\"decimal\" min=\"0\" name=\"vet\" placeholder=\"600\" step=\"1\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"vet-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"insurance\"\u003ePet insurance per year\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput aria-describedby=\"insurance-error\" class=\"has-prefix\" id=\"insurance\" inputmode=\"decimal\" min=\"0\" name=\"insurance\" placeholder=\"540\" step=\"1\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"insurance-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"other\"\u003eOther costs per year\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput aria-describedby=\"other-error\" class=\"has-prefix\" id=\"other\" inputmode=\"decimal\" min=\"0\" name=\"other\" placeholder=\"400\" step=\"1\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"other-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"lifespan\"\u003eExpected lifespan\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cinput aria-describedby=\"lifespan-error\" class=\"has-suffix\" id=\"lifespan\" inputmode=\"numeric\" max=\"40\" min=\"1\" name=\"lifespan\" placeholder=\"12\" step=\"1\" type=\"number\"/\u003e\n\u003cspan class=\"suffix\"\u003eyears\u003c/span\u003e\n\u003c/div\u003e\n\u003cp class=\"error\" id=\"lifespan-error\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eCalculate dog ownership cost\u003c/button\u003e\n\u003c/form\u003e\n\u003c/section\u003e\n\u003csection aria-labelledby=\"results-heading\" aria-live=\"polite\" class=\"panel result-shell\"\u003e\n\u003cdiv class=\"empty-state\" id=\"empty-state\"\u003e\n\u003cdiv aria-hidden=\"true\" class=\"empty-mark\"\u003e\n\u003csvg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.6\" viewbox=\"0 0 64 64\"\u003e\n\u003cpath d=\"M20 27c-5-1-9-7-8-14 7 0 12 4 14 9m18 5c5-1 9-7 8-14-7 0-12 4-14 9\"\u003e\u003c/path\u003e\n\u003cpath d=\"M21 23c3-4 7-6 11-6s8 2 11 6c4 5 5 13 2 19-3 7-8 11-13 11s-10-4-13-11c-3-6-2-14 2-19Z\"\u003e\u003c/path\u003e\n\u003cpath d=\"M28 35h8l-4 5-4-5Z\" fill=\"currentColor\"\u003e\u003c/path\u003e\u003cpath d=\"M32 40v5m0 0c-2 0-4-1-5-3m5 3c2 0 4-1 5-3\"\u003e\u003c/path\u003e\n\u003ccircle cx=\"25\" cy=\"30\" fill=\"currentColor\" r=\"1.5\" stroke=\"none\"\u003e\u003c/circle\u003e\u003ccircle cx=\"39\" cy=\"30\" fill=\"currentColor\" r=\"1.5\" stroke=\"none\"\u003e\u003c/circle\u003e\n\u003c/svg\u003e\n\u003c/div\u003e\n\u003ch2\u003eReady for your numbers\u003c/h2\u003e\n\u003cp\u003eEnter your estimates to see the total. Nothing is calculated until you press the button.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"results\" hidden=\"\" id=\"results\"\u003e\n\u003cdiv class=\"result-top\"\u003e\n\u003cp class=\"result-label\" id=\"results-heading\"\u003eEstimated lifetime cost\u003c/p\u003e\n\u003cp class=\"big-number\" id=\"lifetime-cost\"\u003e$0\u003c/p\u003e\n\u003cp class=\"big-caption\" id=\"lifetime-caption\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"metrics\"\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eFirst year\u003c/span\u003e\u003cstrong id=\"first-year\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eLater year\u003c/span\u003e\u003cstrong id=\"later-year\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eMonthly average\u003c/span\u003e\u003cstrong id=\"per-month\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cul aria-label=\"Lifetime cost breakdown\" class=\"breakdown\"\u003e\n\u003cli\u003e\u003cspan\u003eAdoption or purchase\u003c/span\u003e\u003cstrong id=\"adoption-total\"\u003e$0\u003c/strong\u003e\u003c/li\u003e\n\u003cli\u003e\u003cspan\u003eFood\u003c/span\u003e\u003cstrong id=\"food-total\"\u003e$0\u003c/strong\u003e\u003c/li\u003e\n\u003cli\u003e\u003cspan\u003eVeterinary care\u003c/span\u003e\u003cstrong id=\"vet-total\"\u003e$0\u003c/strong\u003e\u003c/li\u003e\n\u003cli\u003e\u003cspan\u003ePet insurance\u003c/span\u003e\u003cstrong id=\"insurance-total\"\u003e$0\u003c/strong\u003e\u003c/li\u003e\n\u003cli\u003e\u003cspan\u003eOther yearly costs\u003c/span\u003e\u003cstrong id=\"other-total\"\u003e$0\u003c/strong\u003e\u003c/li\u003e\n\u003c/ul\u003e\n\u003cdiv class=\"actions\"\u003e\n\u003ca class=\"action email\" href=\"#\" id=\"email-results\" role=\"button\"\u003eEmail my results\u003c/a\u003e\n\u003cbutton class=\"action\" id=\"copy-results\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003c/div\u003e\n\u003cdetails\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cp id=\"explanation\"\u003e\u003c/p\u003e\n\u003cp\u003eThis is a planning estimate. It assumes yearly costs stay the same and does not account for inflation, emergency care, training, grooming, boarding, damage, or end-of-life care unless you included them under other costs.\u003c/p\u003e\n\u003c/details\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003cp class=\"disclaimer\"\u003eFor informational purposes only. Actual costs vary by dog, location, and care needs.\u003c/p\u003e\n\u003c/main\u003e\n\u003c/div\u003e"])</script><script>self.__next_f.push([1,"32:T1f43,"])</script><script>self.__next_f.push([1,"\n    (function () {\n      \"use strict\";\n\n      var form = document.getElementById(\"cost-form\");\n      var emptyState = document.getElementById(\"empty-state\");\n      var results = document.getElementById(\"results\");\n      var toast = document.getElementById(\"toast\");\n      var resultText = \"\";\n      var toastTimer;\n      var fields = [\n        { id: \"adoption\", positive: false },\n        { id: \"food\", positive: false },\n        { id: \"vet\", positive: false },\n        { id: \"insurance\", positive: false },\n        { id: \"other\", positive: false },\n        { id: \"lifespan\", positive: true, whole: true, max: 40 }\n      ];\n\n      function wholeMoney(value) {\n        return new Intl.NumberFormat(\"en-US\", {\n          style: \"currency\",\n          currency: \"USD\",\n          maximumFractionDigits: 0\n        }).format(value);\n      }\n\n      function showToast(message) {\n        clearTimeout(toastTimer);\n        toast.textContent = message;\n        toast.classList.add(\"show\");\n        toastTimer = setTimeout(function () { toast.classList.remove(\"show\"); }, 2200);\n      }\n\n      function clearError(input) {\n        input.setAttribute(\"aria-invalid\", \"false\");\n        document.getElementById(input.id + \"-error\").textContent = \"\";\n      }\n\n      function setError(input, message) {\n        input.setAttribute(\"aria-invalid\", \"true\");\n        document.getElementById(input.id + \"-error\").textContent = message;\n      }\n\n      fields.forEach(function (field) {\n        document.getElementById(field.id).addEventListener(\"input\", function () { clearError(this); });\n      });\n\n      form.addEventListener(\"submit\", function (event) {\n        event.preventDefault();\n        var values = {};\n        var valid = true;\n        var firstInvalid = null;\n\n        fields.forEach(function (field) {\n          var input = document.getElementById(field.id);\n          var raw = input.value.trim();\n          var value = Number(raw);\n          clearError(input);\n\n          if (raw === \"\" || !Number.isFinite(value)) {\n            setError(input, \"Enter a number.\");\n            valid = false;\n            firstInvalid = firstInvalid || input;\n          } else if (field.positive \u0026\u0026 value \u003c= 0) {\n            setError(input, \"Enter a number greater than zero.\");\n            valid = false;\n            firstInvalid = firstInvalid || input;\n          } else if (!field.positive \u0026\u0026 value \u003c 0) {\n            setError(input, \"Enter zero or a positive amount.\");\n            valid = false;\n            firstInvalid = firstInvalid || input;\n          } else if (field.whole \u0026\u0026 !Number.isInteger(value)) {\n            setError(input, \"Enter a whole number of years.\");\n            valid = false;\n            firstInvalid = firstInvalid || input;\n          } else if (field.max \u0026\u0026 value \u003e field.max) {\n            setError(input, \"Enter \" + field.max + \" years or less.\");\n            valid = false;\n            firstInvalid = firstInvalid || input;\n          }\n          values[field.id] = value;\n        });\n\n        if (!valid) {\n          firstInvalid.focus();\n          return;\n        }\n\n        var yearly = values.food + values.vet + values.insurance + values.other;\n        var firstYear = values.adoption + yearly;\n        var lifetime = values.adoption + (yearly * values.lifespan);\n        var monthly = lifetime / (values.lifespan * 12);\n        var foodTotal = values.food * values.lifespan;\n        var vetTotal = values.vet * values.lifespan;\n        var insuranceTotal = values.insurance * values.lifespan;\n        var otherTotal = values.other * values.lifespan;\n        var categories = [\n          { name: \"food\", value: foodTotal },\n          { name: \"veterinary care\", value: vetTotal },\n          { name: \"pet insurance\", value: insuranceTotal },\n          { name: \"other costs\", value: otherTotal },\n          { name: \"the adoption or purchase cost\", value: values.adoption }\n        ];\n        categories.sort(function (a, b) { return b.value - a.value; });\n        var leading = categories[0];\n        var leadingShare = lifetime \u003e 0 ? Math.round((leading.value / lifetime) * 100) : 0;\n        var lifeLabel = values.lifespan + (values.lifespan === 1 ? \" year\" : \" years\");\n\n        document.getElementById(\"lifetime-cost\").textContent = wholeMoney(lifetime);\n        document.getElementById(\"lifetime-caption\").textContent = \"Across an expected \" + lifeLabel;\n        document.getElementById(\"first-year\").textContent = wholeMoney(firstYear);\n        document.getElementById(\"later-year\").textContent = wholeMoney(yearly);\n        document.getElementById(\"per-month\").textContent = wholeMoney(monthly);\n        document.getElementById(\"adoption-total\").textContent = wholeMoney(values.adoption);\n        document.getElementById(\"food-total\").textContent = wholeMoney(foodTotal);\n        document.getElementById(\"vet-total\").textContent = wholeMoney(vetTotal);\n        document.getElementById(\"insurance-total\").textContent = wholeMoney(insuranceTotal);\n        document.getElementById(\"other-total\").textContent = wholeMoney(otherTotal);\n\n        var explanation;\n        if (lifetime === 0) {\n          explanation = \"Your current entries produce a $0 estimate. Add the costs you expect to pay for a more useful planning total.\";\n        } else {\n          explanation = \"Your first year is higher because it includes the one-time adoption or purchase cost. After that, your entered yearly costs total \" + wholeMoney(yearly) + \". Across the full estimate, \" + leading.name + \" is the largest category at about \" + leadingShare + \"% of the total.\";\n        }\n        document.getElementById(\"explanation\").textContent = explanation;\n\n        resultText = [\n          \"Dog ownership cost estimate\",\n          \"\",\n          \"Expected lifespan: \" + lifeLabel,\n          \"Estimated lifetime cost: \" + wholeMoney(lifetime),\n          \"First-year cost: \" + wholeMoney(firstYear),\n          \"Typical later year: \" + wholeMoney(yearly),\n          \"Average per month: \" + wholeMoney(monthly),\n          \"\",\n          \"Lifetime breakdown\",\n          \"Adoption or purchase: \" + wholeMoney(values.adoption),\n          \"Food: \" + wholeMoney(foodTotal),\n          \"Veterinary care: \" + wholeMoney(vetTotal),\n          \"Pet insurance: \" + wholeMoney(insuranceTotal),\n          \"Other yearly costs: \" + wholeMoney(otherTotal),\n          \"\",\n          \"This planning estimate assumes yearly costs stay the same. It may not include inflation, emergency care, training, grooming, boarding, damage, or end-of-life care.\",\n          \"For informational purposes only.\"\n        ].join(\"\\n\");\n\n        document.getElementById(\"email-results\").href = \"mail\"+\"to:?subject=\" + encodeURIComponent(\"My dog ownership cost estimate\") + \"\u0026body=\" + encodeURIComponent(resultText);\n        emptyState.hidden = true;\n        results.hidden = false;\n\n        if (window.matchMedia(\"(max-width: 820px)\").matches) {\n          results.scrollIntoView({ behavior: \"smooth\", block: \"start\" });\n        }\n      });\n\n      document.getElementById(\"copy-results\").addEventListener(\"click\", function () {\n        if (!resultText) return;\n        if (navigator.clipboard \u0026\u0026 window.isSecureContext) {\n          navigator.clipboard.writeText(resultText).then(function () {\n            showToast(\"Results copied\");\n          }).catch(function () { fallbackCopy(); });\n        } else {\n          fallbackCopy();\n        }\n      });\n\n      function fallbackCopy() {\n        var area = document.createElement(\"textarea\");\n        area.value = resultText;\n        area.setAttribute(\"readonly\", \"\");\n        area.style.position = \"fixed\";\n        area.style.opacity = \"0\";\n        document.body.appendChild(area);\n        area.select();\n        try {\n          var copied = document.execCommand(\"copy\");\n          showToast(copied ? \"Results copied\" : \"Select and copy the results manually\");\n        } catch (error) {\n          showToast(\"Copy was blocked by this browser\");\n        }\n        document.body.removeChild(area);\n      }\n    }());\n  "])</script><script>self.__next_f.push([1,"33:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}34:T1afe,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#17202b;--muted:#536273;--faint:#728094;--paper:#f4f7fa;--surface:#ffffff;--surface-2:#e9eef4;--line:#cad3de;--blue:#426f9f;--orange:#e77f00;--orange-hover:#ca6e00;--orange-ink:#14110d;--red:#c83840;--focus:#285f9a;--shadow:0 18px 48px rgba(15, 28, 43, .12) }\n[data-theme=\"dark\"] .mdp { --ink:#f5f7fa;--muted:#b3bdca;--faint:#8994a3;--paper:#0b1320;--surface:#141922;--surface-2:#1c2430;--line:#303948;--blue:#2ec4b6;--orange:#ff5d2a;--orange-hover:#ffab42;--orange-ink:#14110d;--red:#ff767d;--focus:#8ab4e4;--shadow:0 22px 56px rgba(0, 0, 0, .38) }\n  .mdp button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }\n  .mdp .eyebrow { margin: 0 0 12px; color: var(--orange); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }\n  .mdp .lede { margin: 22px 0 0; max-width: 650px; color: var(--muted); font-size: clamp(1.03rem, 2vw, 1.2rem); }\n  .mdp .calculator { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr); gap: 24px; align-items: start; }\n  .mdp .panel { overflow: hidden; background: var(--surface); box-shadow: var(--shadow); border-radius: 18px; }\n  .mdp .form-panel { padding: 30px; }\n  .mdp .result-shell { padding: 30px; }\n  .mdp .section-heading { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }\n  .mdp .section-note { margin: 6px 0 24px; color: var(--muted); font-size: .92rem; }\n  .mdp .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }\n  .mdp .field { min-width: 0; }\n  .mdp .field.full { grid-column: 1 / -1; }\n  .mdp label { display: block; margin-bottom: 7px; font-size: .88rem; font-weight: 750; }\n  .mdp .input-wrap { position: relative; }\n  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; font-size: .92rem; font-weight: 700; }\n  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; font-size: .92rem; font-weight: 700; }\n  .mdp .prefix { left: 14px; }\n  .mdp .suffix { right: 14px; }\n  .mdp input.has-prefix { padding-left: 31px; }\n  .mdp input.has-suffix { padding-right: 64px; }\n  .mdp input::placeholder { color: var(--faint); opacity: .72; }\n  .mdp input::-webkit-inner-spin-button { appearance: none; margin: 0; }\n  .mdp input::-webkit-outer-spin-button { appearance: none; margin: 0; }\n  .mdp input[aria-invalid=\"true\"] { border-color: var(--red); }\n  .mdp .error { min-height: 1.25em; margin: 7px 0 0; color: var(--red); font-size: .79rem; }\n  .mdp .calculate { width: 100%; min-height: 52px; margin-top: 6px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 800; cursor: pointer; }\n  .mdp .calculate:hover { filter: brightness(1.08); }\n  .mdp .result-shell { min-height: 546px; }\n  .mdp .empty-state { min-height: 486px; display: grid; align-content: center; gap: 18px; }\n  .mdp .empty-mark { width: 74px; height: 74px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--orange); }\n  .mdp .empty-mark svg { width: 42px; height: 42px; }\n  .mdp .empty-state h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.025em; }\n  .mdp .empty-state p { margin: 0; max-width: 340px; color: var(--muted); }\n  .mdp .results[hidden] { display: none; }\n  .mdp .empty-state[hidden] { display: none; }\n  .mdp .result-top { padding-bottom: 24px; border-bottom: 1px solid var(--line); }\n  .mdp .result-label { margin: 0 0 8px; color: var(--muted); font-size: .82rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }\n  .mdp .big-number { margin: 0; font-size: clamp(2.65rem, 7vw, 4.65rem); line-height: 1; letter-spacing: -.06em; font-weight: 800; }\n  .mdp .big-caption { margin: 9px 0 0; color: var(--muted); }\n  .mdp .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }\n  .mdp .metric { min-width: 0; padding: 15px; background: var(--surface-2); border-radius: 11px; }\n  .mdp .metric span { display: block; color: var(--muted); font-size: .78rem; }\n  .mdp .metric strong { display: block; margin-top: 4px; font-size: 1.05rem; }\n  .mdp .breakdown { margin: 0 0 22px; padding: 0; list-style: none; }\n  .mdp .breakdown li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .9rem; }\n  .mdp .breakdown li:last-child { border-bottom: 0; }\n  .mdp .breakdown strong { color: var(--ink); white-space: nowrap; }\n  .mdp .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n  .mdp .action { min-height: 48px; display: grid; place-items: center; border-radius: 10px; padding: 10px 13px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; }\n  .mdp .action:hover { background: var(--surface-2); }\n  .mdp .email { border-color: var(--orange); background: #FF5D2A; color: var(--orange-ink); }\n  .mdp .email:hover { background: var(--orange-hover); border-color: var(--orange-hover); }\n  .mdp details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 14px; }\n  .mdp summary { cursor: pointer; font-weight: 800; color: var(--blue); }\n  .mdp details p { margin: 12px 0 0; color: var(--muted); font-size: .9rem; }\n  .mdp .disclaimer { margin: 26px 0 0; color: var(--faint); font-size: .78rem; text-align: center; }\n  .mdp .toast { position: fixed; left: 50%; bottom: 24px; z-index: 10; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: 9px; background: var(--ink); color: var(--paper); font-size: .88rem; font-weight: 750; opacity: 0; pointer-events: none; transform: translate(-50%, 20px); transition: opacity .2s ease, transform .2s ease; box-shadow: var(--shadow); }\n  .mdp .toast.show { opacity: 1; transform: translate(-50%, 0); }\n@media (max-width: 900px) {\n  .mdp .metrics { grid-template-columns: 1fr 1fr; }\n  .mdp .metric:first-child { grid-column: 1 / -1; }\n}\n@media (max-width: 820px) {\n  .mdp .calculator { grid-template-columns: 1fr; }\n  .mdp .result-shell { min-height: auto; }\n  .mdp .empty-state { min-height: 280px; }\n}\n@media (max-width: 520px) {\n  .mdp .form-panel { padding: 21px; }\n  .mdp .result-shell { padding: 21px; }\n  .mdp .fields { grid-template-columns: 1fr; gap: 13px; }\n  .mdp .field.full { grid-column: auto; }\n  .mdp .metrics { grid-template-columns: 1fr; }\n  .mdp .actions { grid-template-columns: 1fr; }\n  .mdp .metric:first-child { grid-column: auto; }\n  .mdp .empty-state { min-height: 235px; }\n  .mdp .big-number { font-size: clamp(2.55rem, 15vw, 4rem); }\n}\n@media (prefers-reduced-motion: reduce) {\n  .mdp .toast { transition: none; }\n}"])</script><script>self.__next_f.push([1,"27:[\"$\",\"$L30\",null,{\"page\":{\"url\":\"/money/dog-ownership-cost-calculator/\",\"title\":\"Dog Ownership Cost Calculator | Honed Money\",\"description\":\"The lifetime price of a dog. Free dog ownership cost calculator from Honed Money — plain-English results, no signup needed.\",\"og\":{},\"twitter\":{},\"canonical\":\"https://honedsignal.com/money/dog-ownership-cost-calculator/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[],\"blocks\":[{\"type\":\"raw\",\"html\":\"$31\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-live=\\\"polite\\\" class=\\\"toast\\\" id=\\\"toast\\\" role=\\\"status\\\"\u003e\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Last reviewed: October 2026.\"},{\"type\":\"heading\",\"level\":3,\"html\":\"What's next?\"},{\"type\":\"list\",\"ordered\":false,\"items\":[\"\u003ca href=\\\"/money/dog-ownership-cost-calculator/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Dog Ownership Cost Calculator calculators\u003c/a\u003e\",\"\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\"]},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/money/images/pets.webp\"],\"scripts\":[\"$32\",\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Dog Ownership Cost Calculator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/dog-ownership-cost-calculator/\\\",\\\"description\\\":\\\"The lifetime price of a dog. Free dog ownership cost calculator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\",\"printCss\":\"$33\",\"printCssDropped\":2,\"pageCss\":\"$34\",\"pageCssDropped\":35,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\",\"/money/recent-tools.js\",\"/money/share-result.js\"],\"sharedOrder\":[\"recentTools\",\"shareResult\"],\"recentTools\":true,\"inputHints\":false,\"shareResult\":true,\"fuzzy\":false,\"searchAutocomplete\":false,\"homeAutocomplete\":false}}]\n"])</script><script>self.__next_f.push([1,"35:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n36:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n37:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n2a:[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-live=\\\"polite\\\" class=\\\"toast\\\" id=\\\"toast\\\" role=\\\"status\\\"\u003e\u003c/div\u003e\"}}]\n2b:[\"$\",\"$L35\",\"2\",{\"children\":\"Last reviewed: October 2026.\"}]\n2c:[\"$\",\"$L36\",\"3\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"What's next?\"}}]}]\n2d:[\"$\",\"div\",\"4\",{\"className\":\"hs-list\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cul\u003e\u003cli\u003e\u003ca href=\\\"/money/dog-ownership-cost-calculator/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Dog Ownership Cost Calculator calculators\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\u003c/li\u003e\u003c/ul\u003e\"}}]\n2e:[\"$\",\"div\",\"5\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n2f:[\"$\",\"$L37\",null,{}]\n"])</script><script>self.__next_f.push([1,"1b:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"1f:[[\"$\",\"title\",\"0\",{\"children\":\"Dog Ownership Cost Calculator | Honed Money\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"The lifetime price of a dog. Free dog ownership cost calculator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/dog-ownership-cost-calculator/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Dog Ownership Cost Calculator | Honed Money\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"The lifetime price of a dog. Free dog ownership cost calculator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"Dog Ownership Cost Calculator | Honed Money\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"The lifetime price of a dog. Free dog ownership cost calculator from Honed Money — plain-English results, no signup needed.\"}]]\n23:null\n"])</script></body></html>

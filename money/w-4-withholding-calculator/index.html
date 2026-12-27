@@ -1,788 +1,228 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <title>W-4 Withholding Calculator | Honed Money</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
-
-    :root {
-      --ink: #f4f6f8;
-      --muted: #aeb7c2;
-      --subtle: #7e8997;
-      --bg: #090c10;
-      --panel: #11161d;
-      --panel-2: #171d25;
-      --line: #2a333e;
-      --line-strong: #3b4654;
-      --orange: #ff5d2a;
-      --orange-ink: #171006;
-      --green: #39ff14;
-      --green-soft: rgba(57,255,20,.12);
-      --red: #ff696f;
-      --focus: #7fb6f1;
-      --shadow: 0 22px 60px rgba(0,0,0,.28);
-      --radius: 16px;
-    }
-
-    @media (prefers-color-scheme: light) {
-      :root {
-        --ink: #f7f9fb;
-        --muted: #b7c0ca;
-        --subtle: #8d99a6;
-        --bg: #10141a;
-        --panel: #171d24;
-        --panel-2: #1f2731;
-        --line: #303a46;
-        --line-strong: #465361;
-        --orange-ink: #171006;
-        --green: #4cff2d;
-        --green-soft: rgba(76,255,45,.11);
-        --red: #ff7479;
-        --focus: #8bc2fb;
-        --shadow: 0 18px 48px rgba(0,0,0,.25);
-      }
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-width: 0;
-      background:
-        linear-gradient(var(--line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--line) 1px, transparent 1px),
-        var(--bg);
-      background-size: 52px 52px;
-      background-position: -1px -1px;
-      color: var(--ink);
-      font-family: "DM Sans", system-ui, sans-serif;
-      line-height: 1.55;
-    }
-
-    a { color: inherit; }
-    button, input, select { font: inherit; }
-    button { cursor: pointer; }
-    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-
-    .page {
-      width: min(1140px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 20px 0 64px;
-    }
-
-    .home-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 40px;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: .92rem;
-      font-weight: 700;
-    }
-    .home-link:hover { color: var(--orange); }
-
-    .intro {
-      max-width: 810px;
-      padding: 34px 0 28px;
-    }
-    .year-line {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 14px;
-      color: var(--orange);
-      font: 600 .82rem/1.2 "IBM Plex Mono", monospace;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-    }
-    .year-line::before { content: ""; width: 28px; height: 3px; background: var(--orange); }
-    h1 {
-      margin: 0;
-      max-width: 760px;
-      font-size: clamp(2.35rem, 7vw, 5.35rem);
-      line-height: .98;
-      letter-spacing: -.055em;
-      font-weight: 700;
-    }
-    .lede {
-      margin: 22px 0 0;
-      max-width: 710px;
-      color: var(--muted);
-      font-size: clamp(1rem, 2vw, 1.19rem);
-    }
-    .plain-note {
-      margin: 18px 0 0;
-      padding-left: 16px;
-      border-left: 3px solid var(--orange);
-      color: var(--ink);
-      font-size: .96rem;
-    }
-
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-      gap: 20px;
-      align-items: start;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      align-items: baseline;
-      padding: 20px 22px;
-      border-bottom: 1px solid var(--line);
-    }
-    .card-head h2 { margin: 0; font-size: 1.18rem; letter-spacing: -.02em; }
-    .card-head span { color: var(--subtle); font: 500 .76rem "IBM Plex Mono", monospace; }
-
-    form { padding: 22px; }
-    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
-    .field { min-width: 0; }
-    .field.full { grid-column: 1 / -1; }
-    label { display: block; margin-bottom: 7px; font-size: .88rem; font-weight: 700; }
-    .optional { color: var(--subtle); font-weight: 500; }
-    .input-wrap { position: relative; }
-    .prefix {
-      position: absolute;
-      inset: 0 auto 0 13px;
-      display: grid;
-      place-items: center;
-      color: var(--subtle);
-      pointer-events: none;
-    }
-    input, select {
-      width: 100%;
-      min-height: 48px;
-      border: 1px solid var(--line-strong);
-      border-radius: 9px;
-      background: var(--panel-2);
-      color: var(--ink);
-      padding: 11px 13px;
-    }
-    input.with-prefix { padding-left: 30px; }
-    input::placeholder { color: var(--subtle); opacity: .82; }
-    input:focus, select:focus { border-color: var(--focus); }
-    .help { display: block; margin-top: 6px; color: var(--subtle); font-size: .76rem; line-height: 1.4; }
-    .separator { height: 1px; background: var(--line); margin: 22px 0; }
-
-    .primary {
-      width: 100%;
-      min-height: 51px;
-      border: 0;
-      border-radius: 9px;
-      background: #FF5D2A;
-      color: var(--orange-ink);
-      font-weight: 800;
-      box-shadow: 0 7px 0 #9d5600;
-      transition: transform .12s ease, box-shadow .12s ease;
-    }
-    .primary:hover { transform: translateY(-1px); box-shadow: 0 8px 0 #9d5600; }
-    .primary:active { transform: translateY(5px); box-shadow: 0 2px 0 #9d5600; }
-    .form-error {
-      display: none;
-      margin: 15px 0 0;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: rgba(229,72,77,.12);
-      color: var(--red);
-      font-weight: 700;
-      font-size: .88rem;
-    }
-    .form-error.show { display: block; }
-
-    .results-empty {
-      min-height: 460px;
-      display: grid;
-      align-content: center;
-      padding: 42px;
-      color: var(--muted);
-    }
-    .empty-mark {
-      width: 76px;
-      height: 92px;
-      border: 2px solid var(--line-strong);
-      border-radius: 8px;
-      position: relative;
-      margin-bottom: 25px;
-    }
-    .empty-mark::before, .empty-mark::after {
-      content: "";
-      position: absolute;
-      left: 15px;
-      right: 15px;
-      height: 2px;
-      background: var(--line-strong);
-    }
-    .empty-mark::before { top: 28px; box-shadow: 0 13px 0 var(--line-strong), 0 26px 0 var(--line-strong); }
-    .empty-mark::after { width: 16px; height: 16px; left: auto; right: -8px; bottom: -8px; background: var(--orange); border-radius: 50%; }
-    .results-empty h2 { margin: 0 0 8px; color: var(--ink); font-size: 1.45rem; }
-    .results-empty p { margin: 0; max-width: 420px; }
-
-    .results { display: none; padding: 22px; }
-    .results.show { display: block; }
-    .result-eyebrow { color: var(--muted); font-size: .85rem; font-weight: 700; }
-    .big-number {
-      margin: 4px 0 2px;
-      font: 600 clamp(2.7rem, 8vw, 5rem)/1 "IBM Plex Mono", monospace;
-      letter-spacing: -.055em;
-      color: var(--ink);
-    }
-    .big-caption { color: var(--muted); font-size: .92rem; }
-    .target-strip {
-      margin: 20px 0;
-      padding: 17px 18px;
-      background: var(--green-soft);
-      border-left: 4px solid var(--green);
-    }
-    .target-strip strong { display: block; color: var(--green); font-size: 1.05rem; }
-    .target-strip p { margin: 3px 0 0; font-size: .88rem; }
-
-    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .metric { padding: 14px; background: var(--panel-2); border-radius: 9px; }
-    .metric span { display: block; color: var(--subtle); font-size: .75rem; }
-    .metric strong { display: block; margin-top: 3px; font: 600 1.05rem "IBM Plex Mono", monospace; }
-
-    .w4-guide { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 21px; }
-    .w4-guide h3 { margin: 0 0 12px; font-size: 1rem; }
-    .step { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-    .step:last-child { border-bottom: 0; }
-    .step-code { color: var(--orange); font: 600 .78rem "IBM Plex Mono", monospace; }
-    .step strong { display: block; font-size: .91rem; }
-    .step p { margin: 2px 0 0; color: var(--muted); font-size: .82rem; }
-
-    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
-    .action {
-      min-height: 46px;
-      border-radius: 8px;
-      border: 1px solid var(--line-strong);
-      background: var(--panel-2);
-      color: var(--ink);
-      font-weight: 800;
-      text-decoration: none;
-      display: inline-grid;
-      place-items: center;
-      text-align: center;
-      padding: 9px 12px;
-    }
-    .action.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }
-    .copy-status { min-height: 20px; margin: 8px 0 0; color: var(--green); font-size: .78rem; text-align: center; }
-
-    details { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 15px; }
-    summary { cursor: pointer; font-weight: 800; }
-    .explain { color: var(--muted); font-size: .89rem; }
-    .explain p { margin: 11px 0 0; }
-
-    .verification {
-      margin-top: 20px;
-      padding: 20px 22px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-    }
-    .verification h2 { margin: 0 0 6px; font-size: 1.05rem; }
-    .verification p { margin: 0; color: var(--muted); font-size: .9rem; }
-    .verification a { color: var(--orange); font-weight: 800; }
-
-    .method {
-      margin-top: 34px;
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 18px;
-    }
-    .method section { padding-top: 14px; border-top: 3px solid var(--line-strong); }
-    .method h2 { margin: 0 0 7px; font-size: .95rem; }
-    .method p { margin: 0; color: var(--muted); font-size: .82rem; }
-    .method a { color: var(--orange); }
-    footer { margin-top: 35px; color: var(--subtle); font-size: .75rem; }
-
-    @media (max-width: 820px) {
-      .workspace { grid-template-columns: 1fr; }
-      .results-empty { min-height: 280px; }
-      .method { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 560px) {
-      .page { width: min(100% - 22px, 1140px); padding-top: 8px; }
-      .intro { padding: 24px 4px 22px; }
-      .field-grid { grid-template-columns: 1fr; }
-      .field.full { grid-column: auto; }
-      form, .results { padding: 18px; }
-      .card-head { padding: 17px 18px; }
-      .metrics, .action-row { grid-template-columns: 1fr; }
-      .results-empty { padding: 30px 22px; }
-      .big-number { font-size: clamp(2.5rem, 14vw, 4rem); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .primary { transition: none; }
-    }
-    @media print {
-      body { background: #fff; color: #000; }
-      .home-link, form, .action-row, .copy-status { display: none !important; }
-      .workspace { display: block; }
-      .results-card { box-shadow: none; }
-    }
-  </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="Get withholding right. Free w-4 withholding calculator from Honed Money — plain-English results, no signup needed." />
-<link rel="canonical" href="https://honedsignal.com/money/w-4-withholding-calculator/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>W-4 Withholding Calculator | Honed Money</title><meta name="description" content="Get withholding right. Free w-4 withholding calculator from Honed Money — plain-English results, no signup needed."/><link rel="canonical" href="https://honedsignal.com/money/w-4-withholding-calculator/"/><meta property="og:title" content="W-4 Withholding Calculator | Honed Money"/><meta property="og:description" content="Get withholding right. Free w-4 withholding calculator from Honed Money — plain-English results, no signup needed."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="W-4 Withholding Calculator | Honed Money"/><meta name="twitter:description" content="Get withholding right. Free w-4 withholding calculator from Honed Money — plain-English results, no signup needed."/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication",
 "name":"W-4 Withholding Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any",
 "url":"https://honedsignal.com/money/w-4-withholding-calculator/","description":"Get withholding right. Free w-4 withholding calculator from Honed Money — plain-English results, no signup needed.",
-"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-</script>
-<!-- honed-seo-end -->
-  <link rel="stylesheet" href="/money/print.css" media="print">
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-3e">
-/* Theme kit (tranche 3E): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --subtle: #82868A;
-  --bg: #FAF8F4;
-  --panel: #FFFFFF;
-  --panel-2: #EFEDE8;
-  --line: #D9D5CC;
-  --line-strong: #A39A83;
-  --orange: #C44820;
-  --green: #147C36;
-  --green-soft: rgba(20,124,54,.12);
-  --red: #BD343B;
-  --focus: #0A665C;
-  --shadow: 0 22px 60px rgba(11, 19, 32,.12);
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>@media print {
+.mdp * { background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important; }
+.mdp { background: #fff !important;
+    color: #000 !important; }
+.mdp { font-size: 12pt;
+    line-height: 1.45; }
+.mdp /* Chrome/Safari link URLs are noise on paper. */
+  a { color: #000 !important; text-decoration: none !important; }
+.mdp a[href^="http"]:after { content: ""; }
+.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */
+  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type="submit"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }
+.mdp /* Keep form state readable: show inputs as plain values. */
+  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;
+    color: #000 !important; }
+.mdp /* Avoid splitting result blocks across pages. */
+  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }
+.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }
+.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }
 }
-html[data-theme="light"] .hs-next { background: #FFFFFF; border-color: #D9D5CC; }
-html[data-theme="light"] .hs-next h3 { color: #9E3A1A; }
-html[data-theme="light"] .hs-next a { color: #0B1320; }
-html[data-theme="light"] .hs-next a:hover { color: #C44820; }
-html[data-theme="light"] .hs-next a span.arr { color: #C44820; }
-html[data-theme="light"] .hs-reviewed { color: #5F636A !important; }
-html[data-theme="light"] .hs-legal { color: #5F636A !important; border-top-color: #D9D5CC !important; }
-html[data-theme="light"] .hs-legal a { color: #0D7A6E !important; }
-html[data-theme="light"] .hm-hint { color: #5F636A; background: rgba(196, 72, 32,.08); border-left-color: #C44820; }
-html[data-theme="light"] .hm-hint-btn { background: #FFFFFF; border-color: #C44820; color: #9E3A1A; }
-html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-btn:focus-visible { background: #C44820; color: #FFFFFF; outline-color: #C44820; }
 @media print {
-  html[data-theme="dark"] {
-    --ink: #0B1320 !important;
-    --muted: #5F636A !important;
-    --subtle: #82868A !important;
-    --bg: #FAF8F4 !important;
-    --panel: #FFFFFF !important;
-    --panel-2: #EFEDE8 !important;
-    --line: #D9D5CC !important;
-    --line-strong: #A39A83 !important;
-    --orange: #C44820 !important;
-    --green: #147C36 !important;
-    --green-soft: rgba(20,124,54,.12) !important;
-    --red: #BD343B !important;
-    --focus: #0A665C !important;
-    --shadow: 0 22px 60px rgba(11, 19, 32,.12) !important;
-  }
+.mdp { background: #fff; color: #000; }
+.mdp .home-link, .mdp form, .mdp .action-row, .mdp .copy-status { display: none !important; }
+.mdp .workspace { display: block; }
+.mdp .results-card { box-shadow: none; }
+}</style><style>[data-theme="light"] .mdp { --ink:#0B1320;--muted:#5F636A;--subtle:#82868A;--bg:#FAF8F4;--panel:#FFFFFF;--panel-2:#EFEDE8;--line:#D9D5CC;--line-strong:#A39A83;--orange:#C44820;--green:#147C36;--green-soft:rgba(20,124,54,.12);--red:#BD343B;--focus:#0A665C;--shadow:0 22px 60px rgba(11, 19, 32,.12) }
+  .mdp .home-link { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; font-size: .92rem; font-weight: 700; }
+  .mdp .home-link:hover { color: var(--orange); }
+  .mdp .workspace { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+  .mdp .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .mdp .card-head { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 20px 22px; border-bottom: 1px solid var(--line); }
+  .mdp .card-head h2 { margin: 0; font-size: 1.18rem; letter-spacing: -.02em; }
+  .mdp .card-head span { color: var(--subtle); font: 500 .76rem "IBM Plex Mono", monospace; }
+  .mdp form { padding: 22px; }
+  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+  .mdp .field { min-width: 0; }
+  .mdp .field.full { grid-column: 1 / -1; }
+  .mdp label { display: block; margin-bottom: 7px; font-size: .88rem; font-weight: 700; }
+  .mdp .optional { color: var(--subtle); font-weight: 500; }
+  .mdp .input-wrap { position: relative; }
+  .mdp .prefix { position: absolute; inset: 0 auto 0 13px; display: grid; place-items: center; color: var(--subtle); pointer-events: none; }
+  .mdp input.with-prefix { padding-left: 30px; }
+  .mdp input::placeholder { color: var(--subtle); opacity: .82; }
+  .mdp input:focus { border-color: var(--focus); }
+  .mdp select:focus { border-color: var(--focus); }
+  .mdp .help { display: block; margin-top: 6px; color: var(--subtle); font-size: .76rem; line-height: 1.4; }
+  .mdp .separator { height: 1px; background: var(--line); margin: 22px 0; }
+  .mdp .primary { width: 100%; min-height: 51px; border: 0; border-radius: 9px; background: #FF5D2A; color: var(--orange-ink); font-weight: 800; box-shadow: 0 7px 0 #9d5600; transition: transform .12s ease, box-shadow .12s ease; }
+  .mdp .primary:hover { transform: translateY(-1px); box-shadow: 0 8px 0 #9d5600; }
+  .mdp .primary:active { transform: translateY(5px); box-shadow: 0 2px 0 #9d5600; }
+  .mdp .form-error { display: none; margin: 15px 0 0; padding: 10px 12px; border-radius: 8px; background: rgba(229,72,77,.12); color: var(--red); font-weight: 700; font-size: .88rem; }
+  .mdp .form-error.show { display: block; }
+  .mdp .results-empty { min-height: 460px; display: grid; align-content: center; padding: 42px; color: var(--muted); }
+  .mdp .empty-mark { width: 76px; height: 92px; border: 2px solid var(--line-strong); border-radius: 8px; position: relative; margin-bottom: 25px; }
+  .mdp .empty-mark::before { content: ""; position: absolute; left: 15px; right: 15px; height: 2px; background: var(--line-strong); }
+  .mdp .empty-mark::after { content: ""; position: absolute; left: 15px; right: 15px; height: 2px; background: var(--line-strong); }
+  .mdp .empty-mark::before { top: 28px; box-shadow: 0 13px 0 var(--line-strong), 0 26px 0 var(--line-strong); }
+  .mdp .empty-mark::after { width: 16px; height: 16px; left: auto; right: -8px; bottom: -8px; background: var(--orange); border-radius: 50%; }
+  .mdp .results-empty h2 { margin: 0 0 8px; color: var(--ink); font-size: 1.45rem; }
+  .mdp .results-empty p { margin: 0; max-width: 420px; }
+  .mdp .results { display: none; padding: 22px; }
+  .mdp .results.show { display: block; }
+  .mdp .result-eyebrow { color: var(--muted); font-size: .85rem; font-weight: 700; }
+  .mdp .big-number { margin: 4px 0 2px; font: 600 clamp(2.7rem, 8vw, 5rem)/1 "IBM Plex Mono", monospace; letter-spacing: -.055em; color: var(--ink); }
+  .mdp .big-caption { color: var(--muted); font-size: .92rem; }
+  .mdp .target-strip { margin: 20px 0; padding: 17px 18px; background: var(--green-soft); border-left: 4px solid var(--green); }
+  .mdp .target-strip strong { display: block; color: var(--green); font-size: 1.05rem; }
+  .mdp .target-strip p { margin: 3px 0 0; font-size: .88rem; }
+  .mdp .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mdp .metric { padding: 14px; background: var(--panel-2); border-radius: 9px; }
+  .mdp .metric span { display: block; color: var(--subtle); font-size: .75rem; }
+  .mdp .metric strong { display: block; margin-top: 3px; font: 600 1.05rem "IBM Plex Mono", monospace; }
+  .mdp .w4-guide { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 21px; }
+  .mdp .w4-guide h3 { margin: 0 0 12px; font-size: 1rem; }
+  .mdp .step { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .mdp .step:last-child { border-bottom: 0; }
+  .mdp .step-code { color: var(--orange); font: 600 .78rem "IBM Plex Mono", monospace; }
+  .mdp .step strong { display: block; font-size: .91rem; }
+  .mdp .step p { margin: 2px 0 0; color: var(--muted); font-size: .82rem; }
+  .mdp .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .mdp .action { min-height: 46px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--ink); font-weight: 800; text-decoration: none; display: inline-grid; place-items: center; text-align: center; padding: 9px 12px; }
+  .mdp .action.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }
+  .mdp .copy-status { min-height: 20px; margin: 8px 0 0; color: var(--green); font-size: .78rem; text-align: center; }
+  .mdp details { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 15px; }
+  .mdp summary { cursor: pointer; font-weight: 800; }
+  .mdp .explain { color: var(--muted); font-size: .89rem; }
+  .mdp .explain p { margin: 11px 0 0; }
+@media (max-width: 820px) {
+  .mdp .workspace { grid-template-columns: 1fr; }
+  .mdp .results-empty { min-height: 280px; }
 }
-</style>
-</head>
-<body>
-  <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-    <a class="home-link" href="/money/" aria-label="Back to Honed Money">← Honed Money</a>
-
-    <header class="intro">
-      <div class="year-line">2026 federal estimate</div>
-      <style data-hs-hero>
-.hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
-.hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
-.hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
-@media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
-</style>
-<div class="hs-hero">
-  <img src="/money/images/taxes.webp" alt="" aria-hidden="true">
-  <div class="shade"></div>
-  <h1 class="hs-hero-title">Dial in your paycheck withholding.</h1>
+@media (max-width: 560px) {
+  .mdp .field-grid { grid-template-columns: 1fr; }
+  .mdp .field.full { grid-column: auto; }
+  .mdp form { padding: 18px; }
+  .mdp .results { padding: 18px; }
+  .mdp .card-head { padding: 17px 18px; }
+  .mdp .metrics { grid-template-columns: 1fr; }
+  .mdp .action-row { grid-template-columns: 1fr; }
+  .mdp .results-empty { padding: 30px 22px; }
+  .mdp .big-number { font-size: clamp(2.5rem, 14vw, 4rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mdp .primary { transition: none; }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">2026 federal estimate</span><div class="hs-raw"><div class="hs-hero">
+<img alt="" aria-hidden="true" src="/money/images/taxes.webp"/>
+<div class="shade"></div>
+<h1 class="hs-hero-title">Dial in your paycheck withholding.</h1>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Estimate your annual federal income tax, a per-paycheck withholding target, and the entries that may belong on a new W-4.</span><div><p class="hs-p"><strong>One important update:</strong> today’s Form W-4 does not use “allowances.” It uses filing status, dependent credits, other income or deductions, and an optional extra dollar amount.</p></div></div><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a aria-label="Back to Honed Money" class="home-link" href="/money/">← Honed Money</a></p></div><div class="hs-raw"><div class="workspace">
+<section aria-labelledby="inputs-title" class="card">
+<div class="card-head">
+<h2 id="inputs-title">Your numbers</h2>
+<span>Annual view</span>
 </div>
-      <p class="lede">Estimate your annual federal income tax, a per-paycheck withholding target, and the entries that may belong on a new W-4.</p>
-      <p class="plain-note"><strong>One important update:</strong> today’s Form W-4 does not use “allowances.” It uses filing status, dependent credits, other income or deductions, and an optional extra dollar amount.</p>
-    </header>
-
-    <div class="workspace">
-      <section class="card" aria-labelledby="inputs-title">
-        <div class="card-head">
-          <h2 id="inputs-title">Your numbers</h2>
-          <span>Annual view</span>
-        </div>
-        <form id="calc-form" novalidate>
-          <div class="field-grid">
-            <div class="field full">
-              <label for="salary">Annual salary</label>
-              <div class="input-wrap"><span class="prefix">$</span><input class="with-prefix" id="salary" type="number" min="1" step="100" inputmode="decimal" placeholder="For example, 72,000" required /></div>
-              <span class="help">Your expected W-2 wages before taxes.</span>
-            </div>
-
-            <div class="field full">
-              <label for="status">Filing status</label>
-              <select id="status" required>
-                <option value="" selected disabled>Choose your filing status</option>
-                <option value="single">Single</option>
-                <option value="mfj">Married filing jointly</option>
-                <option value="mfs">Married filing separately</option>
-                <option value="hoh">Head of household</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="children">Qualifying children under 17 <span class="optional">(optional)</span></label>
-              <input id="children" type="number" min="0" max="30" step="1" inputmode="numeric" placeholder="For example, 2" />
-              <span class="help">Estimated at up to $2,200 each.</span>
-            </div>
-            <div class="field">
-              <label for="other-dependents">Other dependents <span class="optional">(optional)</span></label>
-              <input id="other-dependents" type="number" min="0" max="30" step="1" inputmode="numeric" placeholder="For example, 1" />
-              <span class="help">Estimated at up to $500 each.</span>
-            </div>
-
-            <div class="field full">
-              <label for="pretax">Annual pre-tax payroll deductions <span class="optional">(optional)</span></label>
-              <div class="input-wrap"><span class="prefix">$</span><input class="with-prefix" id="pretax" type="number" min="0" step="100" inputmode="decimal" placeholder="401(k), HSA, pre-tax insurance" /></div>
-            </div>
-          </div>
-
-          <div class="separator"></div>
-
-          <div class="field-grid">
-            <div class="field">
-              <label for="frequency">Pay frequency</label>
-              <select id="frequency" required>
-                <option value="" selected disabled>Choose frequency</option>
-                <option value="52">Weekly · 52 checks</option>
-                <option value="26">Every two weeks · 26 checks</option>
-                <option value="24">Twice a month · 24 checks</option>
-                <option value="12">Monthly · 12 checks</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="current">Federal tax withheld per check <span class="optional">(optional)</span></label>
-              <div class="input-wrap"><span class="prefix">$</span><input class="with-prefix" id="current" type="number" min="0" step="1" inputmode="decimal" placeholder="From your pay stub" /></div>
-            </div>
-          </div>
-
-          <div class="separator"></div>
-          <button class="primary" type="submit">Estimate my withholding</button>
-          <p id="form-error" class="form-error" role="alert"></p>
-        </form>
-      </section>
-
-      <section class="card results-card" aria-live="polite">
-        <div id="results-empty" class="results-empty">
-          <div class="empty-mark" aria-hidden="true"></div>
-          <h2>Your W-4 snapshot will appear here.</h2>
-          <p>Enter your own numbers to see an estimate. Nothing is calculated until you press the button.</p>
-        </div>
-
-        <div id="results" class="results">
-          <div class="result-eyebrow">Estimated 2026 federal income tax</div>
-          <div id="annual-tax" class="big-number">$0</div>
-          <div class="big-caption">after the standard deduction and estimated dependent credits</div>
-
-          <div class="target-strip">
-            <strong id="per-check">Target: $0 per paycheck</strong>
-            <p id="adjustment-line">Use this as your simple whole-year withholding target.</p>
-          </div>
-
-          <div class="metrics">
-            <div class="metric"><span>Taxable income</span><strong id="taxable-income">$0</strong></div>
-            <div class="metric"><span>Estimated dependent credits</span><strong id="credit-total">$0</strong></div>
-            <div class="metric"><span>Effective federal rate</span><strong id="effective-rate">0%</strong></div>
-            <div class="metric"><span>Standard deduction</span><strong id="standard-deduction">$0</strong></div>
-          </div>
-
-          <div class="w4-guide">
-            <h3>How this maps to a 2026 W-4</h3>
-            <div class="step">
-              <div class="step-code">Step 1(c)</div>
-              <div><strong id="w4-status">—</strong><p>Use the filing status that matches how you expect to file.</p></div>
-            </div>
-            <div class="step">
-              <div class="step-code">Step 3</div>
-              <div><strong id="w4-credit">—</strong><p>Estimated dependent credit. Confirm that each dependent qualifies.</p></div>
-            </div>
-            <div class="step">
-              <div class="step-code">Step 4(c)</div>
-              <div><strong id="w4-extra">—</strong><p id="w4-extra-note">Optional extra withholding per paycheck.</p></div>
-            </div>
-          </div>
-
-          <div class="action-row">
-            <a id="email-results" class="action email" href="#">Email my results</a>
-            <button id="copy-results" class="action" type="button">Copy results</button>
-          </div>
-          <p id="copy-status" class="copy-status" role="status"></p>
-
-          <details>
-            <summary>Explain these results</summary>
-            <div id="explanation" class="explain"></div>
-          </details>
-        </div>
-      </section>
-    </div>
-
-    <aside class="verification">
-      <h2>Before you hand in a new W-4</h2>
-      <p>This calculator is a simple one-job estimate. Verify the result with the <a href="https://www.irs.gov/individuals/tax-withholding-estimator" target="_blank" rel="noopener">IRS Tax Withholding Estimator</a>—especially if you have multiple jobs, a working spouse, bonuses, itemized deductions, retirement income, tips, overtime, or investment income.</p>
-    </aside>
-
-    <div class="method">
-      <section>
-        <h2>What’s included</h2>
-        <p>2026 federal ordinary-income brackets, the 2026 standard deduction, pre-tax payroll deductions, and estimated child/other-dependent credits.</p>
-      </section>
-      <section>
-        <h2>What’s excluded</h2>
-        <p>Payroll taxes, state tax, EITC, AMT, itemized deductions, special OBBB deductions, spouse or second-job income, investment income, and tax already withheld earlier this year.</p>
-      </section>
-      <section>
-        <h2>Sources & review</h2>
-        <p>Reviewed October 7, 2026. Built from <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill" target="_blank" rel="noopener">IRS 2026 inflation adjustments</a>, <a href="https://www.irs.gov/publications/p15t" target="_blank" rel="noopener">Publication 15-T</a>, and <a href="http://www.irs.gov/credits-deductions/individuals/child-tax-credit" target="_blank" rel="noopener">IRS dependent-credit guidance</a>.</p>
-      </section>
-    </div>
-
-    <footer>This calculator is for informational and educational purposes only and is not tax advice. Tax outcomes depend on your full situation.</footer>
-  </main>
-
-  <script>
-    (function () {
-      var standardDeductions = { single: 16100, mfj: 32200, mfs: 16100, hoh: 24150 };
-      var statusLabels = { single: "Single", mfj: "Married filing jointly", mfs: "Married filing separately", hoh: "Head of household" };
-      var brackets = {
-        single: [[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[640600,.35],[Infinity,.37]],
-        mfj: [[24800,.10],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[Infinity,.37]],
-        mfs: [[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[384350,.35],[Infinity,.37]],
-        hoh: [[17700,.10],[67450,.12],[105700,.22],[201750,.24],[256200,.32],[640600,.35],[Infinity,.37]]
-      };
-
-      var form = document.getElementById('calc-form');
-      var results = document.getElementById('results');
-      var empty = document.getElementById('results-empty');
-      var error = document.getElementById('form-error');
-      var email = document.getElementById('email-results');
-      var copyButton = document.getElementById('copy-results');
-      var copyStatus = document.getElementById('copy-status');
-      var currentSummary = '';
-
-      function money(value) {
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Math.round(value));
-      }
-      function moneyCents(value) {
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
-      }
-      function readOptional(id) {
-        var raw = document.getElementById(id).value.trim();
-        return raw === '' ? 0 : Number(raw);
-      }
-      function progressiveTax(income, status) {
-        var rows = brackets[status];
-        var tax = 0;
-        var floor = 0;
-        for (var i = 0; i < rows.length; i++) {
-          var ceiling = rows[i][0];
-          var rate = rows[i][1];
-          if (income > floor) tax += (Math.min(income, ceiling) - floor) * rate;
-          if (income <= ceiling) break;
-          floor = ceiling;
-        }
-        return tax;
-      }
-      function dependentCredit(salary, status, children, other) {
-        var base = children * 2200 + other * 500;
-        var threshold = status === 'mfj' ? 400000 : 200000;
-        var phaseout = salary > threshold ? Math.ceil((salary - threshold) / 1000) * 50 : 0;
-        return Math.max(0, base - phaseout);
-      }
-      function fail(message) {
-        error.textContent = message;
-        error.classList.add('show');
-      }
-
-      form.addEventListener('submit', function (event) {
-        event.preventDefault();
-        error.classList.remove('show');
-        copyStatus.textContent = '';
-
-        var salary = Number(document.getElementById('salary').value);
-        var status = document.getElementById('status').value;
-        var children = readOptional('children');
-        var other = readOptional('other-dependents');
-        var pretax = readOptional('pretax');
-        var frequency = Number(document.getElementById('frequency').value);
-        var currentRaw = document.getElementById('current').value.trim();
-        var current = currentRaw === '' ? null : Number(currentRaw);
-
-        if (!Number.isFinite(salary) || salary <= 0) return fail('Enter an annual salary greater than $0.');
-        if (!status) return fail('Choose a filing status.');
-        if (!Number.isInteger(children) || children < 0 || children > 30 || !Number.isInteger(other) || other < 0 || other > 30) return fail('Dependent counts must be whole numbers from 0 to 30.');
-        if (!Number.isFinite(pretax) || pretax < 0 || pretax >= salary) return fail('Pre-tax deductions must be $0 or more and less than your salary.');
-        if (!frequency) return fail('Choose how often you are paid.');
-        if (current !== null && (!Number.isFinite(current) || current < 0)) return fail('Current withholding must be $0 or more.');
-
-        var adjustedIncome = Math.max(0, salary - pretax);
-        var deduction = standardDeductions[status];
-        var taxable = Math.max(0, adjustedIncome - deduction);
-        var taxBeforeCredits = progressiveTax(taxable, status);
-        var credit = Math.min(taxBeforeCredits, dependentCredit(adjustedIncome, status, children, other));
-        var annualTax = Math.max(0, taxBeforeCredits - credit);
-        var perCheck = annualTax / frequency;
-        var effective = salary > 0 ? annualTax / salary * 100 : 0;
-        var extra = current === null ? null : Math.max(0, perCheck - current);
-
-        document.getElementById('annual-tax').textContent = money(annualTax);
-        document.getElementById('per-check').textContent = 'Target: ' + moneyCents(perCheck) + ' per paycheck';
-        document.getElementById('taxable-income').textContent = money(taxable);
-        document.getElementById('credit-total').textContent = money(credit);
-        document.getElementById('effective-rate').textContent = effective.toFixed(1) + '%';
-        document.getElementById('standard-deduction').textContent = money(deduction);
-        document.getElementById('w4-status').textContent = statusLabels[status];
-        document.getElementById('w4-credit').textContent = credit > 0 ? 'Enter about ' + money(credit) : 'Leave blank if you expect no qualifying credits';
-
-        var adjustmentLine;
-        var extraText;
-        var extraNote;
-        if (current === null) {
-          adjustmentLine = 'Compare this target with the federal income tax line on your pay stub.';
-          extraText = 'Compare with your pay stub';
-          extraNote = 'If your current federal withholding is below ' + moneyCents(perCheck) + ', the difference is a starting point for Step 4(c).';
-        } else if (extra > 0.005) {
-          adjustmentLine = 'That is ' + moneyCents(extra) + ' more than your current ' + moneyCents(current) + ' per check.';
-          extraText = 'Consider ' + moneyCents(extra) + ' extra per paycheck';
-          extraNote = 'This simple comparison assumes the same withholding for every paycheck in a full year.';
-        } else {
-          adjustmentLine = 'Your current ' + moneyCents(current) + ' per check meets or exceeds this simple target.';
-          extraText = 'No extra withholding suggested';
-          extraNote = 'Do not enter a negative amount. Use the IRS estimator to see whether another W-4 entry should reduce withholding.';
-        }
-        document.getElementById('adjustment-line').textContent = adjustmentLine;
-        document.getElementById('w4-extra').textContent = extraText;
-        document.getElementById('w4-extra-note').textContent = extraNote;
-
-        var dependentPhrase = children + ' qualifying ' + (children === 1 ? 'child' : 'children') + ' under 17 and ' + other + ' other ' + (other === 1 ? 'dependent' : 'dependents');
-        var currentSentence = current === null
-          ? 'You did not enter current withholding, so this result gives you a target to compare with your pay stub rather than a specific adjustment.'
-          : extra > 0.005
-            ? 'Because you entered ' + moneyCents(current) + ' of current federal withholding per check, the gap to the target is about ' + moneyCents(extra) + ' per check.'
-            : 'Your entered withholding of ' + moneyCents(current) + ' per check is already at or above the simple target; the IRS estimator can show whether your W-4 should reduce it.';
-
-        document.getElementById('explanation').innerHTML =
-          '<p>We started with ' + money(salary) + ' of salary, subtracted ' + money(pretax) + ' of pre-tax payroll deductions and the ' + money(deduction) + ' standard deduction, leaving about ' + money(taxable) + ' of taxable income.</p>' +
-          '<p>The 2026 tax brackets produce about ' + money(taxBeforeCredits) + ' before credits. Based on ' + dependentPhrase + ', this estimate applies ' + money(credit) + ' of dependent credits, for a final estimate of ' + money(annualTax) + '.</p>' +
-          '<p>Spread across ' + frequency + ' paychecks, that is about ' + moneyCents(perCheck) + ' per check. ' + currentSentence + '</p>';
-
-        currentSummary = [
-          '2026 W-4 withholding estimate',
-          'Filing status: ' + statusLabels[status],
-          'Annual salary: ' + money(salary),
-          'Estimated taxable income: ' + money(taxable),
-          'Estimated dependent credits: ' + money(credit),
-          'Estimated annual federal income tax: ' + money(annualTax),
-          'Target federal withholding per paycheck: ' + moneyCents(perCheck),
-          'W-4 Step 3 estimate: ' + (credit > 0 ? money(credit) : '$0'),
-          'W-4 Step 4(c): ' + extraText,
-          '',
-          'Simple one-job estimate. Verify with the IRS Tax Withholding Estimator: https://www.irs.gov/individuals/tax-withholding-estimator',
-          'Informational and educational purposes only; not tax advice.'
-        ].join('\n');
-
-        email.href = 'mail'+'to:?subject=' + encodeURIComponent('My 2026 W-4 withholding estimate') + '&body=' + encodeURIComponent(currentSummary);
-        empty.style.display = 'none';
-        results.classList.add('show');
-        results.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      });
-
-      copyButton.addEventListener('click', function () {
-        if (!currentSummary) return;
-        function success() {
-          copyStatus.textContent = 'Results copied.';
-          window.setTimeout(function () { copyStatus.textContent = ''; }, 2600);
-        }
-        function fallback() {
-          var area = document.createElement('textarea');
-          area.value = currentSummary;
-          area.setAttribute('readonly', '');
-          area.style.position = 'fixed';
-          area.style.opacity = '0';
-          document.body.appendChild(area);
-          area.select();
-          var copied = false;
-          try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
-          document.body.removeChild(area);
-          copyStatus.textContent = copied ? 'Results copied.' : 'Copy failed. Select the results and copy them manually.';
-        }
-        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(currentSummary).then(success).catch(fallback);
-        else fallback();
-      });
-
-      email.addEventListener('click', function (event) {
-        if (!currentSummary) event.preventDefault();
-      });
-    }());
-  </script>
-<p class="hs-reviewed" style="text-align:center;color:#8a93a3;font-size:.75rem;margin:16px auto 0;max-width:640px;padding:0 16px;">Last reviewed: October 2026.</p>
-<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff5d2a}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff5d2a}.hs-next a span.arr{color:#ff5d2a;margin-right:6px}</style>
-<div class="hs-next"><h3>What's next?</h3><ul><li><a href="/money/taxes/"><span class="arr">→</span>More Taxes calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div>
-<div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-<script src="/money/recent-tools.js" defer></script>
-<script src="/money/share-result.js" defer></script>
-  <script src="/money/input-hints.js" defer></script>
-</body>
-</html>
+<form id="calc-form" novalidate="">
+<div class="field-grid">
+<div class="field full">
+<label for="salary">Annual salary</label>
+<div class="input-wrap"><span class="prefix">$</span><input class="with-prefix" id="salary" inputmode="decimal" min="1" placeholder="For example, 72,000" required="" step="100" type="number"/></div>
+<span class="help">Your expected W-2 wages before taxes.</span>
+</div>
+<div class="field full">
+<label for="status">Filing status</label>
+<select id="status" required="">
+<option disabled="" selected="" value="">Choose your filing status</option>
+<option value="single">Single</option>
+<option value="mfj">Married filing jointly</option>
+<option value="mfs">Married filing separately</option>
+<option value="hoh">Head of household</option>
+</select>
+</div>
+<div class="field">
+<label for="children">Qualifying children under 17 <span class="optional">(optional)</span></label>
+<input id="children" inputmode="numeric" max="30" min="0" placeholder="For example, 2" step="1" type="number"/>
+<span class="help">Estimated at up to $2,200 each.</span>
+</div>
+<div class="field">
+<label for="other-dependents">Other dependents <span class="optional">(optional)</span></label>
+<input id="other-dependents" inputmode="numeric" max="30" min="0" placeholder="For example, 1" step="1" type="number"/>
+<span class="help">Estimated at up to $500 each.</span>
+</div>
+<div class="field full">
+<label for="pretax">Annual pre-tax payroll deductions <span class="optional">(optional)</span></label>
+<div class="input-wrap"><span class="prefix">$</span><input class="with-prefix" id="pretax" inputmode="decimal" min="0" placeholder="401(k), HSA, pre-tax insurance" step="100" type="number"/></div>
+</div>
+</div>
+<div class="separator"></div>
+<div class="field-grid">
+<div class="field">
+<label for="frequency">Pay frequency</label>
+<select id="frequency" required="">
+<option disabled="" selected="" value="">Choose frequency</option>
+<option value="52">Weekly · 52 checks</option>
+<option value="26">Every two weeks · 26 checks</option>
+<option value="24">Twice a month · 24 checks</option>
+<option value="12">Monthly · 12 checks</option>
+</select>
+</div>
+<div class="field">
+<label for="current">Federal tax withheld per check <span class="optional">(optional)</span></label>
+<div class="input-wrap"><span class="prefix">$</span><input class="with-prefix" id="current" inputmode="decimal" min="0" placeholder="From your pay stub" step="1" type="number"/></div>
+</div>
+</div>
+<div class="separator"></div>
+<button class="primary" type="submit">Estimate my withholding</button>
+<p class="form-error" id="form-error" role="alert"></p>
+</form>
+</section>
+<section aria-live="polite" class="card results-card">
+<div class="results-empty" id="results-empty">
+<div aria-hidden="true" class="empty-mark"></div>
+<h2>Your W-4 snapshot will appear here.</h2>
+<p>Enter your own numbers to see an estimate. Nothing is calculated until you press the button.</p>
+</div>
+<div class="results" id="results">
+<div class="result-eyebrow">Estimated 2026 federal income tax</div>
+<div class="big-number" id="annual-tax">$0</div>
+<div class="big-caption">after the standard deduction and estimated dependent credits</div>
+<div class="target-strip">
+<strong id="per-check">Target: $0 per paycheck</strong>
+<p id="adjustment-line">Use this as your simple whole-year withholding target.</p>
+</div>
+<div class="metrics">
+<div class="metric"><span>Taxable income</span><strong id="taxable-income">$0</strong></div>
+<div class="metric"><span>Estimated dependent credits</span><strong id="credit-total">$0</strong></div>
+<div class="metric"><span>Effective federal rate</span><strong id="effective-rate">0%</strong></div>
+<div class="metric"><span>Standard deduction</span><strong id="standard-deduction">$0</strong></div>
+</div>
+<div class="w4-guide">
+<h3>How this maps to a 2026 W-4</h3>
+<div class="step">
+<div class="step-code">Step 1(c)</div>
+<div><strong id="w4-status">—</strong><p>Use the filing status that matches how you expect to file.</p></div>
+</div>
+<div class="step">
+<div class="step-code">Step 3</div>
+<div><strong id="w4-credit">—</strong><p>Estimated dependent credit. Confirm that each dependent qualifies.</p></div>
+</div>
+<div class="step">
+<div class="step-code">Step 4(c)</div>
+<div><strong id="w4-extra">—</strong><p id="w4-extra-note">Optional extra withholding per paycheck.</p></div>
+</div>
+</div>
+<div class="action-row">
+<a class="action email" href="#" id="email-results">Email my results</a>
+<button class="action" id="copy-results" type="button">Copy results</button>
+</div>
+<p class="copy-status" id="copy-status" role="status"></p>
+<details>
+<summary>Explain these results</summary>
+<div class="explain" id="explanation"></div>
+</details>
+</div>
+</section>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Before you hand in a new W-4</span></h2><div><p class="hs-p">This calculator is a simple one-job estimate. Verify the result with the <a href="https://www.irs.gov/individuals/tax-withholding-estimator" rel="noopener" target="_blank">IRS Tax Withholding Estimator</a>—especially if you have multiple jobs, a working spouse, bonuses, itemized deductions, retirement income, tips, overtime, or investment income.</p></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>What’s included</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">2026 federal ordinary-income brackets, the 2026 standard deduction, pre-tax payroll deductions, and estimated child/other-dependent credits.</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>What’s excluded</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Payroll taxes, state tax, EITC, AMT, itemized deductions, special OBBB deductions, spouse or second-job income, investment income, and tax already withheld earlier this year.</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Sources & review</span></h2><div><p class="hs-p">Reviewed October 7, 2026. Built from <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill" rel="noopener" target="_blank">IRS 2026 inflation adjustments</a>, <a href="https://www.irs.gov/publications/p15t" rel="noopener" target="_blank">Publication 15-T</a>, and <a href="http://www.irs.gov/credits-deductions/individuals/child-tax-credit" rel="noopener" target="_blank">IRS dependent-credit guidance</a>.</p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">This calculator is for informational and educational purposes only and is not tax advice. Tax outcomes depend on your full situation.</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Last reviewed: October 2026.</span><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>What's next?</span></h3><div class="hs-list"><ul><li><a href="/money/taxes/"><span class="arr">→</span>More Taxes calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n19:\"ViewportBoundary\"\n1a:I[97367,[\"$2\"],\"$19\"]\n1c:\"MetadataBoundary\"\n1d:I[97367,[\"$2\"],\"$1c\"]\n1e:\"$Sreact.suspense\"\n20:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n16:X\n17:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":\"$L18\",\"p\":false,\"v\":null}}]]\n15:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"w-4-withholding-calculator\",\"s\":[\"decide\",\"guides\"]},\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$16\"},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"w-4-withholding-calculator\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1a\",null,{\"children\":\"$L1b\"}],[\"$\",\"$L1d\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L1f\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$20\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"22:I[97367,[\"$2\"],\"OutletBoundary\"]\n16:C\n18:[\"$\",\"$1\",\"c\",{\"children\":[\"$L21\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L22\",null,{\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@23\"}]}]]}]\n"])</script><script>self.__next_f.push([1,"24:T581,"])</script><script>self.__next_f.push([1,"@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}\n@media print {\n.mdp { background: #fff; color: #000; }\n.mdp .home-link, .mdp form, .mdp .action-row, .mdp .copy-status { display: none !important; }\n.mdp .workspace { display: block; }\n.mdp .results-card { box-shadow: none; }\n}"])</script><script>self.__next_f.push([1,"25:T19fb,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#0B1320;--muted:#5F636A;--subtle:#82868A;--bg:#FAF8F4;--panel:#FFFFFF;--panel-2:#EFEDE8;--line:#D9D5CC;--line-strong:#A39A83;--orange:#C44820;--green:#147C36;--green-soft:rgba(20,124,54,.12);--red:#BD343B;--focus:#0A665C;--shadow:0 22px 60px rgba(11, 19, 32,.12) }\n  .mdp .home-link { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; font-size: .92rem; font-weight: 700; }\n  .mdp .home-link:hover { color: var(--orange); }\n  .mdp .workspace { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }\n  .mdp .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }\n  .mdp .card-head { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 20px 22px; border-bottom: 1px solid var(--line); }\n  .mdp .card-head h2 { margin: 0; font-size: 1.18rem; letter-spacing: -.02em; }\n  .mdp .card-head span { color: var(--subtle); font: 500 .76rem \"IBM Plex Mono\", monospace; }\n  .mdp form { padding: 22px; }\n  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }\n  .mdp .field { min-width: 0; }\n  .mdp .field.full { grid-column: 1 / -1; }\n  .mdp label { display: block; margin-bottom: 7px; font-size: .88rem; font-weight: 700; }\n  .mdp .optional { color: var(--subtle); font-weight: 500; }\n  .mdp .input-wrap { position: relative; }\n  .mdp .prefix { position: absolute; inset: 0 auto 0 13px; display: grid; place-items: center; color: var(--subtle); pointer-events: none; }\n  .mdp input.with-prefix { padding-left: 30px; }\n  .mdp input::placeholder { color: var(--subtle); opacity: .82; }\n  .mdp input:focus { border-color: var(--focus); }\n  .mdp select:focus { border-color: var(--focus); }\n  .mdp .help { display: block; margin-top: 6px; color: var(--subtle); font-size: .76rem; line-height: 1.4; }\n  .mdp .separator { height: 1px; background: var(--line); margin: 22px 0; }\n  .mdp .primary { width: 100%; min-height: 51px; border: 0; border-radius: 9px; background: #FF5D2A; color: var(--orange-ink); font-weight: 800; box-shadow: 0 7px 0 #9d5600; transition: transform .12s ease, box-shadow .12s ease; }\n  .mdp .primary:hover { transform: translateY(-1px); box-shadow: 0 8px 0 #9d5600; }\n  .mdp .primary:active { transform: translateY(5px); box-shadow: 0 2px 0 #9d5600; }\n  .mdp .form-error { display: none; margin: 15px 0 0; padding: 10px 12px; border-radius: 8px; background: rgba(229,72,77,.12); color: var(--red); font-weight: 700; font-size: .88rem; }\n  .mdp .form-error.show { display: block; }\n  .mdp .results-empty { min-height: 460px; display: grid; align-content: center; padding: 42px; color: var(--muted); }\n  .mdp .empty-mark { width: 76px; height: 92px; border: 2px solid var(--line-strong); border-radius: 8px; position: relative; margin-bottom: 25px; }\n  .mdp .empty-mark::before { content: \"\"; position: absolute; left: 15px; right: 15px; height: 2px; background: var(--line-strong); }\n  .mdp .empty-mark::after { content: \"\"; position: absolute; left: 15px; right: 15px; height: 2px; background: var(--line-strong); }\n  .mdp .empty-mark::before { top: 28px; box-shadow: 0 13px 0 var(--line-strong), 0 26px 0 var(--line-strong); }\n  .mdp .empty-mark::after { width: 16px; height: 16px; left: auto; right: -8px; bottom: -8px; background: var(--orange); border-radius: 50%; }\n  .mdp .results-empty h2 { margin: 0 0 8px; color: var(--ink); font-size: 1.45rem; }\n  .mdp .results-empty p { margin: 0; max-width: 420px; }\n  .mdp .results { display: none; padding: 22px; }\n  .mdp .results.show { display: block; }\n  .mdp .result-eyebrow { color: var(--muted); font-size: .85rem; font-weight: 700; }\n  .mdp .big-number { margin: 4px 0 2px; font: 600 clamp(2.7rem, 8vw, 5rem)/1 \"IBM Plex Mono\", monospace; letter-spacing: -.055em; color: var(--ink); }\n  .mdp .big-caption { color: var(--muted); font-size: .92rem; }\n  .mdp .target-strip { margin: 20px 0; padding: 17px 18px; background: var(--green-soft); border-left: 4px solid var(--green); }\n  .mdp .target-strip strong { display: block; color: var(--green); font-size: 1.05rem; }\n  .mdp .target-strip p { margin: 3px 0 0; font-size: .88rem; }\n  .mdp .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n  .mdp .metric { padding: 14px; background: var(--panel-2); border-radius: 9px; }\n  .mdp .metric span { display: block; color: var(--subtle); font-size: .75rem; }\n  .mdp .metric strong { display: block; margin-top: 3px; font: 600 1.05rem \"IBM Plex Mono\", monospace; }\n  .mdp .w4-guide { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 21px; }\n  .mdp .w4-guide h3 { margin: 0 0 12px; font-size: 1rem; }\n  .mdp .step { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }\n  .mdp .step:last-child { border-bottom: 0; }\n  .mdp .step-code { color: var(--orange); font: 600 .78rem \"IBM Plex Mono\", monospace; }\n  .mdp .step strong { display: block; font-size: .91rem; }\n  .mdp .step p { margin: 2px 0 0; color: var(--muted); font-size: .82rem; }\n  .mdp .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }\n  .mdp .action { min-height: 46px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--ink); font-weight: 800; text-decoration: none; display: inline-grid; place-items: center; text-align: center; padding: 9px 12px; }\n  .mdp .action.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }\n  .mdp .copy-status { min-height: 20px; margin: 8px 0 0; color: var(--green); font-size: .78rem; text-align: center; }\n  .mdp details { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 15px; }\n  .mdp summary { cursor: pointer; font-weight: 800; }\n  .mdp .explain { color: var(--muted); font-size: .89rem; }\n  .mdp .explain p { margin: 11px 0 0; }\n@media (max-width: 820px) {\n  .mdp .workspace { grid-template-columns: 1fr; }\n  .mdp .results-empty { min-height: 280px; }\n}\n@media (max-width: 560px) {\n  .mdp .field-grid { grid-template-columns: 1fr; }\n  .mdp .field.full { grid-column: auto; }\n  .mdp form { padding: 18px; }\n  .mdp .results { padding: 18px; }\n  .mdp .card-head { padding: 17px 18px; }\n  .mdp .metrics { grid-template-columns: 1fr; }\n  .mdp .action-row { grid-template-columns: 1fr; }\n  .mdp .results-empty { padding: 30px 22px; }\n  .mdp .big-number { font-size: clamp(2.5rem, 14vw, 4rem); }\n}\n@media (prefers-reduced-motion: reduce) {\n  .mdp .primary { transition: none; }\n}"])</script><script>self.__next_f.push([1,"21:[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"W-4 Withholding Calculator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/w-4-withholding-calculator/\\\",\\\"description\\\":\\\"Get withholding right. Free w-4 withholding calculator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$24\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$25\"}}],\"$L26\",\"$L27\"]}]\n"])</script><script>self.__next_f.push([1,"28:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n29:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n39:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n2a:T1363,"])</script><script>self.__next_f.push([1,"\u003cdiv class=\"workspace\"\u003e\n\u003csection aria-labelledby=\"inputs-title\" class=\"card\"\u003e\n\u003cdiv class=\"card-head\"\u003e\n\u003ch2 id=\"inputs-title\"\u003eYour numbers\u003c/h2\u003e\n\u003cspan\u003eAnnual view\u003c/span\u003e\n\u003c/div\u003e\n\u003cform id=\"calc-form\" novalidate=\"\"\u003e\n\u003cdiv class=\"field-grid\"\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"salary\"\u003eAnnual salary\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput class=\"with-prefix\" id=\"salary\" inputmode=\"decimal\" min=\"1\" placeholder=\"For example, 72,000\" required=\"\" step=\"100\" type=\"number\"/\u003e\u003c/div\u003e\n\u003cspan class=\"help\"\u003eYour expected W-2 wages before taxes.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"status\"\u003eFiling status\u003c/label\u003e\n\u003cselect id=\"status\" required=\"\"\u003e\n\u003coption disabled=\"\" selected=\"\" value=\"\"\u003eChoose your filing status\u003c/option\u003e\n\u003coption value=\"single\"\u003eSingle\u003c/option\u003e\n\u003coption value=\"mfj\"\u003eMarried filing jointly\u003c/option\u003e\n\u003coption value=\"mfs\"\u003eMarried filing separately\u003c/option\u003e\n\u003coption value=\"hoh\"\u003eHead of household\u003c/option\u003e\n\u003c/select\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"children\"\u003eQualifying children under 17 \u003cspan class=\"optional\"\u003e(optional)\u003c/span\u003e\u003c/label\u003e\n\u003cinput id=\"children\" inputmode=\"numeric\" max=\"30\" min=\"0\" placeholder=\"For example, 2\" step=\"1\" type=\"number\"/\u003e\n\u003cspan class=\"help\"\u003eEstimated at up to $2,200 each.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"other-dependents\"\u003eOther dependents \u003cspan class=\"optional\"\u003e(optional)\u003c/span\u003e\u003c/label\u003e\n\u003cinput id=\"other-dependents\" inputmode=\"numeric\" max=\"30\" min=\"0\" placeholder=\"For example, 1\" step=\"1\" type=\"number\"/\u003e\n\u003cspan class=\"help\"\u003eEstimated at up to $500 each.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"pretax\"\u003eAnnual pre-tax payroll deductions \u003cspan class=\"optional\"\u003e(optional)\u003c/span\u003e\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput class=\"with-prefix\" id=\"pretax\" inputmode=\"decimal\" min=\"0\" placeholder=\"401(k), HSA, pre-tax insurance\" step=\"100\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"separator\"\u003e\u003c/div\u003e\n\u003cdiv class=\"field-grid\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"frequency\"\u003ePay frequency\u003c/label\u003e\n\u003cselect id=\"frequency\" required=\"\"\u003e\n\u003coption disabled=\"\" selected=\"\" value=\"\"\u003eChoose frequency\u003c/option\u003e\n\u003coption value=\"52\"\u003eWeekly · 52 checks\u003c/option\u003e\n\u003coption value=\"26\"\u003eEvery two weeks · 26 checks\u003c/option\u003e\n\u003coption value=\"24\"\u003eTwice a month · 24 checks\u003c/option\u003e\n\u003coption value=\"12\"\u003eMonthly · 12 checks\u003c/option\u003e\n\u003c/select\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"current\"\u003eFederal tax withheld per check \u003cspan class=\"optional\"\u003e(optional)\u003c/span\u003e\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput class=\"with-prefix\" id=\"current\" inputmode=\"decimal\" min=\"0\" placeholder=\"From your pay stub\" step=\"1\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"separator\"\u003e\u003c/div\u003e\n\u003cbutton class=\"primary\" type=\"submit\"\u003eEstimate my withholding\u003c/button\u003e\n\u003cp class=\"form-error\" id=\"form-error\" role=\"alert\"\u003e\u003c/p\u003e\n\u003c/form\u003e\n\u003c/section\u003e\n\u003csection aria-live=\"polite\" class=\"card results-card\"\u003e\n\u003cdiv class=\"results-empty\" id=\"results-empty\"\u003e\n\u003cdiv aria-hidden=\"true\" class=\"empty-mark\"\u003e\u003c/div\u003e\n\u003ch2\u003eYour W-4 snapshot will appear here.\u003c/h2\u003e\n\u003cp\u003eEnter your own numbers to see an estimate. Nothing is calculated until you press the button.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"results\" id=\"results\"\u003e\n\u003cdiv class=\"result-eyebrow\"\u003eEstimated 2026 federal income tax\u003c/div\u003e\n\u003cdiv class=\"big-number\" id=\"annual-tax\"\u003e$0\u003c/div\u003e\n\u003cdiv class=\"big-caption\"\u003eafter the standard deduction and estimated dependent credits\u003c/div\u003e\n\u003cdiv class=\"target-strip\"\u003e\n\u003cstrong id=\"per-check\"\u003eTarget: $0 per paycheck\u003c/strong\u003e\n\u003cp id=\"adjustment-line\"\u003eUse this as your simple whole-year withholding target.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"metrics\"\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eTaxable income\u003c/span\u003e\u003cstrong id=\"taxable-income\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eEstimated dependent credits\u003c/span\u003e\u003cstrong id=\"credit-total\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eEffective federal rate\u003c/span\u003e\u003cstrong id=\"effective-rate\"\u003e0%\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eStandard deduction\u003c/span\u003e\u003cstrong id=\"standard-deduction\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"w4-guide\"\u003e\n\u003ch3\u003eHow this maps to a 2026 W-4\u003c/h3\u003e\n\u003cdiv class=\"step\"\u003e\n\u003cdiv class=\"step-code\"\u003eStep 1(c)\u003c/div\u003e\n\u003cdiv\u003e\u003cstrong id=\"w4-status\"\u003e—\u003c/strong\u003e\u003cp\u003eUse the filing status that matches how you expect to file.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"step\"\u003e\n\u003cdiv class=\"step-code\"\u003eStep 3\u003c/div\u003e\n\u003cdiv\u003e\u003cstrong id=\"w4-credit\"\u003e—\u003c/strong\u003e\u003cp\u003eEstimated dependent credit. Confirm that each dependent qualifies.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"step\"\u003e\n\u003cdiv class=\"step-code\"\u003eStep 4(c)\u003c/div\u003e\n\u003cdiv\u003e\u003cstrong id=\"w4-extra\"\u003e—\u003c/strong\u003e\u003cp id=\"w4-extra-note\"\u003eOptional extra withholding per paycheck.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"action-row\"\u003e\n\u003ca class=\"action email\" href=\"#\" id=\"email-results\"\u003eEmail my results\u003c/a\u003e\n\u003cbutton class=\"action\" id=\"copy-results\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003c/div\u003e\n\u003cp class=\"copy-status\" id=\"copy-status\" role=\"status\"\u003e\u003c/p\u003e\n\u003cdetails\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explain\" id=\"explanation\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e"])</script><script>self.__next_f.push([1,"26:[\"$\",\"$L28\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"$L29\",\"0\",{\"children\":\"2026 federal estimate\"}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/taxes.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\"\u003eDial in your paycheck withholding.\u003c/h1\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L29\",\"2\",{\"children\":\"Estimate your annual federal income tax, a per-paycheck withholding target, and the entries that may belong on a new W-4.\"}],[\"$\",\"div\",\"3\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003cstrong\u003eOne important update:\u003c/strong\u003e today’s Form W-4 does not use “allowances.” It uses filing status, dependent credits, other income or deductions, and an optional extra dollar amount.\u003c/p\u003e\"}}]]}],null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Back to Honed Money\\\" class=\\\"home-link\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$2a\"}}],\"$L2b\",\"$L2c\",\"$L2d\",\"$L2e\",\"$L2f\",\"$L30\",\"$L31\",\"$L32\",\"$L33\",\"$L34\",\"$L35\",\"$L36\",\"$L37\"]}]]}],\"$L38\"]}]\n"])</script><script>self.__next_f.push([1,"3a:T1363,"])</script><script>self.__next_f.push([1,"\u003cdiv class=\"workspace\"\u003e\n\u003csection aria-labelledby=\"inputs-title\" class=\"card\"\u003e\n\u003cdiv class=\"card-head\"\u003e\n\u003ch2 id=\"inputs-title\"\u003eYour numbers\u003c/h2\u003e\n\u003cspan\u003eAnnual view\u003c/span\u003e\n\u003c/div\u003e\n\u003cform id=\"calc-form\" novalidate=\"\"\u003e\n\u003cdiv class=\"field-grid\"\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"salary\"\u003eAnnual salary\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput class=\"with-prefix\" id=\"salary\" inputmode=\"decimal\" min=\"1\" placeholder=\"For example, 72,000\" required=\"\" step=\"100\" type=\"number\"/\u003e\u003c/div\u003e\n\u003cspan class=\"help\"\u003eYour expected W-2 wages before taxes.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"status\"\u003eFiling status\u003c/label\u003e\n\u003cselect id=\"status\" required=\"\"\u003e\n\u003coption disabled=\"\" selected=\"\" value=\"\"\u003eChoose your filing status\u003c/option\u003e\n\u003coption value=\"single\"\u003eSingle\u003c/option\u003e\n\u003coption value=\"mfj\"\u003eMarried filing jointly\u003c/option\u003e\n\u003coption value=\"mfs\"\u003eMarried filing separately\u003c/option\u003e\n\u003coption value=\"hoh\"\u003eHead of household\u003c/option\u003e\n\u003c/select\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"children\"\u003eQualifying children under 17 \u003cspan class=\"optional\"\u003e(optional)\u003c/span\u003e\u003c/label\u003e\n\u003cinput id=\"children\" inputmode=\"numeric\" max=\"30\" min=\"0\" placeholder=\"For example, 2\" step=\"1\" type=\"number\"/\u003e\n\u003cspan class=\"help\"\u003eEstimated at up to $2,200 each.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"other-dependents\"\u003eOther dependents \u003cspan class=\"optional\"\u003e(optional)\u003c/span\u003e\u003c/label\u003e\n\u003cinput id=\"other-dependents\" inputmode=\"numeric\" max=\"30\" min=\"0\" placeholder=\"For example, 1\" step=\"1\" type=\"number\"/\u003e\n\u003cspan class=\"help\"\u003eEstimated at up to $500 each.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"pretax\"\u003eAnnual pre-tax payroll deductions \u003cspan class=\"optional\"\u003e(optional)\u003c/span\u003e\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput class=\"with-prefix\" id=\"pretax\" inputmode=\"decimal\" min=\"0\" placeholder=\"401(k), HSA, pre-tax insurance\" step=\"100\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"separator\"\u003e\u003c/div\u003e\n\u003cdiv class=\"field-grid\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"frequency\"\u003ePay frequency\u003c/label\u003e\n\u003cselect id=\"frequency\" required=\"\"\u003e\n\u003coption disabled=\"\" selected=\"\" value=\"\"\u003eChoose frequency\u003c/option\u003e\n\u003coption value=\"52\"\u003eWeekly · 52 checks\u003c/option\u003e\n\u003coption value=\"26\"\u003eEvery two weeks · 26 checks\u003c/option\u003e\n\u003coption value=\"24\"\u003eTwice a month · 24 checks\u003c/option\u003e\n\u003coption value=\"12\"\u003eMonthly · 12 checks\u003c/option\u003e\n\u003c/select\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"current\"\u003eFederal tax withheld per check \u003cspan class=\"optional\"\u003e(optional)\u003c/span\u003e\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput class=\"with-prefix\" id=\"current\" inputmode=\"decimal\" min=\"0\" placeholder=\"From your pay stub\" step=\"1\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"separator\"\u003e\u003c/div\u003e\n\u003cbutton class=\"primary\" type=\"submit\"\u003eEstimate my withholding\u003c/button\u003e\n\u003cp class=\"form-error\" id=\"form-error\" role=\"alert\"\u003e\u003c/p\u003e\n\u003c/form\u003e\n\u003c/section\u003e\n\u003csection aria-live=\"polite\" class=\"card results-card\"\u003e\n\u003cdiv class=\"results-empty\" id=\"results-empty\"\u003e\n\u003cdiv aria-hidden=\"true\" class=\"empty-mark\"\u003e\u003c/div\u003e\n\u003ch2\u003eYour W-4 snapshot will appear here.\u003c/h2\u003e\n\u003cp\u003eEnter your own numbers to see an estimate. Nothing is calculated until you press the button.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"results\" id=\"results\"\u003e\n\u003cdiv class=\"result-eyebrow\"\u003eEstimated 2026 federal income tax\u003c/div\u003e\n\u003cdiv class=\"big-number\" id=\"annual-tax\"\u003e$0\u003c/div\u003e\n\u003cdiv class=\"big-caption\"\u003eafter the standard deduction and estimated dependent credits\u003c/div\u003e\n\u003cdiv class=\"target-strip\"\u003e\n\u003cstrong id=\"per-check\"\u003eTarget: $0 per paycheck\u003c/strong\u003e\n\u003cp id=\"adjustment-line\"\u003eUse this as your simple whole-year withholding target.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"metrics\"\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eTaxable income\u003c/span\u003e\u003cstrong id=\"taxable-income\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eEstimated dependent credits\u003c/span\u003e\u003cstrong id=\"credit-total\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eEffective federal rate\u003c/span\u003e\u003cstrong id=\"effective-rate\"\u003e0%\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eStandard deduction\u003c/span\u003e\u003cstrong id=\"standard-deduction\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"w4-guide\"\u003e\n\u003ch3\u003eHow this maps to a 2026 W-4\u003c/h3\u003e\n\u003cdiv class=\"step\"\u003e\n\u003cdiv class=\"step-code\"\u003eStep 1(c)\u003c/div\u003e\n\u003cdiv\u003e\u003cstrong id=\"w4-status\"\u003e—\u003c/strong\u003e\u003cp\u003eUse the filing status that matches how you expect to file.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"step\"\u003e\n\u003cdiv class=\"step-code\"\u003eStep 3\u003c/div\u003e\n\u003cdiv\u003e\u003cstrong id=\"w4-credit\"\u003e—\u003c/strong\u003e\u003cp\u003eEstimated dependent credit. Confirm that each dependent qualifies.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"step\"\u003e\n\u003cdiv class=\"step-code\"\u003eStep 4(c)\u003c/div\u003e\n\u003cdiv\u003e\u003cstrong id=\"w4-extra\"\u003e—\u003c/strong\u003e\u003cp id=\"w4-extra-note\"\u003eOptional extra withholding per paycheck.\u003c/p\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"action-row\"\u003e\n\u003ca class=\"action email\" href=\"#\" id=\"email-results\"\u003eEmail my results\u003c/a\u003e\n\u003cbutton class=\"action\" id=\"copy-results\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003c/div\u003e\n\u003cp class=\"copy-status\" id=\"copy-status\" role=\"status\"\u003e\u003c/p\u003e\n\u003cdetails\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explain\" id=\"explanation\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e"])</script><script>self.__next_f.push([1,"3b:T28d8,"])</script><script>self.__next_f.push([1,"\n    (function () {\n      var standardDeductions = { single: 16100, mfj: 32200, mfs: 16100, hoh: 24150 };\n      var statusLabels = { single: \"Single\", mfj: \"Married filing jointly\", mfs: \"Married filing separately\", hoh: \"Head of household\" };\n      var brackets = {\n        single: [[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[640600,.35],[Infinity,.37]],\n        mfj: [[24800,.10],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[Infinity,.37]],\n        mfs: [[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[384350,.35],[Infinity,.37]],\n        hoh: [[17700,.10],[67450,.12],[105700,.22],[201750,.24],[256200,.32],[640600,.35],[Infinity,.37]]\n      };\n\n      var form = document.getElementById('calc-form');\n      var results = document.getElementById('results');\n      var empty = document.getElementById('results-empty');\n      var error = document.getElementById('form-error');\n      var email = document.getElementById('email-results');\n      var copyButton = document.getElementById('copy-results');\n      var copyStatus = document.getElementById('copy-status');\n      var currentSummary = '';\n\n      function money(value) {\n        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Math.round(value));\n      }\n      function moneyCents(value) {\n        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);\n      }\n      function readOptional(id) {\n        var raw = document.getElementById(id).value.trim();\n        return raw === '' ? 0 : Number(raw);\n      }\n      function progressiveTax(income, status) {\n        var rows = brackets[status];\n        var tax = 0;\n        var floor = 0;\n        for (var i = 0; i \u003c rows.length; i++) {\n          var ceiling = rows[i][0];\n          var rate = rows[i][1];\n          if (income \u003e floor) tax += (Math.min(income, ceiling) - floor) * rate;\n          if (income \u003c= ceiling) break;\n          floor = ceiling;\n        }\n        return tax;\n      }\n      function dependentCredit(salary, status, children, other) {\n        var base = children * 2200 + other * 500;\n        var threshold = status === 'mfj' ? 400000 : 200000;\n        var phaseout = salary \u003e threshold ? Math.ceil((salary - threshold) / 1000) * 50 : 0;\n        return Math.max(0, base - phaseout);\n      }\n      function fail(message) {\n        error.textContent = message;\n        error.classList.add('show');\n      }\n\n      form.addEventListener('submit', function (event) {\n        event.preventDefault();\n        error.classList.remove('show');\n        copyStatus.textContent = '';\n\n        var salary = Number(document.getElementById('salary').value);\n        var status = document.getElementById('status').value;\n        var children = readOptional('children');\n        var other = readOptional('other-dependents');\n        var pretax = readOptional('pretax');\n        var frequency = Number(document.getElementById('frequency').value);\n        var currentRaw = document.getElementById('current').value.trim();\n        var current = currentRaw === '' ? null : Number(currentRaw);\n\n        if (!Number.isFinite(salary) || salary \u003c= 0) return fail('Enter an annual salary greater than $0.');\n        if (!status) return fail('Choose a filing status.');\n        if (!Number.isInteger(children) || children \u003c 0 || children \u003e 30 || !Number.isInteger(other) || other \u003c 0 || other \u003e 30) return fail('Dependent counts must be whole numbers from 0 to 30.');\n        if (!Number.isFinite(pretax) || pretax \u003c 0 || pretax \u003e= salary) return fail('Pre-tax deductions must be $0 or more and less than your salary.');\n        if (!frequency) return fail('Choose how often you are paid.');\n        if (current !== null \u0026\u0026 (!Number.isFinite(current) || current \u003c 0)) return fail('Current withholding must be $0 or more.');\n\n        var adjustedIncome = Math.max(0, salary - pretax);\n        var deduction = standardDeductions[status];\n        var taxable = Math.max(0, adjustedIncome - deduction);\n        var taxBeforeCredits = progressiveTax(taxable, status);\n        var credit = Math.min(taxBeforeCredits, dependentCredit(adjustedIncome, status, children, other));\n        var annualTax = Math.max(0, taxBeforeCredits - credit);\n        var perCheck = annualTax / frequency;\n        var effective = salary \u003e 0 ? annualTax / salary * 100 : 0;\n        var extra = current === null ? null : Math.max(0, perCheck - current);\n\n        document.getElementById('annual-tax').textContent = money(annualTax);\n        document.getElementById('per-check').textContent = 'Target: ' + moneyCents(perCheck) + ' per paycheck';\n        document.getElementById('taxable-income').textContent = money(taxable);\n        document.getElementById('credit-total').textContent = money(credit);\n        document.getElementById('effective-rate').textContent = effective.toFixed(1) + '%';\n        document.getElementById('standard-deduction').textContent = money(deduction);\n        document.getElementById('w4-status').textContent = statusLabels[status];\n        document.getElementById('w4-credit').textContent = credit \u003e 0 ? 'Enter about ' + money(credit) : 'Leave blank if you expect no qualifying credits';\n\n        var adjustmentLine;\n        var extraText;\n        var extraNote;\n        if (current === null) {\n          adjustmentLine = 'Compare this target with the federal income tax line on your pay stub.';\n          extraText = 'Compare with your pay stub';\n          extraNote = 'If your current federal withholding is below ' + moneyCents(perCheck) + ', the difference is a starting point for Step 4(c).';\n        } else if (extra \u003e 0.005) {\n          adjustmentLine = 'That is ' + moneyCents(extra) + ' more than your current ' + moneyCents(current) + ' per check.';\n          extraText = 'Consider ' + moneyCents(extra) + ' extra per paycheck';\n          extraNote = 'This simple comparison assumes the same withholding for every paycheck in a full year.';\n        } else {\n          adjustmentLine = 'Your current ' + moneyCents(current) + ' per check meets or exceeds this simple target.';\n          extraText = 'No extra withholding suggested';\n          extraNote = 'Do not enter a negative amount. Use the IRS estimator to see whether another W-4 entry should reduce withholding.';\n        }\n        document.getElementById('adjustment-line').textContent = adjustmentLine;\n        document.getElementById('w4-extra').textContent = extraText;\n        document.getElementById('w4-extra-note').textContent = extraNote;\n\n        var dependentPhrase = children + ' qualifying ' + (children === 1 ? 'child' : 'children') + ' under 17 and ' + other + ' other ' + (other === 1 ? 'dependent' : 'dependents');\n        var currentSentence = current === null\n          ? 'You did not enter current withholding, so this result gives you a target to compare with your pay stub rather than a specific adjustment.'\n          : extra \u003e 0.005\n            ? 'Because you entered ' + moneyCents(current) + ' of current federal withholding per check, the gap to the target is about ' + moneyCents(extra) + ' per check.'\n            : 'Your entered withholding of ' + moneyCents(current) + ' per check is already at or above the simple target; the IRS estimator can show whether your W-4 should reduce it.';\n\n        document.getElementById('explanation').innerHTML =\n          '\u003cp\u003eWe started with ' + money(salary) + ' of salary, subtracted ' + money(pretax) + ' of pre-tax payroll deductions and the ' + money(deduction) + ' standard deduction, leaving about ' + money(taxable) + ' of taxable income.\u003c/p\u003e' +\n          '\u003cp\u003eThe 2026 tax brackets produce about ' + money(taxBeforeCredits) + ' before credits. Based on ' + dependentPhrase + ', this estimate applies ' + money(credit) + ' of dependent credits, for a final estimate of ' + money(annualTax) + '.\u003c/p\u003e' +\n          '\u003cp\u003eSpread across ' + frequency + ' paychecks, that is about ' + moneyCents(perCheck) + ' per check. ' + currentSentence + '\u003c/p\u003e';\n\n        currentSummary = [\n          '2026 W-4 withholding estimate',\n          'Filing status: ' + statusLabels[status],\n          'Annual salary: ' + money(salary),\n          'Estimated taxable income: ' + money(taxable),\n          'Estimated dependent credits: ' + money(credit),\n          'Estimated annual federal income tax: ' + money(annualTax),\n          'Target federal withholding per paycheck: ' + moneyCents(perCheck),\n          'W-4 Step 3 estimate: ' + (credit \u003e 0 ? money(credit) : '$0'),\n          'W-4 Step 4(c): ' + extraText,\n          '',\n          'Simple one-job estimate. Verify with the IRS Tax Withholding Estimator: https://www.irs.gov/individuals/tax-withholding-estimator',\n          'Informational and educational purposes only; not tax advice.'\n        ].join('\\n');\n\n        email.href = 'mail'+'to:?subject=' + encodeURIComponent('My 2026 W-4 withholding estimate') + '\u0026body=' + encodeURIComponent(currentSummary);\n        empty.style.display = 'none';\n        results.classList.add('show');\n        results.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });\n      });\n\n      copyButton.addEventListener('click', function () {\n        if (!currentSummary) return;\n        function success() {\n          copyStatus.textContent = 'Results copied.';\n          window.setTimeout(function () { copyStatus.textContent = ''; }, 2600);\n        }\n        function fallback() {\n          var area = document.createElement('textarea');\n          area.value = currentSummary;\n          area.setAttribute('readonly', '');\n          area.style.position = 'fixed';\n          area.style.opacity = '0';\n          document.body.appendChild(area);\n          area.select();\n          var copied = false;\n          try { copied = document.execCommand('copy'); } catch (e) { copied = false; }\n          document.body.removeChild(area);\n          copyStatus.textContent = copied ? 'Results copied.' : 'Copy failed. Select the results and copy them manually.';\n        }\n        if (navigator.clipboard \u0026\u0026 window.isSecureContext) navigator.clipboard.writeText(currentSummary).then(success).catch(fallback);\n        else fallback();\n      });\n\n      email.addEventListener('click', function (event) {\n        if (!currentSummary) event.preventDefault();\n      });\n    }());\n  "])</script><script>self.__next_f.push([1,"3c:T581,"])</script><script>self.__next_f.push([1,"@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}\n@media print {\n.mdp { background: #fff; color: #000; }\n.mdp .home-link, .mdp form, .mdp .action-row, .mdp .copy-status { display: none !important; }\n.mdp .workspace { display: block; }\n.mdp .results-card { box-shadow: none; }\n}"])</script><script>self.__next_f.push([1,"3d:T19fb,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#0B1320;--muted:#5F636A;--subtle:#82868A;--bg:#FAF8F4;--panel:#FFFFFF;--panel-2:#EFEDE8;--line:#D9D5CC;--line-strong:#A39A83;--orange:#C44820;--green:#147C36;--green-soft:rgba(20,124,54,.12);--red:#BD343B;--focus:#0A665C;--shadow:0 22px 60px rgba(11, 19, 32,.12) }\n  .mdp .home-link { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; font-size: .92rem; font-weight: 700; }\n  .mdp .home-link:hover { color: var(--orange); }\n  .mdp .workspace { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }\n  .mdp .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }\n  .mdp .card-head { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 20px 22px; border-bottom: 1px solid var(--line); }\n  .mdp .card-head h2 { margin: 0; font-size: 1.18rem; letter-spacing: -.02em; }\n  .mdp .card-head span { color: var(--subtle); font: 500 .76rem \"IBM Plex Mono\", monospace; }\n  .mdp form { padding: 22px; }\n  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }\n  .mdp .field { min-width: 0; }\n  .mdp .field.full { grid-column: 1 / -1; }\n  .mdp label { display: block; margin-bottom: 7px; font-size: .88rem; font-weight: 700; }\n  .mdp .optional { color: var(--subtle); font-weight: 500; }\n  .mdp .input-wrap { position: relative; }\n  .mdp .prefix { position: absolute; inset: 0 auto 0 13px; display: grid; place-items: center; color: var(--subtle); pointer-events: none; }\n  .mdp input.with-prefix { padding-left: 30px; }\n  .mdp input::placeholder { color: var(--subtle); opacity: .82; }\n  .mdp input:focus { border-color: var(--focus); }\n  .mdp select:focus { border-color: var(--focus); }\n  .mdp .help { display: block; margin-top: 6px; color: var(--subtle); font-size: .76rem; line-height: 1.4; }\n  .mdp .separator { height: 1px; background: var(--line); margin: 22px 0; }\n  .mdp .primary { width: 100%; min-height: 51px; border: 0; border-radius: 9px; background: #FF5D2A; color: var(--orange-ink); font-weight: 800; box-shadow: 0 7px 0 #9d5600; transition: transform .12s ease, box-shadow .12s ease; }\n  .mdp .primary:hover { transform: translateY(-1px); box-shadow: 0 8px 0 #9d5600; }\n  .mdp .primary:active { transform: translateY(5px); box-shadow: 0 2px 0 #9d5600; }\n  .mdp .form-error { display: none; margin: 15px 0 0; padding: 10px 12px; border-radius: 8px; background: rgba(229,72,77,.12); color: var(--red); font-weight: 700; font-size: .88rem; }\n  .mdp .form-error.show { display: block; }\n  .mdp .results-empty { min-height: 460px; display: grid; align-content: center; padding: 42px; color: var(--muted); }\n  .mdp .empty-mark { width: 76px; height: 92px; border: 2px solid var(--line-strong); border-radius: 8px; position: relative; margin-bottom: 25px; }\n  .mdp .empty-mark::before { content: \"\"; position: absolute; left: 15px; right: 15px; height: 2px; background: var(--line-strong); }\n  .mdp .empty-mark::after { content: \"\"; position: absolute; left: 15px; right: 15px; height: 2px; background: var(--line-strong); }\n  .mdp .empty-mark::before { top: 28px; box-shadow: 0 13px 0 var(--line-strong), 0 26px 0 var(--line-strong); }\n  .mdp .empty-mark::after { width: 16px; height: 16px; left: auto; right: -8px; bottom: -8px; background: var(--orange); border-radius: 50%; }\n  .mdp .results-empty h2 { margin: 0 0 8px; color: var(--ink); font-size: 1.45rem; }\n  .mdp .results-empty p { margin: 0; max-width: 420px; }\n  .mdp .results { display: none; padding: 22px; }\n  .mdp .results.show { display: block; }\n  .mdp .result-eyebrow { color: var(--muted); font-size: .85rem; font-weight: 700; }\n  .mdp .big-number { margin: 4px 0 2px; font: 600 clamp(2.7rem, 8vw, 5rem)/1 \"IBM Plex Mono\", monospace; letter-spacing: -.055em; color: var(--ink); }\n  .mdp .big-caption { color: var(--muted); font-size: .92rem; }\n  .mdp .target-strip { margin: 20px 0; padding: 17px 18px; background: var(--green-soft); border-left: 4px solid var(--green); }\n  .mdp .target-strip strong { display: block; color: var(--green); font-size: 1.05rem; }\n  .mdp .target-strip p { margin: 3px 0 0; font-size: .88rem; }\n  .mdp .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n  .mdp .metric { padding: 14px; background: var(--panel-2); border-radius: 9px; }\n  .mdp .metric span { display: block; color: var(--subtle); font-size: .75rem; }\n  .mdp .metric strong { display: block; margin-top: 3px; font: 600 1.05rem \"IBM Plex Mono\", monospace; }\n  .mdp .w4-guide { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 21px; }\n  .mdp .w4-guide h3 { margin: 0 0 12px; font-size: 1rem; }\n  .mdp .step { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }\n  .mdp .step:last-child { border-bottom: 0; }\n  .mdp .step-code { color: var(--orange); font: 600 .78rem \"IBM Plex Mono\", monospace; }\n  .mdp .step strong { display: block; font-size: .91rem; }\n  .mdp .step p { margin: 2px 0 0; color: var(--muted); font-size: .82rem; }\n  .mdp .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }\n  .mdp .action { min-height: 46px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--ink); font-weight: 800; text-decoration: none; display: inline-grid; place-items: center; text-align: center; padding: 9px 12px; }\n  .mdp .action.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }\n  .mdp .copy-status { min-height: 20px; margin: 8px 0 0; color: var(--green); font-size: .78rem; text-align: center; }\n  .mdp details { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 15px; }\n  .mdp summary { cursor: pointer; font-weight: 800; }\n  .mdp .explain { color: var(--muted); font-size: .89rem; }\n  .mdp .explain p { margin: 11px 0 0; }\n@media (max-width: 820px) {\n  .mdp .workspace { grid-template-columns: 1fr; }\n  .mdp .results-empty { min-height: 280px; }\n}\n@media (max-width: 560px) {\n  .mdp .field-grid { grid-template-columns: 1fr; }\n  .mdp .field.full { grid-column: auto; }\n  .mdp form { padding: 18px; }\n  .mdp .results { padding: 18px; }\n  .mdp .card-head { padding: 17px 18px; }\n  .mdp .metrics { grid-template-columns: 1fr; }\n  .mdp .action-row { grid-template-columns: 1fr; }\n  .mdp .results-empty { padding: 30px 22px; }\n  .mdp .big-number { font-size: clamp(2.5rem, 14vw, 4rem); }\n}\n@media (prefers-reduced-motion: reduce) {\n  .mdp .primary { transition: none; }\n}"])</script><script>self.__next_f.push([1,"27:[\"$\",\"$L39\",null,{\"page\":{\"url\":\"/money/w-4-withholding-calculator/\",\"title\":\"W-4 Withholding Calculator | Honed Money\",\"description\":\"Get withholding right. Free w-4 withholding calculator from Honed Money — plain-English results, no signup needed.\",\"og\":{},\"twitter\":{},\"canonical\":\"https://honedsignal.com/money/w-4-withholding-calculator/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[{\"type\":\"para\",\"html\":\"2026 federal estimate\"},{\"type\":\"raw\",\"html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/taxes.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\"\u003eDial in your paycheck withholding.\u003c/h1\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Estimate your annual federal income tax, a per-paycheck withholding target, and the entries that may belong on a new W-4.\"},{\"type\":\"para\",\"html\":\"\u003cstrong\u003eOne important update:\u003c/strong\u003e today’s Form W-4 does not use “allowances.” It uses filing status, dependent credits, other income or deductions, and an optional extra dollar amount.\"}],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Back to Honed Money\\\" class=\\\"home-link\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"$3a\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Before you hand in a new W-4\"},{\"type\":\"para\",\"html\":\"This calculator is a simple one-job estimate. Verify the result with the \u003ca href=\\\"https://www.irs.gov/individuals/tax-withholding-estimator\\\" rel=\\\"noopener\\\" target=\\\"_blank\\\"\u003eIRS Tax Withholding Estimator\u003c/a\u003e—especially if you have multiple jobs, a working spouse, bonuses, itemized deductions, retirement income, tips, overtime, or investment income.\"},{\"type\":\"heading\",\"level\":2,\"html\":\"What’s included\"},{\"type\":\"para\",\"html\":\"2026 federal ordinary-income brackets, the 2026 standard deduction, pre-tax payroll deductions, and estimated child/other-dependent credits.\"},{\"type\":\"heading\",\"level\":2,\"html\":\"What’s excluded\"},{\"type\":\"para\",\"html\":\"Payroll taxes, state tax, EITC, AMT, itemized deductions, special OBBB deductions, spouse or second-job income, investment income, and tax already withheld earlier this year.\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Sources \u0026 review\"},{\"type\":\"para\",\"html\":\"Reviewed October 7, 2026. Built from \u003ca href=\\\"https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill\\\" rel=\\\"noopener\\\" target=\\\"_blank\\\"\u003eIRS 2026 inflation adjustments\u003c/a\u003e, \u003ca href=\\\"https://www.irs.gov/publications/p15t\\\" rel=\\\"noopener\\\" target=\\\"_blank\\\"\u003ePublication 15-T\u003c/a\u003e, and \u003ca href=\\\"http://www.irs.gov/credits-deductions/individuals/child-tax-credit\\\" rel=\\\"noopener\\\" target=\\\"_blank\\\"\u003eIRS dependent-credit guidance\u003c/a\u003e.\"},{\"type\":\"para\",\"html\":\"This calculator is for informational and educational purposes only and is not tax advice. Tax outcomes depend on your full situation.\"},{\"type\":\"para\",\"html\":\"Last reviewed: October 2026.\"},{\"type\":\"heading\",\"level\":3,\"html\":\"What's next?\"},{\"type\":\"list\",\"ordered\":false,\"items\":[\"\u003ca href=\\\"/money/taxes/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Taxes calculators\u003c/a\u003e\",\"\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\"]},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/money/images/taxes.webp\"],\"scripts\":[\"$3b\",\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"W-4 Withholding Calculator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/w-4-withholding-calculator/\\\",\\\"description\\\":\\\"Get withholding right. Free w-4 withholding calculator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\",\"printCss\":\"$3c\",\"printCssDropped\":2,\"pageCss\":\"$3d\",\"pageCssDropped\":67,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\",\"/money/recent-tools.js\",\"/money/share-result.js\",\"/money/input-hints.js\"],\"sharedOrder\":[\"recentTools\",\"shareResult\",\"inputHints\"],\"recentTools\":true,\"inputHints\":true,\"shareResult\":true,\"fuzzy\":false,\"searchAutocomplete\":false,\"homeAutocomplete\":false}}]\n"])</script><script>self.__next_f.push([1,"3e:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n3f:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n2b:[\"$\",\"$L3e\",\"2\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Before you hand in a new W-4\"}}]}]\n2c:[\"$\",\"div\",\"3\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eThis calculator is a simple one-job estimate. Verify the result with the \u003ca href=\\\"https://www.irs.gov/individuals/tax-withholding-estimator\\\" rel=\\\"noopener\\\" target=\\\"_blank\\\"\u003eIRS Tax Withholding Estimator\u003c/a\u003e—especially if you have multiple jobs, a working spouse, bonuses, itemized deductions, retirement income, tips, overtime, or investment income.\u003c/p\u003e\"}}]\n2d:[\"$\",\"$L3e\",\"4\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"What’s included\"}}]}]\n2e:[\"$\",\"$L29\",\"5\",{\"children\":\"2026 federal ordinary-income brackets, the 2026 standard deduction, pre-tax payroll deductions, and estimated child/other-dependent credits.\"}]\n2f:[\"$\",\"$L3e\",\"6\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"What’s excluded\"}}]}]\n30:[\"$\",\"$L29\",\"7\",{\"children\":\"Payroll taxes, state tax, EITC, AMT, itemized deductions, special OBBB deductions, spouse or second-job income, investment income, and tax already withheld earlier this year.\"}]\n31:[\"$\",\"$L3e\",\"8\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Sources \u0026 review\"}}]}]\n32:[\"$\",\"div\",\"9\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eReviewed October 7, 2026. Built from \u003ca href=\\\"https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill\\\" rel=\\\"noopener\\\" target=\\\"_blank\\\"\u003eIRS 2026 inflation adjustments\u003c/a\u003e, \u003ca href=\\\"https://www.irs.gov/publications/p15t\\\" rel=\\\"noopener\\\" target=\\\"_blank\\\"\u003ePublication 15-T\u003c/a\u003e, and \u003ca href=\\\"http://www.irs.gov/credits-deductions/individuals/child-tax-credit\\\" rel=\\\"noopener\\\" target=\\\"_blank\\\"\u003eIRS dependent-credit guidance\u003c/a\u003e.\u003c/p\u003e\"}}]\n33:[\"$\",\"$L29\",\"10\",{\"children\":\"This calculator is for informational and educational purposes only and is not tax advice. Tax outcomes depend on your full situation.\"}]\n34:[\"$\",\"$L29\",\"11\",{\"children\":\"Last reviewed: October 2026.\"}]\n35:[\"$\",\"$L3e\",\"12\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"What's next?\"}}]}]\n36:[\"$\",\"div\",\"13\",{\"className\":\"hs-list\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cul\u003e\u003cli\u003e\u003ca href=\\\"/money/taxes/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Taxes calculators\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\u003c/li\u003e\u003c/ul\u003e\"}}]\n37:[\"$\",\"div\",\"14\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n38:[\"$\",\"$L3f\",null,{}]\n"])</script><script>self.__next_f.push([1,"1b:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"1f:[[\"$\",\"title\",\"0\",{\"children\":\"W-4 Withholding Calculator | Honed Money\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Get withholding right. Free w-4 withholding calculator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/w-4-withholding-calculator/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"W-4 Withholding Calculator | Honed Money\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Get withholding right. Free w-4 withholding calculator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"W-4 Withholding Calculator | Honed Money\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"Get withholding right. Free w-4 withholding calculator from Honed Money — plain-English results, no signup needed.\"}]]\n23:null\n"])</script></body></html>

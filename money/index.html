@@ -1,914 +1,132 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <title>Honed Money — Free Financial Calculators, Explained in Plain English</title>
-<meta property="og:image" content="https://honedsignal.com/money/images/og.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://honedsignal.com/money/images/og.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      color-scheme: light dark;
-      --paper: #0b1320;
-      --surface: #121820;
-      --surface-hover: #19222c;
-      --ink: #f5f5f5;
-      --muted: #aeb7c0;
-      --line: #303a45;
-      --line-strong: #5a6672;
-      --orange: #ff5d2a;
-      --focus: rgba(255, 93, 42, .45);
-      --check-bg: rgba(255, 93, 42, .12);
-    }
-
-    @media (prefers-color-scheme: light) {
-      :root {
-        --paper: #0d1118;
-        --surface: #151c25;
-        --surface-hover: #1d2732;
-        --ink: #f7f7f5;
-        --muted: #b5bec8;
-        --line: #303b47;
-        --line-strong: #65717d;
-        --orange: #ff5d2a;
-        --focus: rgba(255, 93, 42, .45);
-        --check-bg: rgba(255, 93, 42, .12);
-      }
-    }
-
-    * { box-sizing: border-box; }
-    html { background: var(--paper); }
-    body {
-      margin: 0;
-      min-width: 0;
-      overflow-x: hidden;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: "IBM Plex Sans", sans-serif;
-      font-size: 16px;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; }
-    a:focus-visible {
-      outline: 3px solid var(--focus);
-      outline-offset: 4px;
-    }
-
-    .page {
-      width: min(1040px, 100%);
-      min-height: 100vh;
-      margin: 0 auto;
-      padding: clamp(44px, 8vw, 96px) clamp(20px, 5vw, 64px) max(36px, env(safe-area-inset-bottom));
-    }
-
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.18fr) minmax(280px, .82fr);
-      gap: clamp(48px, 8vw, 92px);
-      align-items: end;
-      padding-bottom: clamp(44px, 7vw, 76px);
-      border-bottom: 1px solid var(--line);
-    }
-    .title-block h1 {
-      margin: 0;
-      font-size: clamp(3.8rem, 9vw, 7rem);
-      line-height: .88;
-      letter-spacing: -.065em;
-      font-weight: 700;
-    }
-    .title-block h1 span { color: var(--orange); }
-    .tagline {
-      max-width: 20ch;
-      margin: 26px 0 0;
-      font-size: clamp(1.35rem, 2.7vw, 2rem);
-      line-height: 1.18;
-      letter-spacing: -.025em;
-      font-weight: 600;
-    }
-    .intro {
-      max-width: 48ch;
-      margin: 0;
-      color: var(--muted);
-      font-size: clamp(1rem, 1.5vw, 1.1rem);
-    }
-
-    .benefits {
-      padding: clamp(40px, 6vw, 64px) 0;
-      border-bottom: 1px solid var(--line);
-    }
-    .section-heading {
-      margin: 0 0 24px;
-      font-size: 1.12rem;
-      line-height: 1.2;
-      letter-spacing: -.015em;
-    }
-    .benefits-line {
-      margin: 0;
-      color: var(--muted);
-      font-size: 1rem;
-    }
-    .search-prominent {
-      margin: 0;
-      flex: 1;
-      min-width: 0;
-    }
-    .install-banner {
-      display: none;
-      align-items: center;
-      gap: 12px;
-      margin: 0 0 18px;
-      padding: 12px 16px;
-      border: 1px solid var(--line-strong);
-      border-radius: 14px;
-      background: var(--surface);
-    }
-    .install-banner.show { display: flex; }
-    .install-banner p {
-      margin: 0;
-      flex: 1;
-      font-size: .9rem;
-      color: var(--ink);
-    }
-    .install-banner button {
-      flex: none;
-      min-height: 44px;
-      padding: 0 18px;
-      border: none;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #0b1320;
-      font-size: .9rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .install-banner .install-dismiss {
-      background: transparent;
-      color: var(--muted);
-      padding: 0 10px;
-    }
-    .hm-ac-wrap { position: relative; width: 100%; }
-    .hm-ac-wrap .search-input { width: 100%; }
-    .hm-ac-box {
-      position: absolute; top: 100%; left: 0; right: 0; z-index: 60;
-      display: none; background: var(--surface); border: 1px solid var(--line-strong);
-      border-radius: 12px; margin-top: 6px; overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0,0,0,.5);
-    }
-    .hm-ac-box.open { display: block; }
-    .hm-ac-item { display: block; padding: 10px 16px; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); }
-    .hm-ac-item:last-child { border-bottom: 0; }
-    .hm-ac-item:hover, .hm-ac-item.active { background: #1a2230; }
-    .hm-ac-t { display: block; font-weight: 600; font-size: .95rem; }
-    .hm-ac-d { display: block; color: var(--muted); font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sticky-bar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 16px -16px 18px;
-      padding: 10px 16px;
-      background: color-mix(in srgb, #0b1320 92%, transparent);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid transparent;
-    }
-    .sticky-home {
-      flex: none;
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      padding: 0 14px;
-      border: 1px solid var(--line-strong);
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--ink);
-      font-size: .88rem;
-      font-weight: 700;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .sticky-home:hover { border-color: var(--accent); }
-    @media (max-width: 560px) {
-      .sticky-bar { flex-wrap: wrap; row-gap: 10px; }
-      .search-prominent { flex: 1 1 100%; }
-    }
-    .benefit-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px 32px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .benefit-list li {
-      position: relative;
-      min-height: 34px;
-      padding-left: 42px;
-      color: var(--ink);
-    }
-    .benefit-list li::before {
-      content: "";
-      position: absolute;
-      top: 1px;
-      left: 0;
-      width: 26px;
-      height: 26px;
-      border: 1px solid var(--orange);
-      border-radius: 50%;
-      background: var(--check-bg);
-    }
-    .benefit-list li::after {
-      content: "";
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      width: 9px;
-      height: 5px;
-      border-left: 2px solid var(--orange);
-      border-bottom: 2px solid var(--orange);
-      transform: rotate(-45deg);
-    }
-
-    .search-form {
-      position: relative;
-      margin-top: clamp(28px, 4vw, 38px);
-    }
-    .search-label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-    .search-input {
-      width: 100%;
-      min-height: 56px;
-      padding: 14px 58px 14px 18px;
-      border: 1px solid var(--line-strong);
-      border-radius: 0;
-      background: var(--surface);
-      color: var(--ink);
-      font: inherit;
-      font-size: 1rem;
-      outline: none;
-      transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
-    }
-    .search-input::placeholder { color: var(--muted); opacity: 1; }
-    .search-input:hover { border-color: var(--orange); }
-    .search-input:focus {
-      border-color: var(--orange);
-      background: var(--surface-hover);
-      box-shadow: 0 0 0 4px var(--focus);
-    }
-    .search-submit {
-      position: absolute;
-      top: 50%;
-      right: 8px;
-      width: 42px;
-      height: 42px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: var(--orange);
-      font-size: 1.55rem;
-      line-height: 1;
-      cursor: pointer;
-      transform: translateY(-50%);
-    }
-    .search-submit:focus-visible {
-      outline: 3px solid var(--focus);
-      outline-offset: 1px;
-    }
-
-    .decision-banner {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 24px;
-      align-items: center;
-      margin-top: clamp(32px, 5vw, 48px);
-      padding: clamp(22px, 4vw, 30px);
-      border: 1px solid var(--orange);
-      background: var(--check-bg);
-      color: var(--ink);
-      text-decoration: none;
-      transition: background-color .18s ease, border-color .18s ease;
-    }
-    .decision-banner:hover,
-    .decision-banner:focus-visible {
-      background: var(--surface-hover);
-      border-color: var(--orange);
-    }
-    .decision-banner h3 {
-      margin: 0 0 6px;
-      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
-      line-height: 1.1;
-      letter-spacing: -.025em;
-    }
-    .decision-banner p {
-      max-width: 62ch;
-      margin: 0;
-      color: var(--muted);
-    }
-    .decision-arrow {
-      color: var(--orange);
-      font-size: clamp(1.8rem, 4vw, 2.5rem);
-      line-height: 1;
-    }
-
-    .topics { padding: clamp(40px, 6vw, 64px) 0 0; }
-    .topics-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 22px;
-    }
-    .topics-header h2 {
-      margin: 0;
-      font-size: clamp(1.75rem, 3vw, 2.45rem);
-      line-height: 1;
-      letter-spacing: -.04em;
-    }
-    .topics-header p {
-      margin: 0;
-      color: var(--muted);
-      font-size: .92rem;
-    }
-    .recent { margin: 0 0 22px; }
-    .recent[hidden] { display: none; }
-    .recent h3 {
-      margin: 0 0 10px;
-      font-size: .78rem;
-      font-weight: 700;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .recent h3 span { color: var(--orange); }
-    .view-toggle {
-      display: inline-flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .view-toggle-btn {
-      display: inline-flex;
-      min-height: 44px;
-      align-items: center;
-      padding: 0 18px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      font-size: .92rem;
-      font-weight: 600;
-      text-decoration: none;
-      color: var(--ink);
-    }
-    a.view-toggle-btn:hover { border-color: var(--accent); }
-    .view-toggle-active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #0b1320;
-    }
-    .topic-links a.has-desc {
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      line-height: 1.3;
-    }
-    .topic-links a.has-desc small {
-      font-family: "IBM Plex Sans", sans-serif;
-      font-size: .72rem;
-      font-weight: 400;
-      color: var(--muted);
-    }
-    .topic-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .topic-links a {
-      display: inline-flex;
-      min-height: 44px;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 17px;
-      border: 1px solid var(--line-strong);
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--ink);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: .8rem;
-      font-weight: 600;
-      letter-spacing: .015em;
-      text-decoration: none;
-      transition: border-color .18s ease, background-color .18s ease, color .18s ease;
-    }
-    .topic-links a:hover,
-    .topic-links a:focus-visible {
-      border-color: var(--orange);
-      background: var(--surface-hover);
-      color: var(--orange);
-    }
-
-    .visual-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 32px;
-      color: var(--muted);
-      font-size: .92rem;
-      text-decoration-color: var(--line-strong);
-      text-underline-offset: 4px;
-      transition: color .18s ease;
-    }
-    .visual-link:hover,
-    .visual-link:focus-visible { color: var(--orange); }
-
-    footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 24px;
-      margin-top: clamp(52px, 8vw, 84px);
-      padding-top: 22px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: .7rem;
-    }
-    footer p { margin: 0; }
-
-    @media (max-width: 760px) {
-      .hero {
-        grid-template-columns: 1fr;
-        gap: 30px;
-        align-items: start;
-      }
-      .intro { max-width: 56ch; }
-    }
-    @media (max-width: 580px) {
-      .page { padding-top: 48px; }
-      .title-block h1 { font-size: clamp(3.5rem, 18vw, 5rem); }
-      .benefit-list { grid-template-columns: 1fr; gap: 14px; }
-      .decision-banner { grid-template-columns: minmax(0, 1fr) auto; gap: 14px; }
-      .topics-header { display: block; }
-      .questions { margin: 6px 0 30px; }
-    .questions h2 {
-      margin: 0 0 4px;
-      font-size: 1.25rem;
-      letter-spacing: -.02em;
-    }
-    .questions p {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: .92rem;
-    }
-    .question-links {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .question-links a {
-      display: flex;
-      align-items: center;
-      min-height: 56px;
-      padding: 12px 16px;
-      border: 1px solid var(--line-strong);
-      border-radius: 14px;
-      background: var(--surface);
-      color: var(--ink);
-      font-size: .95rem;
-      font-weight: 600;
-      text-decoration: none;
-      line-height: 1.35;
-    }
-    .question-links a:hover { border-color: var(--accent); }
-    @media (max-width: 560px) {
-      .question-links { grid-template-columns: 1fr; }
-    }
-    .start-here { margin: 6px 0 30px; }
-    .start-here h2 {
-      margin: 0 0 4px;
-      font-size: 1.25rem;
-      letter-spacing: -.02em;
-    }
-    .start-here p {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: .92rem;
-    }
-    .topics-header p { margin-top: 10px; }
-      footer { flex-direction: column; gap: 8px; }
-    }
-    @media (max-width: 390px) {
-      .topic-links { gap: 8px; }
-      .topic-links a { padding: 9px 13px; font-size: .75rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .topic-links a, .visual-link, .decision-banner { transition: none; }
-    }
-        .back-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 44px;
-        color: var(--muted);
-        font-size: 1rem;
-        font-weight: 600;
-        text-decoration: none;
-        text-underline-offset: 4px;
-      }
-
-      .back-link:hover,
-      .back-link:focus-visible {
-        color: var(--text);
-        text-decoration: underline;
-      }
-    </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="Honed Money: 268 free financial calculators — budgeting, debt, housing, investing, retirement, taxes and more. Search, get plain-English results, no signup." />
-<link rel="canonical" href="https://honedsignal.com/money/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>Honed Money — Free Financial Calculators, Explained in Plain English</title><meta name="description" content="Honed Money: 268 free financial calculators — budgeting, debt, housing, investing, retirement, taxes and more. Search, get plain-English results, no signup."/><link rel="canonical" href="https://honedsignal.com/money/"/><meta property="og:title" content="Honed Money — Free Financial Calculators, Explained in Plain English"/><meta property="og:description" content="Honed Money: 268 free financial calculators — budgeting, debt, housing, investing, retirement, taxes and more. Search, get plain-English results, no signup."/><meta property="og:image" content="https://honedsignal.com/money/images/og.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Honed Money — Free Financial Calculators, Explained in Plain English"/><meta name="twitter:description" content="Honed Money: 268 free financial calculators — budgeting, debt, housing, investing, retirement, taxes and more. Search, get plain-English results, no signup."/><meta name="twitter:image" content="https://honedsignal.com/money/images/og.png"/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite",
 "name":"Honed Money","url":"https://honedsignal.com/money/",
 "description":"268 free financial calculators with results explained in plain English. No account or signup required.",
-"potentialAction":{"@type":"SearchAction","target":"https://honedsignal.com/money/search/?q={query}","query-input":"required name=query"}}
-</script>
-<!-- honed-seo-end -->
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-2">
-/* Theme kit (tranche 2): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --paper: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-hover: #EFEDE8;
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --line: #D9D5CC;
-  --line-strong: #C9C2AE;
-  --orange: #C44820;
-  --focus: rgba(196, 72, 32, .5);
-  --check-bg: rgba(196, 72, 32, .12);
+"potentialAction":{"@type":"SearchAction","target":"https://honedsignal.com/money/search/?q={query}","query-input":"required name=query"}}</script><style>[data-theme="light"] .mdp { --paper:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--line-strong:#C9C2AE;--orange:#C44820;--focus:rgba(196, 72, 32, .5);--check-bg:rgba(196, 72, 32, .12) }
+[data-theme="dark"] .mdp { --paper:#0b1320;--surface:#121820;--surface-hover:#19222c;--ink:#f5f5f5;--muted:#aeb7c0;--line:#303a45;--line-strong:#5a6672;--orange:#ff5d2a;--focus:rgba(255, 93, 42, .45);--check-bg:rgba(255, 93, 42, .12) }
+  .mdp a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .mdp .search-prominent { margin: 0; flex: 1; min-width: 0; }
+  .mdp .install-banner { display: none; align-items: center; gap: 12px; margin: 0 0 18px; padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); }
+  .mdp .install-banner.show { display: flex; }
+  .mdp .install-banner p { margin: 0; flex: 1; font-size: .9rem; color: var(--ink); }
+  .mdp .install-banner button { flex: none; min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: var(--accent); color: #0b1320; font-size: .9rem; font-weight: 700; cursor: pointer; }
+  .mdp .install-banner .install-dismiss { background: transparent; color: var(--muted); padding: 0 10px; }
+  .mdp .sticky-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 12px; margin: 16px -16px 18px; padding: 10px 16px; background: color-mix(in srgb, #0b1320 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; }
+@media (max-width: 560px) {
+  .mdp .sticky-bar { flex-wrap: wrap; row-gap: 10px; }
+  .mdp .search-prominent { flex: 1 1 100%; }
 }
-html[data-theme="light"] .hm-ac-item:hover, html[data-theme="light"] .hm-ac-item.active { background: #EFEDE8; }
-@media print {
-  html[data-theme="dark"] {
-  --paper: #FAF8F4 !important;
-  --surface: #FFFFFF !important;
-  --surface-hover: #EFEDE8 !important;
-  --ink: #0B1320 !important;
-  --muted: #5F636A !important;
-  --line: #D9D5CC !important;
-  --line-strong: #C9C2AE !important;
-  --orange: #C44820 !important;
-  --focus: rgba(196, 72, 32, .5) !important;
-  --check-bg: rgba(196, 72, 32, .12) !important;
-  }
+  .mdp .search-form { position: relative; margin-top: clamp(28px, 4vw, 38px); }
+  .mdp .search-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .mdp .search-input { width: 100%; min-height: 56px; padding: 14px 58px 14px 18px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; outline: none; transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
+  .mdp .search-input::placeholder { color: var(--muted); opacity: 1; }
+  .mdp .search-input:hover { border-color: var(--orange); }
+  .mdp .search-input:focus { border-color: var(--orange); background: var(--surface-hover); box-shadow: 0 0 0 4px var(--focus); }
+  .mdp .search-submit { position: absolute; top: 50%; right: 8px; width: 42px; height: 42px; padding: 0; border: 0; background: transparent; color: var(--orange); font-size: 1.55rem; line-height: 1; cursor: pointer; transform: translateY(-50%); }
+  .mdp .search-submit:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .mdp .topics { padding: clamp(40px, 6vw, 64px) 0 0; }
+  .mdp .topics-header { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+  .mdp .topics-header h2 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.45rem); line-height: 1; letter-spacing: -.04em; }
+  .mdp .topics-header p { margin: 0; color: var(--muted); font-size: .92rem; }
+  .mdp .recent { margin: 0 0 22px; }
+  .mdp .recent[hidden] { display: none; }
+  .mdp .recent h3 { margin: 0 0 10px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .mdp .recent h3 span { color: var(--orange); }
+  .mdp .view-toggle { display: inline-flex; gap: 8px; margin-top: 12px; }
+  .mdp .view-toggle-btn { display: inline-flex; min-height: 44px; align-items: center; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; font-size: .92rem; font-weight: 600; text-decoration: none; color: var(--ink); }
+  .mdp a.view-toggle-btn:hover { border-color: var(--accent); }
+  .mdp .view-toggle-active { background: var(--accent); border-color: var(--accent); color: #0b1320; }
+  .mdp .topic-links a.has-desc { flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.3; }
+  .mdp .topic-links a.has-desc small { font-family: "IBM Plex Sans", sans-serif; font-size: .72rem; font-weight: 400; color: var(--muted); }
+  .mdp .topic-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .mdp .topic-links a { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 17px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-family: "IBM Plex Mono", monospace; font-size: .8rem; font-weight: 600; letter-spacing: .015em; text-decoration: none; transition: border-color .18s ease, background-color .18s ease, color .18s ease; }
+  .mdp .topic-links a:hover { border-color: var(--orange); background: var(--surface-hover); color: var(--orange); }
+  .mdp .topic-links a:focus-visible { border-color: var(--orange); background: var(--surface-hover); color: var(--orange); }
+  .mdp footer p { margin: 0; }
+@media (max-width: 580px) {
+  .mdp .topics-header { display: block; }
+  .mdp .topics-header p { margin-top: 10px; }
 }
-</style>
-  <style data-navy-kit="v1">
-/* ==========================================================================
-   HONED SIGNAL — SINGLE NAVY KIT v1 (Dec 15, 2026) — MONEY HUB
-   Freddie's ruling, Dec 15, 2026: "Single navy on all 9 pages, headers
-   stay." This block replaces replica kit v1 (the moss-heavy field +
-   glass panels shipped earlier today): Freddie judged the colour
-   background too much on his phone check of the hubs. The field is
-   GONE — no .hs-field element, no gradient/mass/bloom CSS, no glass,
-   no backdrop-filter. Dark theme: solid navy #0B1320 base with opaque
-   stepped panels (surface-1 #0E172C, line #263144) per the locked
-   DESIGN.md v9 dark tokens. Light theme: paper #FAF8F4 base, white
-   panels, line #D9D5CC, soft shadow — the locked light treatment.
-   Panel text and accent colours are NOT overridden here: each page's
-   own themed base CSS governs them again, as it did before the
-   replica pass. The v9 Tier 1 header (hsb-header) is untouched.
-   DESIGN.md is unchanged by this job; the replica system stays on
-   paper unless Freddie rules otherwise.
-   ========================================================================== */
-
-/* ——— Solid navy base (dark) / paper base (light) ——— */
-html[data-theme="dark"] body{ background:#0B1320; }
-html[data-theme="light"] body{ background:#FAF8F4; }
-
-/* ——— Opaque navy panels (dark): stepped surface, no glass ——— */
-html[data-theme="dark"] .hs-holo{
-  position:relative; overflow:hidden; border-radius:24px;
-  background:#0E172C;
-  border:1px solid #263144;
-  box-shadow:0 10px 28px rgba(0,0,0,.28);
+@media (max-width: 390px) {
+  .mdp .topic-links { gap: 8px; }
+  .mdp .topic-links a { padding: 9px 13px; font-size: .75rem; }
 }
-
-/* ——— White panels (light): soft shadow, no glass ——— */
-html[data-theme="light"] .hs-holo{
-  position:relative; overflow:hidden; border-radius:24px;
-  background:#FFFFFF;
-  border:1px solid #D9D5CC;
-  box-shadow:0 12px 28px rgba(11,19,32,.08);
+@media (prefers-reduced-motion: reduce) {
+  .mdp .topic-links a { transition: none; }
 }
-
-/* ——— Money band padding (Dec 12 device-check fixes, kept) ——— */
-html[data-theme="dark"] .hs-band{ padding-left:24px; padding-right:24px; margin-bottom:24px; }
-html[data-theme="dark"] .topics.hs-band, html[data-theme="dark"] .questions.hs-band, html[data-theme="dark"] .start-here.hs-band{ padding-bottom:24px; }
-
-/* ——— Reduced motion ———
-   The kit defines no animation of its own; this guard keeps a later
-   page-level transition from animating a panel. */
-@media (prefers-reduced-motion: reduce){
-  .hs-holo{ transition:none !important; }
-}
-  </style>
-
-<style data-hsb-header>
-/* Honed Signal two-tier header (Option B staging) — shared component, spec: honed-header-b/SPEC-DRAFT.md */
-.hsb-header{position:relative;z-index:50;display:flex;align-items:center;gap:24px;height:80px;padding:0 24px;background:#0B1320;border-bottom:1px solid #263144;color:#EFF6F6;font-family:"Space Grotesk","Manrope",system-ui,sans-serif;box-sizing:border-box}
-.hsb-header *{box-sizing:border-box}
-html[data-theme="light"] .hsb-header{background:#FAF8F4;border-bottom-color:#D9D5CC;color:#0B1320}
-.hsb-brand{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:.01em;white-space:nowrap}
-.hsb-brand img{display:block}
-.hsb-dot{width:8px;height:8px;border-radius:50%;background:#FF5D2A;flex:none;margin-left:-4px}
-.hsb-nav{margin:0 auto}
-.hsb-nav ul{display:flex;align-items:center;gap:24px;list-style:none;margin:0;padding:0}
-.hsb-nav a{display:inline-flex;align-items:center;gap:8px;color:#9DB4B8;text-decoration:none;font-size:16px;font-weight:600;white-space:nowrap}
-.hsb-nav a:hover{color:#EFF6F6}
-html[data-theme="light"] .hsb-nav a{color:#5F636A}
-html[data-theme="light"] .hsb-nav a:hover{color:#0B1320}
-.hsb-nav img{display:block}
-.hsb-toggle{margin-left:auto;flex:none}
-.hsb-seg{display:flex;border:1px solid #263144;border-radius:999px;overflow:hidden;background:#0E172C}
-html[data-theme="light"] .hsb-seg{border-color:#D9D5CC;background:#FFFFFF}
-.hsb-seg button{appearance:none;border:0;background:transparent;color:#9DB4B8;font:inherit;font-size:14px;font-weight:600;padding:8px 16px;cursor:pointer}
-.hsb-seg button + button{border-left:1px solid #263144}
-html[data-theme="light"] .hsb-seg button + button{border-left-color:#D9D5CC}
-.hsb-seg button[aria-pressed="true"]{background:#FFFFFF;color:#0B1320}
-html[data-theme="light"] .hsb-seg button{color:#5F636A}
-html[data-theme="light"] .hsb-seg button[aria-pressed="true"]{background:#0B1320;color:#FAF8F4}
-.hsb-back{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1px solid #263144;border-radius:12px;background:#0E172C;color:#EFF6F6;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}
-.hsb-back:hover{border-color:#FF5D2A}
-html[data-theme="light"] .hsb-back{border-color:#D9D5CC;background:#FFFFFF;color:#0B1320}
-.hsb-back-short{display:none}
-.hsb-brand-sm{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:700;font-size:17px;white-space:nowrap}
-@media (max-width:759px){
-  .hsb-t1{flex-wrap:wrap;height:auto;row-gap:0;padding-top:0;padding-bottom:0}
-  .hsb-t1 .hsb-brand{min-height:80px}
-  .hsb-t1 .hsb-nav{order:3;flex:1 1 100%;margin:0 -24px;padding:0 24px;overflow-x:auto;border-top:1px solid #263144;scrollbar-width:none}
-  html[data-theme="light"] .hsb-t1 .hsb-nav{border-top-color:#D9D5CC}
-  .hsb-t1 .hsb-nav ul{flex-wrap:nowrap;padding:10px 0}
-  .hsb-t2{gap:12px;padding:0 12px}
-  .hsb-back-long{display:none}
-  .hsb-back-short{display:inline}
-  .hsb-seg button{padding:8px 10px;font-size:13px}
-}
-@media (max-width:560px){
-  .hsb-t2 .hsb-brand-word{display:none}
-}
-</style>
-</head>
-<body>
-<header class="hsb-header hsb-t1"><a class="hsb-brand" href="/" aria-label="Honed Signal home"><img src="/assets/logos/honed-signal-mark.png" alt="" width="40" height="40"><span>Honed Signal</span><span class="hsb-dot" aria-hidden="true"></span></a><nav class="hsb-nav" aria-label="Main navigation"><ul><li><a href="/money/"><img src="/assets/logos/honed-money-mark.png" alt="" width="22" height="22">Money</a></li><li><a href="/education/"><img src="/assets/logos/honed-flint-mark.png" alt="" width="22" height="22">Flint</a></li><li><a href="/health/"><img src="/assets/logos/honed-proof-mark.png" alt="" width="22" height="22">Proof</a></li><li><a href="/reports/"><img src="/assets/logos/honed-reports-mark.png" alt="" width="22" height="22">Reports</a></li><li><a href="/shop/">Shop</a></li><li><a href="/#about">About</a></li><li><a href="/#connect">Connect</a></li></ul></nav><div class="hsb-toggle" data-hs-theme-switch><div class="hsb-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></header>
-  <main class="page">
-    <section class="hero" aria-labelledby="page-title">
-      <div class="title-block">
-        <h1 id="page-title">Honed Money<span>.</span></h1>
-        <p class="tagline">Money questions, answered in plain English.</p>
-      </div>
-      <p class="intro">Honed Money is a collection of free calculators for life's money questions — budgeting, debt, housing, investing, retirement, taxes, insurance, and more. Every tool explains your results in plain English.</p>
-    </section>
-
-    <section class="benefits hs-holo hs-band" aria-labelledby="benefits-title">
-      <h2 class="section-heading" id="benefits-title">What you get:</h2>
-      <p class="benefits-line">268 free calculators across 37 topics · No account, no signup · Every result explained in plain English</p>
-      <p class="benefits-line"><a href="/money/all-tools/">See every calculator on one page →</a></p>
-    </section>
-
-    <div class="install-banner" id="install-banner" role="dialog" aria-label="Install Honed Money">
-      <p id="install-text">Add Honed Money to your home screen for one-tap access.</p>
-      <button type="button" id="install-btn">Install</button>
-      <button type="button" class="install-dismiss" id="install-dismiss" aria-label="Dismiss">✕</button>
-    </div>
-
-    <div class="sticky-bar">
-      <form class="search-form search-prominent" action="/money/search/" method="get" role="search">
-        <label class="search-label" for="calculator-search">Search Honed Money calculators</label>
-        <input class="search-input" id="calculator-search" name="q" type="search" placeholder="Search 268 calculators…" autocomplete="off" />
-        <button class="search-submit" type="submit" aria-label="Search"><span aria-hidden="true">→</span></button>
-      </form>
-    </div>
-    <a class="decision-banner hs-holo" href="/money/decide/">
-      <div>
-        <h3>Not sure where to start?</h3>
-        <p>Tell us what you're deciding — we'll walk you through the calculators that answer it.</p>
-      </div>
-      <span class="decision-arrow" aria-hidden="true">→</span>
-    </a>
-
-    <section class="recent hs-holo hs-band" id="recent-section" aria-labelledby="recent-title" hidden>
-      <h3 id="recent-title">Recently used <span>·</span> this device only</h3>
-      <ul class="topic-links" id="recent-links"></ul>
-    </section>
-
-    <section class="questions hs-holo hs-band" aria-labelledby="questions-title">
-      <h2 id="questions-title">Common questions</h2>
-      <p>Tap a question to go straight to the calculator that answers it.</p>
-      <ul class="question-links">
-        <li><a href="/money/monthly-budget-planner/">Can I afford this apartment?</a></li>
-        <li><a href="/money/rent-vs-buy-calculator/">Should I rent or buy a home?</a></li>
-        <li><a href="/money/debt-payoff-strategy-comparison/">Should I pay off debt or save?</a></li>
-        <li><a href="/money/credit-card-payoff-analyzer/">How long until my credit card is paid off?</a></li>
-        <li><a href="/money/take-home-pay-calculator/">What will my paycheck actually be?</a></li>
-        <li><a href="/money/auto-loan-calculator/">Can I afford this car?</a></li>
-        <li><a href="/money/emergency-fund-calculator/">How much emergency fund do I need?</a></li>
-        <li><a href="/money/retirement-savings-projector/">Am I saving enough to retire?</a></li>
-        <li><a href="/money/mortgage-affordability-calculator/">How much house can I afford?</a></li>
-        <li><a href="/money/bnpl-true-cost/">What does this buy-now-pay-later plan really cost?</a></li>
-      </ul>
-    </section>
-
-    <section class="start-here hs-holo hs-band" aria-labelledby="start-here-title">
-      <h2 id="start-here-title">Start here</h2>
-      <p>The topics most people visit first.</p>
-      <ul class="topic-links">
-        <li><a href="/money/budget/">Budget</a></li>
-        <li><a href="/money/housing/">Housing</a></li>
-        <li><a href="/money/debt/">Debt</a></li>
-        <li><a href="/money/paycheck/">Paycheck</a></li>
-        <li><a href="/money/taxes/">Taxes</a></li>
-        <li><a href="/money/retirement/">Retirement</a></li>
-        <li><a href="/money/investing/">Investing</a></li>
-      </ul>
-    </section>
-
-    <nav class="topics hs-holo hs-band" aria-labelledby="topics-title">
-      <div class="topics-header">
-        <h2 id="topics-title">All topics A–Z</h2>
-        <p>Go straight to the tools you need.</p>
-        <div class="view-toggle" role="group" aria-label="Browse view">
-          <span class="view-toggle-btn view-toggle-active" aria-current="true">Topic list</span>
-          <a class="view-toggle-btn" href="/money/browse/">Picture cards</a>
-        </div>
-      </div>
-      <ul class="topic-links">
-        <li><a href="/money/vehicles/">Vehicles</a></li>
-        <li><a href="/money/banking/">Banking</a></li>
-        <li><a href="/money/budget/">Budget</a></li>
-        <li><a href="/money/business/">Business</a></li>
-        <li><a href="/money/buy-or-rent/">Buy or Rent</a></li>
-        <li><a href="/money/career/">Career</a></li>
-        <li><a href="/money/caregiving/">Caregiving</a></li>
-        <li><a href="/money/credit/">Credit</a></li>
-        <li><a href="/money/debt/">Debt</a></li>
-        <li><a href="/money/divorce/">Divorce</a></li>
-        <li><a href="/money/fire/">Early Retirement (FIRE)</a></li>
-        <li><a href="/money/emergency-fund/">Emergency Fund</a></li>
-        <li><a href="/money/estate-planning/">Estate Planning</a></li>
-        <li><a href="/money/experience-seekers/" class="has-desc"><span>Experience Seekers</span><small>Travel and big experiences</small></a></li>
-        <li><a href="/money/family/">Family</a></li>
-        <li><a href="/money/giving/">Giving</a></li>
-        <li><a href="/money/health/">Health</a></li>
-        <li><a href="/money/housing/">Housing</a></li>
-        <li><a href="/money/insurance/">Insurance</a></li>
-        <li><a href="/money/is-it-taxable/">Is It Taxable?</a></li>
-        <li><a href="/money/investing/">Investing</a></li>
-        <li><a href="/money/life-events/">Life Events</a></li>
-        <li><a href="/money/medical-debt/">Medical Debt</a></li>
-        <li><a href="/money/military/">Military</a></li>
-        <li><a href="/money/modern-nomads/" class="has-desc"><span>Modern Nomads</span><small>Van life, RVs, remote work</small></a></li>
-        <li><a href="/money/paycheck/">Paycheck</a></li>
-        <li><a href="/money/personal/" class="has-desc"><span>Personal</span><small>Everyday money tools</small></a></li>
-        <li><a href="/money/pets/">Pets</a></li>
-        <li><a href="/money/real-estate-investing/">Real Estate Investing</a></li>
-        <li><a href="/money/refinance/">Refinance</a></li>
-        <li><a href="/money/retirement/">Retirement</a></li>
-        <li><a href="/money/scholarships/">Scholarships</a></li>
-        <li><a href="/money/side-hustles/">Side Hustles</a></li>
-        <li><a href="/money/students/">Students</a></li>
-        <li><a href="/money/taxes/">Taxes</a></li>
-        <li><a href="/money/travel/">Travel</a></li>
-        <li><a href="/money/wedding/">Wedding</a></li>
-      </ul>
-    </nav>
-
-    <footer>
-      <p>For informational purposes only.</p>
-      <p><a href="/money/about/">About</a> · <a href="/money/contact/">Contact</a> · <a href="/money/legal/">Legal</a> · <a href="/money/privacy/">Privacy</a> · <a href="/money/glossary/">Glossary</a> · <a href="/sift/">SIFT Method</a></p>
-      <p>This hub page last reviewed: October 2026. Each calculator lists its own review date and key assumptions.</p>
-    </footer>
-  </main>
-
-<div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-<script>
-/* Honed Money — "Recently used" rail: reads the hm-recent localStorage list
- * (written by /money/recent-tools.js on calculator pages) and renders pill
- * links. The whole section stays hidden when the list is empty. */
-(function () {
-  try {
-    var raw = window.localStorage.getItem("hm-recent");
-    var list = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(list)) list = [];
-    list = list.filter(function (item) { return item && item.title && item.url; });
-    if (!list.length) return;
-    var section = document.getElementById("recent-section");
-    var ul = document.getElementById("recent-links");
-    if (!section || !ul) return;
-    list.forEach(function (item) {
-      var li = document.createElement("li");
-      var a = document.createElement("a");
-      a.href = item.url;
-      a.textContent = item.title;
-      li.appendChild(a);
-      ul.appendChild(li);
-    });
-    section.hidden = false;
-  } catch (e) { /* private mode etc.: section stays hidden */ }
-})();
-</script>
-<script src="/money/search/fuzzy.js" defer></script>
-<script src="/money/home-autocomplete.js" defer></script>
-<script>
-/* Honed Money — "Add to home screen" install prompt. */
-(function () {
-  var KEY = 'hm-install-dismissed';
-  try { if (localStorage.getItem(KEY)) return; } catch (e) {}
-  var banner = document.getElementById('install-banner');
-  var btn = document.getElementById('install-btn');
-  var dismiss = document.getElementById('install-dismiss');
-  var text = document.getElementById('install-text');
-  if (!banner || !btn) return;
-  function hide(permanent) {
-    banner.classList.remove('show');
-    if (permanent) { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
-  }
-  dismiss.addEventListener('click', function () { hide(true); });
-
-  var deferred = null;
-  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferred = e;
-    banner.classList.add('show');
-  });
-  // iOS has no beforeinstallprompt — show manual instructions instead.
-  if (isIOS && !window.navigator.standalone) {
-    text.textContent = 'Add Honed Money to your home screen: tap Share, then "Add to Home Screen".';
-    btn.style.display = 'none';
-    banner.classList.add('show');
-  }
-  btn.addEventListener('click', function () {
-    if (deferred) {
-      deferred.prompt();
-      deferred.userChoice.then(function () { hide(true); });
-      deferred = null;
-    } else { hide(true); }
-  });
-})();
-</script>
-</body>
-</html>
+  [data-theme="dark"] .mdp .hs-holo { position:relative; overflow:hidden; border-radius:24px; background:#0E172C; border:1px solid #263144; box-shadow:0 10px 28px rgba(0,0,0,.28); }
+  [data-theme="light"] .mdp .hs-holo { position:relative; overflow:hidden; border-radius:24px; background:#FFFFFF; border:1px solid #D9D5CC; box-shadow:0 12px 28px rgba(11,19,32,.08); }
+  [data-theme="dark"] .mdp .hs-band { padding-left:24px; padding-right:24px; margin-bottom:24px; }
+  [data-theme="dark"] .mdp .topics.hs-band { padding-bottom:24px; }
+@media (prefers-reduced-motion: reduce) {
+  .mdp .hs-holo { transition:none !important; }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div id="page-title" style="scroll-margin-top:96px"><h1 class="astryx-heading x1tgivj0 xcg7oai xfmsba7 x1v68xuy x1lliihq xh015us" data-level="1" data-color="primary"><span>Honed Money<span>.</span></span></h1></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Money questions, answered in plain English.</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Honed Money is a collection of free calculators for life&#x27;s money questions — budgeting, debt, housing, investing, retirement, taxes, insurance, and more. Every tool explains your results in plain English.</span><div id="benefits-title" style="scroll-margin-top:96px"><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>What you get:</span></h2></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">268 free calculators across 37 topics · No account, no signup · Every result explained in plain English</span><div><p class="hs-p"><a href="/money/all-tools/">See every calculator on one page →</a></p></div><div class="hs-raw"><div aria-label="Install Honed Money" class="install-banner" id="install-banner" role="dialog">
+<p id="install-text">Add Honed Money to your home screen for one-tap access.</p>
+<button id="install-btn" type="button">Install</button>
+<button aria-label="Dismiss" class="install-dismiss" id="install-dismiss" type="button">✕</button>
+</div></div><div class="hs-raw"><div class="sticky-bar">
+<form action="/money/search/" class="search-form search-prominent" method="get" role="search">
+<label class="search-label" for="calculator-search">Search Honed Money calculators</label>
+<input autocomplete="off" class="search-input" id="calculator-search" name="q" placeholder="Search 268 calculators…" type="search"/>
+<button aria-label="Search" class="search-submit" type="submit"><span aria-hidden="true">→</span></button>
+</form>
+</div></div><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>Not sure where to start?</span></h3><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Tell us what you&#x27;re deciding — we&#x27;ll walk you through the calculators that answer it.</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">→</span><div class="hs-raw"><section aria-labelledby="recent-title" class="recent hs-holo hs-band" hidden="" id="recent-section">
+<h3 id="recent-title">Recently used <span>·</span> this device only</h3>
+<ul class="topic-links" id="recent-links"></ul>
+</section></div><div id="questions-title" style="scroll-margin-top:96px"><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Common questions</span></h2></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Tap a question to go straight to the calculator that answers it.</span><div class="hs-list"><ul><li><a href="/money/monthly-budget-planner/">Can I afford this apartment?</a></li><li><a href="/money/rent-vs-buy-calculator/">Should I rent or buy a home?</a></li><li><a href="/money/debt-payoff-strategy-comparison/">Should I pay off debt or save?</a></li><li><a href="/money/credit-card-payoff-analyzer/">How long until my credit card is paid off?</a></li><li><a href="/money/take-home-pay-calculator/">What will my paycheck actually be?</a></li><li><a href="/money/auto-loan-calculator/">Can I afford this car?</a></li><li><a href="/money/emergency-fund-calculator/">How much emergency fund do I need?</a></li><li><a href="/money/retirement-savings-projector/">Am I saving enough to retire?</a></li><li><a href="/money/mortgage-affordability-calculator/">How much house can I afford?</a></li><li><a href="/money/bnpl-true-cost/">What does this buy-now-pay-later plan really cost?</a></li></ul></div><div id="start-here-title" style="scroll-margin-top:96px"><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Start here</span></h2></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">The topics most people visit first.</span><div class="hs-list"><ul><li><a href="/money/budget/">Budget</a></li><li><a href="/money/housing/">Housing</a></li><li><a href="/money/debt/">Debt</a></li><li><a href="/money/paycheck/">Paycheck</a></li><li><a href="/money/taxes/">Taxes</a></li><li><a href="/money/retirement/">Retirement</a></li><li><a href="/money/investing/">Investing</a></li></ul></div><div class="hs-raw"><nav aria-labelledby="topics-title" class="topics hs-holo hs-band">
+<div class="topics-header">
+<h2 id="topics-title">All topics A–Z</h2>
+<p>Go straight to the tools you need.</p>
+<div aria-label="Browse view" class="view-toggle" role="group">
+<span aria-current="true" class="view-toggle-btn view-toggle-active">Topic list</span>
+<a class="view-toggle-btn" href="/money/browse/">Picture cards</a>
+</div>
+</div>
+<ul class="topic-links">
+<li><a href="/money/vehicles/">Vehicles</a></li>
+<li><a href="/money/banking/">Banking</a></li>
+<li><a href="/money/budget/">Budget</a></li>
+<li><a href="/money/business/">Business</a></li>
+<li><a href="/money/buy-or-rent/">Buy or Rent</a></li>
+<li><a href="/money/career/">Career</a></li>
+<li><a href="/money/caregiving/">Caregiving</a></li>
+<li><a href="/money/credit/">Credit</a></li>
+<li><a href="/money/debt/">Debt</a></li>
+<li><a href="/money/divorce/">Divorce</a></li>
+<li><a href="/money/fire/">Early Retirement (FIRE)</a></li>
+<li><a href="/money/emergency-fund/">Emergency Fund</a></li>
+<li><a href="/money/estate-planning/">Estate Planning</a></li>
+<li><a class="has-desc" href="/money/experience-seekers/"><span>Experience Seekers</span><small>Travel and big experiences</small></a></li>
+<li><a href="/money/family/">Family</a></li>
+<li><a href="/money/giving/">Giving</a></li>
+<li><a href="/money/health/">Health</a></li>
+<li><a href="/money/housing/">Housing</a></li>
+<li><a href="/money/insurance/">Insurance</a></li>
+<li><a href="/money/is-it-taxable/">Is It Taxable?</a></li>
+<li><a href="/money/investing/">Investing</a></li>
+<li><a href="/money/life-events/">Life Events</a></li>
+<li><a href="/money/medical-debt/">Medical Debt</a></li>
+<li><a href="/money/military/">Military</a></li>
+<li><a class="has-desc" href="/money/modern-nomads/"><span>Modern Nomads</span><small>Van life, RVs, remote work</small></a></li>
+<li><a href="/money/paycheck/">Paycheck</a></li>
+<li><a class="has-desc" href="/money/personal/"><span>Personal</span><small>Everyday money tools</small></a></li>
+<li><a href="/money/pets/">Pets</a></li>
+<li><a href="/money/real-estate-investing/">Real Estate Investing</a></li>
+<li><a href="/money/refinance/">Refinance</a></li>
+<li><a href="/money/retirement/">Retirement</a></li>
+<li><a href="/money/scholarships/">Scholarships</a></li>
+<li><a href="/money/side-hustles/">Side Hustles</a></li>
+<li><a href="/money/students/">Students</a></li>
+<li><a href="/money/taxes/">Taxes</a></li>
+<li><a href="/money/travel/">Travel</a></li>
+<li><a href="/money/wedding/">Wedding</a></li>
+</ul>
+</nav></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">For informational purposes only.</span><div><p class="hs-p"><a href="/money/about/">About</a> · <a href="/money/contact/">Contact</a> · <a href="/money/legal/">Legal</a> · <a href="/money/privacy/">Privacy</a> · <a href="/money/glossary/">Glossary</a> · <a href="/sift/">SIFT Method</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">This hub page last reviewed: October 2026. Each calculator lists its own review date and key assumptions.</span><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n1b:\"ViewportBoundary\"\n1c:I[97367,[\"$2\"],\"$1b\"]\n1e:\"MetadataBoundary\"\n1f:I[97367,[\"$2\"],\"$1e\"]\n20:\"$Sreact.suspense\"\n22:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n15:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebSite\\\",\\n\\\"name\\\":\\\"Honed Money\\\",\\\"url\\\":\\\"https://honedsignal.com/money/\\\",\\n\\\"description\\\":\\\"268 free financial calculators with results explained in plain English. No account or signup required.\\\",\\n\\\"potentialAction\\\":{\\\"@type\\\":\\\"SearchAction\\\",\\\"target\\\":\\\"https://honedsignal.com/money/search/?q={query}\\\",\\\"query-input\\\":\\\"required name=query\\\"}}\"}}],null,\"$L16\",\"$L17\",\"$L18\"]}],[\"$L19\"],\"$L1a\"]}],\"p\":false,\"v\":null}}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1c\",null,{\"children\":\"$L1d\"}],[\"$\",\"$L1f\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$20\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L21\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$22\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"24:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n25:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n26:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n30:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n34:I[97367,[\"$2\"],\"OutletBoundary\"]\n23:T179a,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --paper:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--line-strong:#C9C2AE;--orange:#C44820;--focus:rgba(196, 72, 32, .5);--check-bg:rgba(196, 72, 32, .12) }\n[data-theme=\"dark\"] .mdp { --paper:#0b1320;--surface:#121820;--surface-hover:#19222c;--ink:#f5f5f5;--muted:#aeb7c0;--line:#303a45;--line-strong:#5a6672;--orange:#ff5d2a;--focus:rgba(255, 93, 42, .45);--check-bg:rgba(255, 93, 42, .12) }\n  .mdp a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }\n  .mdp .search-prominent { margin: 0; flex: 1; min-width: 0; }\n  .mdp .install-banner { display: none; align-items: center; gap: 12px; margin: 0 0 18px; padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); }\n  .mdp .install-banner.show { display: flex; }\n  .mdp .install-banner p { margin: 0; flex: 1; font-size: .9rem; color: var(--ink); }\n  .mdp .install-banner button { flex: none; min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: var(--accent); color: #0b1320; font-size: .9rem; font-weight: 700; cursor: pointer; }\n  .mdp .install-banner .install-dismiss { background: transparent; color: var(--muted); padding: 0 10px; }\n  .mdp .sticky-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 12px; margin: 16px -16px 18px; padding: 10px 16px; background: color-mix(in srgb, #0b1320 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; }\n@media (max-width: 560px) {\n  .mdp .sticky-bar { flex-wrap: wrap; row-gap: 10px; }\n  .mdp .search-prominent { flex: 1 1 100%; }\n}\n  .mdp .search-form { position: relative; margin-top: clamp(28px, 4vw, 38px); }\n  .mdp .search-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }\n  .mdp .search-input { width: 100%; min-height: 56px; padding: 14px 58px 14px 18px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; outline: none; transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }\n  .mdp .search-input::placeholder { color: var(--muted); opacity: 1; }\n  .mdp .search-input:hover { border-color: var(--orange); }\n  .mdp .search-input:focus { border-color: var(--orange); background: var(--surface-hover); box-shadow: 0 0 0 4px var(--focus); }\n  .mdp .search-submit { position: absolute; top: 50%; right: 8px; width: 42px; height: 42px; padding: 0; border: 0; background: transparent; color: var(--orange); font-size: 1.55rem; line-height: 1; cursor: pointer; transform: translateY(-50%); }\n  .mdp .search-submit:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }\n  .mdp .topics { padding: clamp(40px, 6vw, 64px) 0 0; }\n  .mdp .topics-header { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 22px; }\n  .mdp .topics-header h2 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.45rem); line-height: 1; letter-spacing: -.04em; }\n  .mdp .topics-header p { margin: 0; color: var(--muted); font-size: .92rem; }\n  .mdp .recent { margin: 0 0 22px; }\n  .mdp .recent[hidden] { display: none; }\n  .mdp .recent h3 { margin: 0 0 10px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }\n  .mdp .recent h3 span { color: var(--orange); }\n  .mdp .view-toggle { display: inline-flex; gap: 8px; margin-top: 12px; }\n  .mdp .view-toggle-btn { display: inline-flex; min-height: 44px; align-items: center; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; font-size: .92rem; font-weight: 600; text-decoration: none; color: var(--ink); }\n  .mdp a.view-toggle-btn:hover { border-color: var(--accent); }\n  .mdp .view-toggle-active { background: var(--accent); border-color: var(--accent); color: #0b1320; }\n  .mdp .topic-links a.has-desc { flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.3; }\n  .mdp .topic-links a.has-desc small { font-family: \"IBM Plex Sans\", sans-serif; font-size: .72rem; font-weight: 400; color: var(--muted); }\n  .mdp .topic-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }\n  .mdp .topic-links a { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 17px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-family: \"IBM Plex Mono\", monospace; font-size: .8rem; font-weight: 600; letter-spacing: .015em; text-decoration: none; transition: border-color .18s ease, background-color .18s ease, color .18s ease; }\n  .mdp .topic-links a:hover { border-color: var(--orange); background: var(--surface-hover); color: var(--orange); }\n  .mdp .topic-links a:focus-visible { border-color: var(--orange); background: var(--surface-hover); color: var(--orange); }\n  .mdp footer p { margin: 0; }\n@media (max-width: 580px) {\n  .mdp .topics-header { display: block; }\n  .mdp .topics-header p { margin-top: 10px; }\n}\n@media (max-width: 390px) {\n  .mdp .topic-links { gap: 8px; }\n  .mdp .topic-links a { padding: 9px 13px; font-size: .75rem; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .mdp .topic-links a { transition: none; }\n}\n  [data-theme=\"dark\"] .mdp .hs-holo { position:relative; overflow:hidden; border-radius:24px; background:#0E172C; border:1px solid #263144; box-shadow:0 10px 28px rgba(0,0,0,.28); }\n  [data-theme=\"light\"] .mdp .hs-holo { position:relative; overflow:hidden; border-radius:24px; background:#FFFFFF; border:1px solid #D9D5CC; box-shadow:0 12px 28px rgba(11,19,32,.08); }\n  [data-theme=\"dark\"] .mdp .hs-band { padding-left:24px; padding-right:24px; margin-bottom:24px; }\n  [data-theme=\"dark\"] .mdp .topics.hs-band { padding-bottom:24px; }\n@media (prefers-reduced-motion: reduce) {\n  .mdp .hs-holo { transition:none !important; }\n}"])</script><script>self.__next_f.push([1,"16:[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$23\"}}]\n"])</script><script>self.__next_f.push([1,"17:[\"$\",\"$L24\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,null,null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"id\":\"page-title\",\"style\":{\"scrollMarginTop\":\"96px\"},\"children\":[\"$\",\"$L25\",null,{\"level\":1,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Honed Money\u003cspan\u003e.\u003c/span\u003e\"}}]}]}],[\"$\",\"$L26\",\"1\",{\"children\":\"Money questions, answered in plain English.\"}],[\"$\",\"$L26\",\"2\",{\"children\":\"Honed Money is a collection of free calculators for life's money questions — budgeting, debt, housing, investing, retirement, taxes, insurance, and more. Every tool explains your results in plain English.\"}],[\"$\",\"div\",\"3\",{\"id\":\"benefits-title\",\"style\":{\"scrollMarginTop\":\"96px\"},\"children\":[\"$\",\"$L25\",null,{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"What you get:\"}}]}]}],[\"$\",\"$L26\",\"4\",{\"children\":\"268 free calculators across 37 topics · No account, no signup · Every result explained in plain English\"}],[\"$\",\"div\",\"5\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca href=\\\"/money/all-tools/\\\"\u003eSee every calculator on one page →\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"6\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-label=\\\"Install Honed Money\\\" class=\\\"install-banner\\\" id=\\\"install-banner\\\" role=\\\"dialog\\\"\u003e\\n\u003cp id=\\\"install-text\\\"\u003eAdd Honed Money to your home screen for one-tap access.\u003c/p\u003e\\n\u003cbutton id=\\\"install-btn\\\" type=\\\"button\\\"\u003eInstall\u003c/button\u003e\\n\u003cbutton aria-label=\\\"Dismiss\\\" class=\\\"install-dismiss\\\" id=\\\"install-dismiss\\\" type=\\\"button\\\"\u003e✕\u003c/button\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"div\",\"7\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv class=\\\"sticky-bar\\\"\u003e\\n\u003cform action=\\\"/money/search/\\\" class=\\\"search-form search-prominent\\\" method=\\\"get\\\" role=\\\"search\\\"\u003e\\n\u003clabel class=\\\"search-label\\\" for=\\\"calculator-search\\\"\u003eSearch Honed Money calculators\u003c/label\u003e\\n\u003cinput autocomplete=\\\"off\\\" class=\\\"search-input\\\" id=\\\"calculator-search\\\" name=\\\"q\\\" placeholder=\\\"Search 268 calculators…\\\" type=\\\"search\\\"/\u003e\\n\u003cbutton aria-label=\\\"Search\\\" class=\\\"search-submit\\\" type=\\\"submit\\\"\u003e\u003cspan aria-hidden=\\\"true\\\"\u003e→\u003c/span\u003e\u003c/button\u003e\\n\u003c/form\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L25\",\"8\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Not sure where to start?\"}}]}],[\"$\",\"$L26\",\"9\",{\"children\":\"Tell us what you're deciding — we'll walk you through the calculators that answer it.\"}],[\"$\",\"$L26\",\"10\",{\"children\":\"→\"}],[\"$\",\"div\",\"11\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003csection aria-labelledby=\\\"recent-title\\\" class=\\\"recent hs-holo hs-band\\\" hidden=\\\"\\\" id=\\\"recent-section\\\"\u003e\\n\u003ch3 id=\\\"recent-title\\\"\u003eRecently used \u003cspan\u003e·\u003c/span\u003e this device only\u003c/h3\u003e\\n\u003cul class=\\\"topic-links\\\" id=\\\"recent-links\\\"\u003e\u003c/ul\u003e\\n\u003c/section\u003e\"}}],[\"$\",\"div\",\"12\",{\"id\":\"questions-title\",\"style\":{\"scrollMarginTop\":\"96px\"},\"children\":[\"$\",\"$L25\",null,{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Common questions\"}}]}]}],[\"$\",\"$L26\",\"13\",{\"children\":\"Tap a question to go straight to the calculator that answers it.\"}],[\"$\",\"div\",\"14\",{\"className\":\"hs-list\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cul\u003e\u003cli\u003e\u003ca href=\\\"/money/monthly-budget-planner/\\\"\u003eCan I afford this apartment?\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/rent-vs-buy-calculator/\\\"\u003eShould I rent or buy a home?\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/debt-payoff-strategy-comparison/\\\"\u003eShould I pay off debt or save?\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/credit-card-payoff-analyzer/\\\"\u003eHow long until my credit card is paid off?\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/take-home-pay-calculator/\\\"\u003eWhat will my paycheck actually be?\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/auto-loan-calculator/\\\"\u003eCan I afford this car?\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/emergency-fund-calculator/\\\"\u003eHow much emergency fund do I need?\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/retirement-savings-projector/\\\"\u003eAm I saving enough to retire?\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/mortgage-affordability-calculator/\\\"\u003eHow much house can I afford?\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/bnpl-true-cost/\\\"\u003eWhat does this buy-now-pay-later plan really cost?\u003c/a\u003e\u003c/li\u003e\u003c/ul\u003e\"}}],\"$L27\",\"$L28\",\"$L29\",\"$L2a\",\"$L2b\",\"$L2c\",\"$L2d\",\"$L2e\"]}]]}],\"$L2f\"]}]\n"])</script><script>self.__next_f.push([1,"31:Ta07,"])</script><script>self.__next_f.push([1,"\u003cnav aria-labelledby=\"topics-title\" class=\"topics hs-holo hs-band\"\u003e\n\u003cdiv class=\"topics-header\"\u003e\n\u003ch2 id=\"topics-title\"\u003eAll topics A–Z\u003c/h2\u003e\n\u003cp\u003eGo straight to the tools you need.\u003c/p\u003e\n\u003cdiv aria-label=\"Browse view\" class=\"view-toggle\" role=\"group\"\u003e\n\u003cspan aria-current=\"true\" class=\"view-toggle-btn view-toggle-active\"\u003eTopic list\u003c/span\u003e\n\u003ca class=\"view-toggle-btn\" href=\"/money/browse/\"\u003ePicture cards\u003c/a\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cul class=\"topic-links\"\u003e\n\u003cli\u003e\u003ca href=\"/money/vehicles/\"\u003eVehicles\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/banking/\"\u003eBanking\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/budget/\"\u003eBudget\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/business/\"\u003eBusiness\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/buy-or-rent/\"\u003eBuy or Rent\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/career/\"\u003eCareer\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/caregiving/\"\u003eCaregiving\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/credit/\"\u003eCredit\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/debt/\"\u003eDebt\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/divorce/\"\u003eDivorce\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/fire/\"\u003eEarly Retirement (FIRE)\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/emergency-fund/\"\u003eEmergency Fund\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/estate-planning/\"\u003eEstate Planning\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca class=\"has-desc\" href=\"/money/experience-seekers/\"\u003e\u003cspan\u003eExperience Seekers\u003c/span\u003e\u003csmall\u003eTravel and big experiences\u003c/small\u003e\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/family/\"\u003eFamily\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/giving/\"\u003eGiving\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/health/\"\u003eHealth\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/housing/\"\u003eHousing\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/insurance/\"\u003eInsurance\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/is-it-taxable/\"\u003eIs It Taxable?\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/investing/\"\u003eInvesting\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/life-events/\"\u003eLife Events\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/medical-debt/\"\u003eMedical Debt\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/military/\"\u003eMilitary\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca class=\"has-desc\" href=\"/money/modern-nomads/\"\u003e\u003cspan\u003eModern Nomads\u003c/span\u003e\u003csmall\u003eVan life, RVs, remote work\u003c/small\u003e\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/paycheck/\"\u003ePaycheck\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca class=\"has-desc\" href=\"/money/personal/\"\u003e\u003cspan\u003ePersonal\u003c/span\u003e\u003csmall\u003eEveryday money tools\u003c/small\u003e\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/pets/\"\u003ePets\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/real-estate-investing/\"\u003eReal Estate Investing\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/refinance/\"\u003eRefinance\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/retirement/\"\u003eRetirement\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/scholarships/\"\u003eScholarships\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/side-hustles/\"\u003eSide Hustles\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/students/\"\u003eStudents\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/taxes/\"\u003eTaxes\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/travel/\"\u003eTravel\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/wedding/\"\u003eWedding\u003c/a\u003e\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/nav\u003e"])</script><script>self.__next_f.push([1,"32:T567,"])</script><script>self.__next_f.push([1,"\n/* Honed Money — \"Add to home screen\" install prompt. */\n(function () {\n  var KEY = 'hm-install-dismissed';\n  try { if (localStorage.getItem(KEY)) return; } catch (e) {}\n  var banner = document.getElementById('install-banner');\n  var btn = document.getElementById('install-btn');\n  var dismiss = document.getElementById('install-dismiss');\n  var text = document.getElementById('install-text');\n  if (!banner || !btn) return;\n  function hide(permanent) {\n    banner.classList.remove('show');\n    if (permanent) { try { localStorage.setItem(KEY, '1'); } catch (e) {} }\n  }\n  dismiss.addEventListener('click', function () { hide(true); });\n\n  var deferred = null;\n  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || '');\n  window.addEventListener('beforeinstallprompt', function (e) {\n    e.preventDefault();\n    deferred = e;\n    banner.classList.add('show');\n  });\n  // iOS has no beforeinstallprompt — show manual instructions instead.\n  if (isIOS \u0026\u0026 !window.navigator.standalone) {\n    text.textContent = 'Add Honed Money to your home screen: tap Share, then \"Add to Home Screen\".';\n    btn.style.display = 'none';\n    banner.classList.add('show');\n  }\n  btn.addEventListener('click', function () {\n    if (deferred) {\n      deferred.prompt();\n      deferred.userChoice.then(function () { hide(true); });\n      deferred = null;\n    } else { hide(true); }\n  });\n})();\n"])</script><script>self.__next_f.push([1,"33:T179a,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --paper:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--line-strong:#C9C2AE;--orange:#C44820;--focus:rgba(196, 72, 32, .5);--check-bg:rgba(196, 72, 32, .12) }\n[data-theme=\"dark\"] .mdp { --paper:#0b1320;--surface:#121820;--surface-hover:#19222c;--ink:#f5f5f5;--muted:#aeb7c0;--line:#303a45;--line-strong:#5a6672;--orange:#ff5d2a;--focus:rgba(255, 93, 42, .45);--check-bg:rgba(255, 93, 42, .12) }\n  .mdp a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }\n  .mdp .search-prominent { margin: 0; flex: 1; min-width: 0; }\n  .mdp .install-banner { display: none; align-items: center; gap: 12px; margin: 0 0 18px; padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); }\n  .mdp .install-banner.show { display: flex; }\n  .mdp .install-banner p { margin: 0; flex: 1; font-size: .9rem; color: var(--ink); }\n  .mdp .install-banner button { flex: none; min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: var(--accent); color: #0b1320; font-size: .9rem; font-weight: 700; cursor: pointer; }\n  .mdp .install-banner .install-dismiss { background: transparent; color: var(--muted); padding: 0 10px; }\n  .mdp .sticky-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 12px; margin: 16px -16px 18px; padding: 10px 16px; background: color-mix(in srgb, #0b1320 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; }\n@media (max-width: 560px) {\n  .mdp .sticky-bar { flex-wrap: wrap; row-gap: 10px; }\n  .mdp .search-prominent { flex: 1 1 100%; }\n}\n  .mdp .search-form { position: relative; margin-top: clamp(28px, 4vw, 38px); }\n  .mdp .search-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }\n  .mdp .search-input { width: 100%; min-height: 56px; padding: 14px 58px 14px 18px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; outline: none; transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }\n  .mdp .search-input::placeholder { color: var(--muted); opacity: 1; }\n  .mdp .search-input:hover { border-color: var(--orange); }\n  .mdp .search-input:focus { border-color: var(--orange); background: var(--surface-hover); box-shadow: 0 0 0 4px var(--focus); }\n  .mdp .search-submit { position: absolute; top: 50%; right: 8px; width: 42px; height: 42px; padding: 0; border: 0; background: transparent; color: var(--orange); font-size: 1.55rem; line-height: 1; cursor: pointer; transform: translateY(-50%); }\n  .mdp .search-submit:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }\n  .mdp .topics { padding: clamp(40px, 6vw, 64px) 0 0; }\n  .mdp .topics-header { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 22px; }\n  .mdp .topics-header h2 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.45rem); line-height: 1; letter-spacing: -.04em; }\n  .mdp .topics-header p { margin: 0; color: var(--muted); font-size: .92rem; }\n  .mdp .recent { margin: 0 0 22px; }\n  .mdp .recent[hidden] { display: none; }\n  .mdp .recent h3 { margin: 0 0 10px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }\n  .mdp .recent h3 span { color: var(--orange); }\n  .mdp .view-toggle { display: inline-flex; gap: 8px; margin-top: 12px; }\n  .mdp .view-toggle-btn { display: inline-flex; min-height: 44px; align-items: center; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; font-size: .92rem; font-weight: 600; text-decoration: none; color: var(--ink); }\n  .mdp a.view-toggle-btn:hover { border-color: var(--accent); }\n  .mdp .view-toggle-active { background: var(--accent); border-color: var(--accent); color: #0b1320; }\n  .mdp .topic-links a.has-desc { flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.3; }\n  .mdp .topic-links a.has-desc small { font-family: \"IBM Plex Sans\", sans-serif; font-size: .72rem; font-weight: 400; color: var(--muted); }\n  .mdp .topic-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }\n  .mdp .topic-links a { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 17px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-family: \"IBM Plex Mono\", monospace; font-size: .8rem; font-weight: 600; letter-spacing: .015em; text-decoration: none; transition: border-color .18s ease, background-color .18s ease, color .18s ease; }\n  .mdp .topic-links a:hover { border-color: var(--orange); background: var(--surface-hover); color: var(--orange); }\n  .mdp .topic-links a:focus-visible { border-color: var(--orange); background: var(--surface-hover); color: var(--orange); }\n  .mdp footer p { margin: 0; }\n@media (max-width: 580px) {\n  .mdp .topics-header { display: block; }\n  .mdp .topics-header p { margin-top: 10px; }\n}\n@media (max-width: 390px) {\n  .mdp .topic-links { gap: 8px; }\n  .mdp .topic-links a { padding: 9px 13px; font-size: .75rem; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .mdp .topic-links a { transition: none; }\n}\n  [data-theme=\"dark\"] .mdp .hs-holo { position:relative; overflow:hidden; border-radius:24px; background:#0E172C; border:1px solid #263144; box-shadow:0 10px 28px rgba(0,0,0,.28); }\n  [data-theme=\"light\"] .mdp .hs-holo { position:relative; overflow:hidden; border-radius:24px; background:#FFFFFF; border:1px solid #D9D5CC; box-shadow:0 12px 28px rgba(11,19,32,.08); }\n  [data-theme=\"dark\"] .mdp .hs-band { padding-left:24px; padding-right:24px; margin-bottom:24px; }\n  [data-theme=\"dark\"] .mdp .topics.hs-band { padding-bottom:24px; }\n@media (prefers-reduced-motion: reduce) {\n  .mdp .hs-holo { transition:none !important; }\n}"])</script><script>self.__next_f.push([1,"18:[\"$\",\"$L30\",null,{\"page\":{\"url\":\"/money/\",\"title\":\"Honed Money — Free Financial Calculators, Explained in Plain English\",\"description\":\"Honed Money: 268 free financial calculators — budgeting, debt, housing, investing, retirement, taxes and more. Search, get plain-English results, no signup.\",\"og\":{\"image\":\"https://honedsignal.com/money/images/og.png\",\"image:width\":\"1200\",\"image:height\":\"630\"},\"twitter\":{\"card\":\"summary_large_image\",\"image\":\"https://honedsignal.com/money/images/og.png\"},\"canonical\":\"https://honedsignal.com/money/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[],\"blocks\":[{\"type\":\"heading\",\"level\":1,\"html\":\"Honed Money\u003cspan\u003e.\u003c/span\u003e\",\"anchor\":\"page-title\"},{\"type\":\"para\",\"html\":\"Money questions, answered in plain English.\"},{\"type\":\"para\",\"html\":\"Honed Money is a collection of free calculators for life's money questions — budgeting, debt, housing, investing, retirement, taxes, insurance, and more. Every tool explains your results in plain English.\"},{\"type\":\"heading\",\"level\":2,\"html\":\"What you get:\",\"anchor\":\"benefits-title\"},{\"type\":\"para\",\"html\":\"268 free calculators across 37 topics · No account, no signup · Every result explained in plain English\"},{\"type\":\"para\",\"html\":\"\u003ca href=\\\"/money/all-tools/\\\"\u003eSee every calculator on one page →\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-label=\\\"Install Honed Money\\\" class=\\\"install-banner\\\" id=\\\"install-banner\\\" role=\\\"dialog\\\"\u003e\\n\u003cp id=\\\"install-text\\\"\u003eAdd Honed Money to your home screen for one-tap access.\u003c/p\u003e\\n\u003cbutton id=\\\"install-btn\\\" type=\\\"button\\\"\u003eInstall\u003c/button\u003e\\n\u003cbutton aria-label=\\\"Dismiss\\\" class=\\\"install-dismiss\\\" id=\\\"install-dismiss\\\" type=\\\"button\\\"\u003e✕\u003c/button\u003e\\n\u003c/div\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv class=\\\"sticky-bar\\\"\u003e\\n\u003cform action=\\\"/money/search/\\\" class=\\\"search-form search-prominent\\\" method=\\\"get\\\" role=\\\"search\\\"\u003e\\n\u003clabel class=\\\"search-label\\\" for=\\\"calculator-search\\\"\u003eSearch Honed Money calculators\u003c/label\u003e\\n\u003cinput autocomplete=\\\"off\\\" class=\\\"search-input\\\" id=\\\"calculator-search\\\" name=\\\"q\\\" placeholder=\\\"Search 268 calculators…\\\" type=\\\"search\\\"/\u003e\\n\u003cbutton aria-label=\\\"Search\\\" class=\\\"search-submit\\\" type=\\\"submit\\\"\u003e\u003cspan aria-hidden=\\\"true\\\"\u003e→\u003c/span\u003e\u003c/button\u003e\\n\u003c/form\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":3,\"html\":\"Not sure where to start?\"},{\"type\":\"para\",\"html\":\"Tell us what you're deciding — we'll walk you through the calculators that answer it.\"},{\"type\":\"para\",\"html\":\"→\"},{\"type\":\"raw\",\"html\":\"\u003csection aria-labelledby=\\\"recent-title\\\" class=\\\"recent hs-holo hs-band\\\" hidden=\\\"\\\" id=\\\"recent-section\\\"\u003e\\n\u003ch3 id=\\\"recent-title\\\"\u003eRecently used \u003cspan\u003e·\u003c/span\u003e this device only\u003c/h3\u003e\\n\u003cul class=\\\"topic-links\\\" id=\\\"recent-links\\\"\u003e\u003c/ul\u003e\\n\u003c/section\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Common questions\",\"anchor\":\"questions-title\"},{\"type\":\"para\",\"html\":\"Tap a question to go straight to the calculator that answers it.\"},{\"type\":\"list\",\"ordered\":false,\"items\":[\"\u003ca href=\\\"/money/monthly-budget-planner/\\\"\u003eCan I afford this apartment?\u003c/a\u003e\",\"\u003ca href=\\\"/money/rent-vs-buy-calculator/\\\"\u003eShould I rent or buy a home?\u003c/a\u003e\",\"\u003ca href=\\\"/money/debt-payoff-strategy-comparison/\\\"\u003eShould I pay off debt or save?\u003c/a\u003e\",\"\u003ca href=\\\"/money/credit-card-payoff-analyzer/\\\"\u003eHow long until my credit card is paid off?\u003c/a\u003e\",\"\u003ca href=\\\"/money/take-home-pay-calculator/\\\"\u003eWhat will my paycheck actually be?\u003c/a\u003e\",\"\u003ca href=\\\"/money/auto-loan-calculator/\\\"\u003eCan I afford this car?\u003c/a\u003e\",\"\u003ca href=\\\"/money/emergency-fund-calculator/\\\"\u003eHow much emergency fund do I need?\u003c/a\u003e\",\"\u003ca href=\\\"/money/retirement-savings-projector/\\\"\u003eAm I saving enough to retire?\u003c/a\u003e\",\"\u003ca href=\\\"/money/mortgage-affordability-calculator/\\\"\u003eHow much house can I afford?\u003c/a\u003e\",\"\u003ca href=\\\"/money/bnpl-true-cost/\\\"\u003eWhat does this buy-now-pay-later plan really cost?\u003c/a\u003e\"]},{\"type\":\"heading\",\"level\":2,\"html\":\"Start here\",\"anchor\":\"start-here-title\"},{\"type\":\"para\",\"html\":\"The topics most people visit first.\"},{\"type\":\"list\",\"ordered\":false,\"items\":[\"\u003ca href=\\\"/money/budget/\\\"\u003eBudget\u003c/a\u003e\",\"\u003ca href=\\\"/money/housing/\\\"\u003eHousing\u003c/a\u003e\",\"\u003ca href=\\\"/money/debt/\\\"\u003eDebt\u003c/a\u003e\",\"\u003ca href=\\\"/money/paycheck/\\\"\u003ePaycheck\u003c/a\u003e\",\"\u003ca href=\\\"/money/taxes/\\\"\u003eTaxes\u003c/a\u003e\",\"\u003ca href=\\\"/money/retirement/\\\"\u003eRetirement\u003c/a\u003e\",\"\u003ca href=\\\"/money/investing/\\\"\u003eInvesting\u003c/a\u003e\"]},{\"type\":\"raw\",\"html\":\"$31\"},{\"type\":\"para\",\"html\":\"For informational purposes only.\"},{\"type\":\"para\",\"html\":\"\u003ca href=\\\"/money/about/\\\"\u003eAbout\u003c/a\u003e · \u003ca href=\\\"/money/contact/\\\"\u003eContact\u003c/a\u003e · \u003ca href=\\\"/money/legal/\\\"\u003eLegal\u003c/a\u003e · \u003ca href=\\\"/money/privacy/\\\"\u003ePrivacy\u003c/a\u003e · \u003ca href=\\\"/money/glossary/\\\"\u003eGlossary\u003c/a\u003e · \u003ca href=\\\"/sift/\\\"\u003eSIFT Method\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"This hub page last reviewed: October 2026. Each calculator lists its own review date and key assumptions.\"},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/assets/logos/honed-flint-mark.png\",\"/assets/logos/honed-money-mark.png\",\"/assets/logos/honed-proof-mark.png\",\"/assets/logos/honed-reports-mark.png\",\"/assets/logos/honed-signal-mark.png\",\"/money/images/og.png\"],\"scripts\":[\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\",\"\\n/* Honed Money — \\\"Recently used\\\" rail: reads the hm-recent localStorage list\\n * (written by /money/recent-tools.js on calculator pages) and renders pill\\n * links. The whole section stays hidden when the list is empty. */\\n(function () {\\n  try {\\n    var raw = window.localStorage.getItem(\\\"hm-recent\\\");\\n    var list = raw ? JSON.parse(raw) : [];\\n    if (!Array.isArray(list)) list = [];\\n    list = list.filter(function (item) { return item \u0026\u0026 item.title \u0026\u0026 item.url; });\\n    if (!list.length) return;\\n    var section = document.getElementById(\\\"recent-section\\\");\\n    var ul = document.getElementById(\\\"recent-links\\\");\\n    if (!section || !ul) return;\\n    list.forEach(function (item) {\\n      var li = document.createElement(\\\"li\\\");\\n      var a = document.createElement(\\\"a\\\");\\n      a.href = item.url;\\n      a.textContent = item.title;\\n      li.appendChild(a);\\n      ul.appendChild(li);\\n    });\\n    section.hidden = false;\\n  } catch (e) { /* private mode etc.: section stays hidden */ }\\n})();\\n\",\"$32\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebSite\\\",\\n\\\"name\\\":\\\"Honed Money\\\",\\\"url\\\":\\\"https://honedsignal.com/money/\\\",\\n\\\"description\\\":\\\"268 free financial calculators with results explained in plain English. No account or signup required.\\\",\\n\\\"potentialAction\\\":{\\\"@type\\\":\\\"SearchAction\\\",\\\"target\\\":\\\"https://honedsignal.com/money/search/?q={query}\\\",\\\"query-input\\\":\\\"required name=query\\\"}}\",\"printCss\":null,\"printCssDropped\":1,\"pageCss\":\"$33\",\"pageCssDropped\":109,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\",\"/money/search/fuzzy.js\",\"/money/home-autocomplete.js\"],\"sharedOrder\":[\"fuzzy\",\"homeAutocomplete\"],\"recentTools\":false,\"inputHints\":false,\"shareResult\":false,\"fuzzy\":true,\"searchAutocomplete\":false,\"homeAutocomplete\":true}}]\n"])</script><script>self.__next_f.push([1,"19:[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]\n1a:[\"$\",\"$L34\",null,{\"children\":[\"$\",\"$20\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@35\"}]}]\n"])</script><script>self.__next_f.push([1,"37:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n27:[\"$\",\"div\",\"15\",{\"id\":\"start-here-title\",\"style\":{\"scrollMarginTop\":\"96px\"},\"children\":[\"$\",\"$L25\",null,{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Start here\"}}]}]}]\n28:[\"$\",\"$L26\",\"16\",{\"children\":\"The topics most people visit first.\"}]\n29:[\"$\",\"div\",\"17\",{\"className\":\"hs-list\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cul\u003e\u003cli\u003e\u003ca href=\\\"/money/budget/\\\"\u003eBudget\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/housing/\\\"\u003eHousing\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/debt/\\\"\u003eDebt\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/paycheck/\\\"\u003ePaycheck\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/taxes/\\\"\u003eTaxes\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/retirement/\\\"\u003eRetirement\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/investing/\\\"\u003eInvesting\u003c/a\u003e\u003c/li\u003e\u003c/ul\u003e\"}}]\n36:Ta07,"])</script><script>self.__next_f.push([1,"\u003cnav aria-labelledby=\"topics-title\" class=\"topics hs-holo hs-band\"\u003e\n\u003cdiv class=\"topics-header\"\u003e\n\u003ch2 id=\"topics-title\"\u003eAll topics A–Z\u003c/h2\u003e\n\u003cp\u003eGo straight to the tools you need.\u003c/p\u003e\n\u003cdiv aria-label=\"Browse view\" class=\"view-toggle\" role=\"group\"\u003e\n\u003cspan aria-current=\"true\" class=\"view-toggle-btn view-toggle-active\"\u003eTopic list\u003c/span\u003e\n\u003ca class=\"view-toggle-btn\" href=\"/money/browse/\"\u003ePicture cards\u003c/a\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cul class=\"topic-links\"\u003e\n\u003cli\u003e\u003ca href=\"/money/vehicles/\"\u003eVehicles\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/banking/\"\u003eBanking\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/budget/\"\u003eBudget\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/business/\"\u003eBusiness\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/buy-or-rent/\"\u003eBuy or Rent\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/career/\"\u003eCareer\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/caregiving/\"\u003eCaregiving\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/credit/\"\u003eCredit\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/debt/\"\u003eDebt\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/divorce/\"\u003eDivorce\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/fire/\"\u003eEarly Retirement (FIRE)\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/emergency-fund/\"\u003eEmergency Fund\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/estate-planning/\"\u003eEstate Planning\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca class=\"has-desc\" href=\"/money/experience-seekers/\"\u003e\u003cspan\u003eExperience Seekers\u003c/span\u003e\u003csmall\u003eTravel and big experiences\u003c/small\u003e\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/family/\"\u003eFamily\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/giving/\"\u003eGiving\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/health/\"\u003eHealth\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/housing/\"\u003eHousing\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/insurance/\"\u003eInsurance\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/is-it-taxable/\"\u003eIs It Taxable?\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/investing/\"\u003eInvesting\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/life-events/\"\u003eLife Events\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/medical-debt/\"\u003eMedical Debt\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/military/\"\u003eMilitary\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca class=\"has-desc\" href=\"/money/modern-nomads/\"\u003e\u003cspan\u003eModern Nomads\u003c/span\u003e\u003csmall\u003eVan life, RVs, remote work\u003c/small\u003e\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/paycheck/\"\u003ePaycheck\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca class=\"has-desc\" href=\"/money/personal/\"\u003e\u003cspan\u003ePersonal\u003c/span\u003e\u003csmall\u003eEveryday money tools\u003c/small\u003e\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/pets/\"\u003ePets\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/real-estate-investing/\"\u003eReal Estate Investing\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/refinance/\"\u003eRefinance\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/retirement/\"\u003eRetirement\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/scholarships/\"\u003eScholarships\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/side-hustles/\"\u003eSide Hustles\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/students/\"\u003eStudents\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/taxes/\"\u003eTaxes\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/travel/\"\u003eTravel\u003c/a\u003e\u003c/li\u003e\n\u003cli\u003e\u003ca href=\"/money/wedding/\"\u003eWedding\u003c/a\u003e\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/nav\u003e"])</script><script>self.__next_f.push([1,"2a:[\"$\",\"div\",\"18\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$36\"}}]\n2b:[\"$\",\"$L26\",\"19\",{\"children\":\"For informational purposes only.\"}]\n2c:[\"$\",\"div\",\"20\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca href=\\\"/money/about/\\\"\u003eAbout\u003c/a\u003e · \u003ca href=\\\"/money/contact/\\\"\u003eContact\u003c/a\u003e · \u003ca href=\\\"/money/legal/\\\"\u003eLegal\u003c/a\u003e · \u003ca href=\\\"/money/privacy/\\\"\u003ePrivacy\u003c/a\u003e · \u003ca href=\\\"/money/glossary/\\\"\u003eGlossary\u003c/a\u003e · \u003ca href=\\\"/sift/\\\"\u003eSIFT Method\u003c/a\u003e\u003c/p\u003e\"}}]\n2d:[\"$\",\"$L26\",\"21\",{\"children\":\"This hub page last reviewed: October 2026. Each calculator lists its own review date and key assumptions.\"}]\n2e:[\"$\",\"div\",\"22\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n2f:[\"$\",\"$L37\",null,{}]\n"])</script><script>self.__next_f.push([1,"1d:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"21:[[\"$\",\"title\",\"0\",{\"children\":\"Honed Money — Free Financial Calculators, Explained in Plain English\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Honed Money: 268 free financial calculators — budgeting, debt, housing, investing, retirement, taxes and more. Search, get plain-English results, no signup.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Honed Money — Free Financial Calculators, Explained in Plain English\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Honed Money: 268 free financial calculators — budgeting, debt, housing, investing, retirement, taxes and more. Search, get plain-English results, no signup.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:image\",\"content\":\"https://honedsignal.com/money/images/og.png\"}],[\"$\",\"meta\",\"6\",{\"property\":\"og:image:width\",\"content\":\"1200\"}],[\"$\",\"meta\",\"7\",{\"property\":\"og:image:height\",\"content\":\"630\"}],[\"$\",\"meta\",\"8\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"9\",{\"name\":\"twitter:card\",\"content\":\"summary_large_image\"}],[\"$\",\"meta\",\"10\",{\"name\":\"twitter:title\",\"content\":\"Honed Money — Free Financial Calculators, Explained in Plain English\"}],[\"$\",\"meta\",\"11\",{\"name\":\"twitter:description\",\"content\":\"Honed Money: 268 free financial calculators — budgeting, debt, housing, investing, retirement, taxes and more. Search, get plain-English results, no signup.\"}],[\"$\",\"meta\",\"12\",{\"name\":\"twitter:image\",\"content\":\"https://honedsignal.com/money/images/og.png\"}]]\n"])</script><script>self.__next_f.push([1,"35:null\n"])</script></body></html>

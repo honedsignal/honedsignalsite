@@ -1,776 +1,208 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <title>Investment Fee Calculator | Honed Money</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      color-scheme: dark;
-      --ink: #f3f6f7;
-      --muted: #aeb8c0;
-      --paper: #0b1320;
-      --surface: #121821;
-      --surface-2: #1a222c;
-      --line: #2c3742;
-      --line-strong: #46525d;
-      --blue: #2ec4b6;
-      --blue-strong: #2ec4b6;
-      --green: #39ff14;
-      --green-soft: rgba(57, 255, 20, .09);
-      --orange: #ff5d2a;
-      --orange-ink: #0b1320;
-      --orange-soft: rgba(255, 93, 42, .12);
-      --red: #ff7379;
-      --focus: #2ec4b6;
-      --shadow: 0 22px 65px rgba(0, 0, 0, .38);
-      --grid: rgba(243, 246, 247, .08);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #080b10;
-        --surface: #10161e;
-        --surface-2: #19212b;
-      }
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-width: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: "IBM Plex Sans", sans-serif;
-      font-size: 16px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-    button, input { font: inherit; }
-    button, input, a, summary { -webkit-tap-highlight-color: transparent; }
-    .home-wrap {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: color-mix(in srgb, var(--paper) 95%, transparent);
-      border-bottom: 1px solid var(--line);
-    }
-    .home-link {
-      display: block;
-      width: min(1180px, 100%);
-      margin: 0 auto;
-      padding: 10px clamp(16px, 3.5vw, 42px);
-      color: var(--blue);
-      font-size: .82rem;
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .home-link:hover { color: var(--blue-strong); text-decoration: underline; text-underline-offset: 3px; }
-    .home-link:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
-      outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent);
-      outline-offset: 3px;
-    }
-    .page {
-      width: min(1180px, 100%);
-      margin: 0 auto;
-      padding: clamp(26px, 4vw, 52px) clamp(16px, 3.5vw, 42px) 64px;
-    }
-    .intro {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
-      gap: 40px;
-      align-items: end;
-      padding: 4px 0 34px;
-      border-bottom: 1px solid var(--line);
-    }
-    h1 {
-      margin: 0;
-      max-width: 790px;
-      font-size: clamp(2.45rem, 6vw, 5.6rem);
-      line-height: .96;
-      letter-spacing: -.055em;
-      font-weight: 700;
-    }
-    h1 span { color: var(--green); }
-    .intro p {
-      margin: 0 0 6px;
-      color: var(--muted);
-      font-size: clamp(1rem, 1.8vw, 1.2rem);
-      max-width: 39ch;
-    }
-
-    .workbench {
-      display: grid;
-      grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
-      margin-top: 34px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow);
-    }
-    .controls {
-      padding: clamp(22px, 3vw, 34px);
-      border-right: 1px solid var(--line);
-      background: var(--surface);
-    }
-    .controls h2, .results h2 {
-      margin: 0;
-      font-size: 1.2rem;
-      letter-spacing: -.02em;
-    }
-    .section-note { margin: 7px 0 22px; color: var(--muted); font-size: .9rem; }
-    .field { margin-top: 16px; }
-    .field:first-of-type { margin-top: 0; }
-    label {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 7px;
-      font-size: .88rem;
-      font-weight: 600;
-    }
-    label small { color: var(--muted); font-size: .76rem; font-weight: 500; }
-    .input-wrap { position: relative; }
-    .unit {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      pointer-events: none;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: .88rem;
-    }
-    .unit.left { left: 14px; }
-    .unit.right { right: 14px; }
-    input {
-      width: 100%;
-      min-height: 48px;
-      border: 1px solid var(--line-strong);
-      background: var(--paper);
-      color: var(--ink);
-      border-radius: 5px;
-      padding: 11px 42px 11px 14px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 1rem;
-    }
-    input.money { padding-left: 31px; }
-    input::placeholder { color: var(--muted); opacity: .72; }
-    input:hover { border-color: var(--blue); }
-    input:focus { border-color: var(--focus); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent); }
-    .fee-pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 18px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-    }
-    .fee-pair .field { margin: 0; }
-    .fee-a { color: var(--blue); }
-    .fee-b { color: var(--orange); }
-    .error {
-      min-height: 1.3em;
-      margin: 14px 0 0;
-      color: var(--red);
-      font-size: .84rem;
-      font-weight: 600;
-    }
-    .primary {
-      width: 100%;
-      min-height: 50px;
-      margin-top: 8px;
-      border: 0;
-      border-radius: 5px;
-      padding: 12px 18px;
-      background: var(--green);
-      color: #081008;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .primary:hover { filter: brightness(.92); }
-
-    .results { min-width: 0; padding: clamp(22px, 3.5vw, 40px); background: var(--surface); }
-    .results[hidden] { display: none; }
-    .lead-result {
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(180px, .75fr);
-      gap: 22px;
-      align-items: end;
-      padding-bottom: 26px;
-      border-bottom: 1px solid var(--line);
-    }
-    .lead-label { margin: 0 0 8px; color: var(--muted); font-size: .84rem; font-weight: 600; }
-    .lead-value {
-      margin: 0;
-      color: var(--orange);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: clamp(2rem, 5vw, 4rem);
-      line-height: 1;
-      letter-spacing: -.055em;
-      font-weight: 600;
-      overflow-wrap: anywhere;
-    }
-    .lead-copy { margin: 11px 0 0; color: var(--muted); max-width: 48ch; font-size: .94rem; }
-    .rate-verdict {
-      padding: 16px;
-      background: var(--orange-soft);
-      border-top: 3px solid var(--orange);
-    }
-    .rate-verdict strong { display: block; margin-bottom: 3px; font-size: 1rem; }
-    .rate-verdict span { color: var(--muted); font-size: .86rem; }
-    .metric-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1px;
-      margin: 26px 0;
-      background: var(--line);
-      border: 1px solid var(--line);
-    }
-    .metric { min-width: 0; padding: 18px; background: var(--surface); }
-    .metric span { display: block; color: var(--muted); font-size: .78rem; line-height: 1.3; }
-    .metric strong {
-      display: block;
-      margin-top: 7px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: clamp(1.15rem, 2.4vw, 1.65rem);
-      letter-spacing: -.04em;
-      overflow-wrap: anywhere;
-    }
-    .metric.a strong { color: var(--blue); }
-    .metric.b strong { color: var(--orange); }
-    .comparison {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin-top: 24px;
-    }
-    .chart-card, .timeline-card { min-width: 0; }
-    .chart-title { margin: 0 0 13px; font-size: .9rem; font-weight: 600; }
-    .bar-row { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; align-items: center; margin: 12px 0; }
-    .bar-label { color: var(--muted); font-size: .78rem; }
-    .bar-track { height: 28px; background: var(--surface-2); overflow: hidden; position: relative; }
-    .bar { height: 100%; min-width: 3px; transition: width .35s ease; }
-    .bar.no-fee { background: var(--green); }
-    .bar.a { background: var(--blue); }
-    .bar.b { background: var(--orange); }
-    .bar-number { margin-top: 3px; color: var(--muted); font-family: "IBM Plex Mono", monospace; font-size: .72rem; }
-    .timeline {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    .checkpoint { padding: 12px; background: var(--surface-2); }
-    .checkpoint span { display: block; color: var(--muted); font-size: .74rem; }
-    .checkpoint strong { display: block; margin-top: 4px; font-family: "IBM Plex Mono", monospace; font-size: .92rem; }
-    .checkpoint small { display: block; margin-top: 2px; color: var(--orange); font-size: .72rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-    .action-btn {
-      min-height: 44px;
-      border: 1px solid var(--line-strong);
-      border-radius: 5px;
-      padding: 10px 15px;
-      background: var(--surface-2);
-      color: var(--ink);
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .action-btn:hover { border-color: var(--blue); }
-    .action-btn.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }
-    .action-btn.email:hover { filter: brightness(.94); }
-    details {
-      margin-top: 18px;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      padding: 4px 0;
-    }
-    summary { padding: 14px 0; cursor: pointer; font-weight: 700; }
-    .explanation { padding: 0 0 17px; color: var(--muted); }
-    .explanation p { margin: 0 0 11px; }
-    .explanation p:last-child { margin-bottom: 0; }
-    .explanation strong { color: var(--ink); }
-
-    .method {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(240px, .55fr);
-      gap: 28px;
-      margin-top: 34px;
-      padding-top: 28px;
-      border-top: 1px solid var(--line);
-    }
-    .method h2 { margin: 0 0 9px; font-size: 1.05rem; }
-    .method p, .method li { color: var(--muted); font-size: .88rem; }
-    .method p { margin: 0; }
-    .method ul { margin: 0; padding-left: 18px; }
-    .method li + li { margin-top: 7px; }
-    .disclaimer {
-      margin-top: 28px;
-      padding: 16px 18px;
-      background: var(--surface-2);
-      color: var(--muted);
-      font-size: .8rem;
-    }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: max(18px, env(safe-area-inset-bottom));
-      z-index: 50;
-      transform: translate(-50%, 18px);
-      opacity: 0;
-      pointer-events: none;
-      background: var(--ink);
-      color: var(--paper);
-      border-radius: 4px;
-      padding: 10px 14px;
-      font-size: .85rem;
-      font-weight: 600;
-      transition: opacity .2s ease, transform .2s ease;
-    }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-    @media (max-width: 820px) {
-      .intro { grid-template-columns: 1fr; gap: 18px; }
-      .intro p { max-width: 54ch; }
-      .workbench { grid-template-columns: 1fr; }
-      .controls { border-right: 0; border-bottom: 1px solid var(--line); }
-      .comparison, .method { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 560px) {
-      .page { padding-top: 24px; }
-      h1 { font-size: clamp(2.35rem, 14vw, 4.2rem); }
-      .intro { padding-bottom: 25px; }
-      .workbench { margin-top: 22px; border-left: 0; border-right: 0; box-shadow: none; }
-      .controls, .results { padding-left: 0; padding-right: 0; }
-      .controls { padding-bottom: 25px; }
-      .results { padding-top: 25px; }
-      .lead-result { grid-template-columns: 1fr; }
-      .metric-grid { grid-template-columns: 1fr; }
-      .fee-pair { grid-template-columns: 1fr; }
-      .timeline { grid-template-columns: 1fr 1fr; }
-      .actions { display: grid; grid-template-columns: 1fr; }
-      .action-btn { width: 100%; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { transition: none !important; }
-    }
-  </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="What fees really cost you. Free investment fee calculator from Honed Money — plain-English results, no signup needed." />
-<link rel="canonical" href="https://honedsignal.com/money/investment-fee-calculator/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>Investment Fee Calculator | Honed Money</title><meta name="description" content="What fees really cost you. Free investment fee calculator from Honed Money — plain-English results, no signup needed."/><link rel="canonical" href="https://honedsignal.com/money/investment-fee-calculator/"/><meta property="og:title" content="Investment Fee Calculator | Honed Money"/><meta property="og:description" content="What fees really cost you. Free investment fee calculator from Honed Money — plain-English results, no signup needed."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Investment Fee Calculator | Honed Money"/><meta name="twitter:description" content="What fees really cost you. Free investment fee calculator from Honed Money — plain-English results, no signup needed."/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication",
 "name":"Investment Fee Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any",
 "url":"https://honedsignal.com/money/investment-fee-calculator/","description":"What fees really cost you. Free investment fee calculator from Honed Money — plain-English results, no signup needed.",
-"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-</script>
-<!-- honed-seo-end -->
-  <link rel="stylesheet" href="/money/print.css" media="print">
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-3d">
-/* Theme kit (tranche 3D): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --paper: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-2: #EFEDE8;
-  --line: #D9D5CC;
-  --line-strong: #A39A83;
-  --blue: #0D7A6E;
-  --blue-strong: #0A665C;
-  --green: #147C36;
-  --green-soft: #E1F4E6;
-  --orange: #C44820;
-  --orange-ink: #171009;
-  --orange-soft: #FBEADD;
-  --focus: rgba(13,122,110,.35);
-  --shadow: 0 22px 60px rgba(11, 19, 32,.12);
-  --red: #BD343B;
-  --grid: rgba(20,22,28,.10);
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>@media print {
+.mdp * { background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important; }
+.mdp { background: #fff !important;
+    color: #000 !important; }
+.mdp { font-size: 12pt;
+    line-height: 1.45; }
+.mdp /* Chrome/Safari link URLs are noise on paper. */
+  a { color: #000 !important; text-decoration: none !important; }
+.mdp a[href^="http"]:after { content: ""; }
+.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */
+  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type="submit"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }
+.mdp /* Keep form state readable: show inputs as plain values. */
+  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;
+    color: #000 !important; }
+.mdp /* Avoid splitting result blocks across pages. */
+  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }
+.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }
+.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }
+}</style><style>[data-theme="light"] .mdp { --ink:#0B1320;--muted:#5F636A;--paper:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--line:#D9D5CC;--line-strong:#A39A83;--blue:#0D7A6E;--blue-strong:#0A665C;--green:#147C36;--green-soft:#E1F4E6;--orange:#C44820;--orange-ink:#171009;--orange-soft:#FBEADD;--red:#BD343B;--focus:rgba(13,122,110,.35);--shadow:0 22px 60px rgba(11, 19, 32,.12);--grid:rgba(20,22,28,.10) }
+[data-theme="dark"] .mdp { --ink:#f3f6f7;--muted:#aeb8c0;--paper:#0b1320;--surface:#121821;--surface-2:#1a222c;--line:#2c3742;--line-strong:#46525d;--blue:#2ec4b6;--blue-strong:#2ec4b6;--green:#39ff14;--green-soft:rgba(57, 255, 20, .09);--orange:#ff5d2a;--orange-ink:#0b1320;--orange-soft:rgba(255, 93, 42, .12);--red:#ff7379;--focus:#2ec4b6;--shadow:0 22px 65px rgba(0, 0, 0, .38);--grid:rgba(243, 246, 247, .08) }
+  .mdp summary { -webkit-tap-highlight-color: transparent; }
+  .mdp .home-link { display: block; width: min(1180px, 100%); margin: 0 auto; padding: 10px clamp(16px, 3.5vw, 42px); color: var(--blue); font-size: .82rem; font-weight: 600; text-decoration: none; }
+  .mdp .home-link:hover { color: var(--blue-strong); text-decoration: underline; text-underline-offset: 3px; }
+  .mdp .home-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }
+  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }
+  .mdp input:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }
+  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }
+  .mdp h1 span { color: var(--green); }
+  .mdp .workbench { display: grid; grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); margin-top: 34px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .mdp .controls { padding: clamp(22px, 3vw, 34px); border-right: 1px solid var(--line); background: var(--surface); }
+  .mdp .controls h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }
+  .mdp .results h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }
+  .mdp .section-note { margin: 7px 0 22px; color: var(--muted); font-size: .9rem; }
+  .mdp .field { margin-top: 16px; }
+  .mdp .field:first-of-type { margin-top: 0; }
+  .mdp label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: .88rem; font-weight: 600; }
+  .mdp label small { color: var(--muted); font-size: .76rem; font-weight: 500; }
+  .mdp .input-wrap { position: relative; }
+  .mdp .unit { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-family: "IBM Plex Mono", monospace; font-size: .88rem; }
+  .mdp .unit.left { left: 14px; }
+  .mdp .unit.right { right: 14px; }
+  .mdp input.money { padding-left: 31px; }
+  .mdp input::placeholder { color: var(--muted); opacity: .72; }
+  .mdp input:hover { border-color: var(--blue); }
+  .mdp input:focus { border-color: var(--focus); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent); }
+  .mdp .fee-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .mdp .fee-pair .field { margin: 0; }
+  .mdp .fee-a { color: var(--blue); }
+  .mdp .fee-b { color: var(--orange); }
+  .mdp .error { min-height: 1.3em; margin: 14px 0 0; color: var(--red); font-size: .84rem; font-weight: 600; }
+  .mdp .primary { width: 100%; min-height: 50px; margin-top: 8px; border: 0; border-radius: 5px; padding: 12px 18px; background: var(--green); color: #081008; font-weight: 700; cursor: pointer; }
+  .mdp .primary:hover { filter: brightness(.92); }
+  .mdp .results { min-width: 0; padding: clamp(22px, 3.5vw, 40px); background: var(--surface); }
+  .mdp .results[hidden] { display: none; }
+  .mdp .lead-result { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(180px, .75fr); gap: 22px; align-items: end; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+  .mdp .lead-label { margin: 0 0 8px; color: var(--muted); font-size: .84rem; font-weight: 600; }
+  .mdp .lead-value { margin: 0; color: var(--orange); font-family: "IBM Plex Mono", monospace; font-size: clamp(2rem, 5vw, 4rem); line-height: 1; letter-spacing: -.055em; font-weight: 600; overflow-wrap: anywhere; }
+  .mdp .lead-copy { margin: 11px 0 0; color: var(--muted); max-width: 48ch; font-size: .94rem; }
+  .mdp .rate-verdict { padding: 16px; background: var(--orange-soft); border-top: 3px solid var(--orange); }
+  .mdp .rate-verdict strong { display: block; margin-bottom: 3px; font-size: 1rem; }
+  .mdp .rate-verdict span { color: var(--muted); font-size: .86rem; }
+  .mdp .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 26px 0; background: var(--line); border: 1px solid var(--line); }
+  .mdp .metric { min-width: 0; padding: 18px; background: var(--surface); }
+  .mdp .metric span { display: block; color: var(--muted); font-size: .78rem; line-height: 1.3; }
+  .mdp .metric strong { display: block; margin-top: 7px; font-family: "IBM Plex Mono", monospace; font-size: clamp(1.15rem, 2.4vw, 1.65rem); letter-spacing: -.04em; overflow-wrap: anywhere; }
+  .mdp .metric.a strong { color: var(--blue); }
+  .mdp .metric.b strong { color: var(--orange); }
+  .mdp .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
+  .mdp .chart-card { min-width: 0; }
+  .mdp .timeline-card { min-width: 0; }
+  .mdp .chart-title { margin: 0 0 13px; font-size: .9rem; font-weight: 600; }
+  .mdp .bar-row { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; align-items: center; margin: 12px 0; }
+  .mdp .bar-label { color: var(--muted); font-size: .78rem; }
+  .mdp .bar-track { height: 28px; background: var(--surface-2); overflow: hidden; position: relative; }
+  .mdp .bar { height: 100%; min-width: 3px; transition: width .35s ease; }
+  .mdp .bar.no-fee { background: var(--green); }
+  .mdp .bar.a { background: var(--blue); }
+  .mdp .bar.b { background: var(--orange); }
+  .mdp .bar-number { margin-top: 3px; color: var(--muted); font-family: "IBM Plex Mono", monospace; font-size: .72rem; }
+  .mdp .timeline { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .mdp .checkpoint { padding: 12px; background: var(--surface-2); }
+  .mdp .checkpoint span { display: block; color: var(--muted); font-size: .74rem; }
+  .mdp .checkpoint strong { display: block; margin-top: 4px; font-family: "IBM Plex Mono", monospace; font-size: .92rem; }
+  .mdp .checkpoint small { display: block; margin-top: 2px; color: var(--orange); font-size: .72rem; }
+  .mdp .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .mdp .action-btn { min-height: 44px; border: 1px solid var(--line-strong); border-radius: 5px; padding: 10px 15px; background: var(--surface-2); color: var(--ink); font-weight: 600; cursor: pointer; }
+  .mdp .action-btn:hover { border-color: var(--blue); }
+  .mdp .action-btn.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }
+  .mdp .action-btn.email:hover { filter: brightness(.94); }
+  .mdp details { margin-top: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 0; }
+  .mdp summary { padding: 14px 0; cursor: pointer; font-weight: 700; }
+  .mdp .explanation { padding: 0 0 17px; color: var(--muted); }
+  .mdp .explanation p { margin: 0 0 11px; }
+  .mdp .explanation p:last-child { margin-bottom: 0; }
+  .mdp .explanation strong { color: var(--ink); }
+  .mdp .toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 50; transform: translate(-50%, 18px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 4px; padding: 10px 14px; font-size: .85rem; font-weight: 600; transition: opacity .2s ease, transform .2s ease; }
+  .mdp .toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 820px) {
+  .mdp .workbench { grid-template-columns: 1fr; }
+  .mdp .controls { border-right: 0; border-bottom: 1px solid var(--line); }
+  .mdp .comparison { grid-template-columns: 1fr; }
 }
-html[data-theme="light"] .primary { color: #FFFFFF; }
-html[data-theme="light"] .hs-next { background: #FFFFFF; border-color: #D9D5CC; }
-html[data-theme="light"] .hs-next h3 { color: #9E3A1A; }
-html[data-theme="light"] .hs-next a { color: #0B1320; }
-html[data-theme="light"] .hs-next a:hover { color: #C44820; }
-html[data-theme="light"] .hs-next a span.arr { color: #C44820; }
-html[data-theme="light"] .hs-reviewed { color: #5F636A !important; }
-html[data-theme="light"] .hs-legal { color: #5F636A !important; border-top-color: #D9D5CC !important; }
-html[data-theme="light"] .hs-legal a { color: #0D7A6E !important; }
-@media print {
-  html[data-theme="dark"] {
-    --ink: #0B1320 !important;
-    --muted: #5F636A !important;
-    --paper: #FAF8F4 !important;
-    --surface: #FFFFFF !important;
-    --surface-2: #EFEDE8 !important;
-    --line: #D9D5CC !important;
-    --line-strong: #A39A83 !important;
-    --blue: #0D7A6E !important;
-    --blue-strong: #0A665C !important;
-    --green: #147C36 !important;
-    --green-soft: #E1F4E6 !important;
-    --orange: #C44820 !important;
-    --orange-ink: #171009 !important;
-    --orange-soft: #FBEADD !important;
-    --focus: rgba(13,122,110,.35) !important;
-    --shadow: 0 22px 60px rgba(11, 19, 32,.12) !important;
-    --red: #BD343B !important;
-    --grid: rgba(20,22,28,.10) !important;
-  }
+@media (max-width: 560px) {
+  .mdp .workbench { margin-top: 22px; border-left: 0; border-right: 0; box-shadow: none; }
+  .mdp .controls { padding-left: 0; padding-right: 0; }
+  .mdp .results { padding-left: 0; padding-right: 0; }
+  .mdp .controls { padding-bottom: 25px; }
+  .mdp .results { padding-top: 25px; }
+  .mdp .lead-result { grid-template-columns: 1fr; }
+  .mdp .metric-grid { grid-template-columns: 1fr; }
+  .mdp .fee-pair { grid-template-columns: 1fr; }
+  .mdp .timeline { grid-template-columns: 1fr 1fr; }
+  .mdp .actions { display: grid; grid-template-columns: 1fr; }
+  .mdp .action-btn { width: 100%; }
 }
-</style>
-</head>
-<body>
-  <div class="home-wrap"><a class="home-link" href="/money/">← Honed Money</a></div>
-
-  <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-    <section class="intro" aria-labelledby="page-title">
-      <style data-hs-hero>
-.hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
-.hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
-.hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
-@media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
-</style>
-<div class="hs-hero">
-  <img src="/money/images/investing.webp" alt="" aria-hidden="true">
-  <div class="shade"></div>
-  <h1 id="page-title" class="hs-hero-title">See what fees take from your <span>future.</span></h1>
+  [data-theme="light"] .mdp .primary { color: #FFFFFF; }</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a class="home-link" href="/money/">← Honed Money</a></p></div><div class="hs-raw"><div class="hs-hero">
+<img alt="" aria-hidden="true" src="/money/images/investing.webp"/>
+<div class="shade"></div>
+<h1 class="hs-hero-title" id="page-title">See what fees take from your <span>future.</span></h1>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Compare two expense ratios and see the dollar cost of each over time—including the growth those fees could have earned.</span><div class="hs-raw"><section aria-label="Investment fee calculator" class="workbench">
+<form class="controls" id="calculator" novalidate="">
+<h2>Your assumptions</h2>
+<p class="section-note">Use the return you expect before investment fees.</p>
+<div class="field">
+<label for="balance">Starting balance</label>
+<div class="input-wrap"><span class="unit left">$</span><input class="money" id="balance" inputmode="decimal" max="100000000" min="0" name="balance" placeholder="25000" required="" step="100" type="number"/></div>
 </div>
-      <p>Compare two expense ratios and see the dollar cost of each over time—including the growth those fees could have earned.</p>
-    </section>
-
-    <section class="workbench" aria-label="Investment fee calculator">
-      <form class="controls" id="calculator" novalidate>
-        <h2>Your assumptions</h2>
-        <p class="section-note">Use the return you expect before investment fees.</p>
-
-        <div class="field">
-          <label for="balance">Starting balance</label>
-          <div class="input-wrap"><span class="unit left">$</span><input class="money" id="balance" name="balance" type="number" min="0" max="100000000" step="100" placeholder="25000" inputmode="decimal" required></div>
-        </div>
-        <div class="field">
-          <label for="contribution">Annual contribution <small>spread monthly</small></label>
-          <div class="input-wrap"><span class="unit left">$</span><input class="money" id="contribution" name="contribution" type="number" min="0" max="10000000" step="100" placeholder="6000" inputmode="decimal" required></div>
-        </div>
-        <div class="field">
-          <label for="return">Expected annual return</label>
-          <div class="input-wrap"><input id="return" name="return" type="number" min="-50" max="50" step="0.1" placeholder="7" inputmode="decimal" required><span class="unit right">%</span></div>
-        </div>
-        <div class="field">
-          <label for="years">Time invested</label>
-          <div class="input-wrap"><input id="years" name="years" type="number" min="1" max="70" step="1" placeholder="30" inputmode="numeric" required><span class="unit right">years</span></div>
-        </div>
-
-        <div class="fee-pair">
-          <div class="field">
-            <label class="fee-a" for="feeA">Fee A</label>
-            <div class="input-wrap"><input id="feeA" name="feeA" type="number" min="0" max="5" step="0.01" placeholder="0.05" inputmode="decimal" required><span class="unit right">%</span></div>
-          </div>
-          <div class="field">
-            <label class="fee-b" for="feeB">Fee B</label>
-            <div class="input-wrap"><input id="feeB" name="feeB" type="number" min="0" max="5" step="0.01" placeholder="1.00" inputmode="decimal" required><span class="unit right">%</span></div>
-          </div>
-        </div>
-        <p class="error" id="error" role="alert" aria-live="polite"></p>
-        <button class="primary" type="submit">Compare fees</button>
-      </form>
-
-      <section class="results" id="results" aria-live="polite" hidden>
-        <div class="lead-result">
-          <div>
-            <p class="lead-label">Extra ending value with the lower fee</p>
-            <p class="lead-value" id="difference">$0</p>
-            <p class="lead-copy" id="leadCopy"></p>
-          </div>
-          <div class="rate-verdict">
-            <strong id="feeVerdict">Fee comparison</strong>
-            <span id="feeGap"></span>
-          </div>
-        </div>
-
-        <div class="metric-grid" aria-label="Comparison summary">
-          <div class="metric"><span>No-fee projection</span><strong id="noFeeValue">$0</strong></div>
-          <div class="metric a"><span id="aLabel">With Fee A</span><strong id="aValue">$0</strong></div>
-          <div class="metric b"><span id="bLabel">With Fee B</span><strong id="bValue">$0</strong></div>
-          <div class="metric"><span>Total contributed</span><strong id="contributed">$0</strong></div>
-          <div class="metric a"><span id="aCostLabel">Fee A drag</span><strong id="aCost">$0</strong></div>
-          <div class="metric b"><span id="bCostLabel">Fee B drag</span><strong id="bCost">$0</strong></div>
-        </div>
-
-        <div class="comparison">
-          <div class="chart-card">
-            <p class="chart-title">Projected ending value</p>
-            <div class="bar-row"><span class="bar-label">No fee</span><div><div class="bar-track"><div class="bar no-fee" id="barNoFee"></div></div><div class="bar-number" id="barNoFeeText"></div></div></div>
-            <div class="bar-row"><span class="bar-label" id="barALabel">Fee A</span><div><div class="bar-track"><div class="bar a" id="barA"></div></div><div class="bar-number" id="barAText"></div></div></div>
-            <div class="bar-row"><span class="bar-label" id="barBLabel">Fee B</span><div><div class="bar-track"><div class="bar b" id="barB"></div></div><div class="bar-number" id="barBText"></div></div></div>
-          </div>
-          <div class="timeline-card">
-            <p class="chart-title">How the gap grows</p>
-            <div class="timeline" id="timeline"></div>
-          </div>
-        </div>
-
-        <div class="actions">
-          <button class="action-btn email" id="emailBtn" type="button">Email my results</button>
-          <button class="action-btn" id="copyBtn" type="button">Copy results</button>
-        </div>
-
-        <details id="explain">
-          <summary>Explain these results</summary>
-          <div class="explanation" id="explanation"></div>
-        </details>
-      </section>
-    </section>
-
-    <section class="method" aria-label="Methodology and assumptions">
-      <div>
-        <h2>How this estimate works</h2>
-        <p>The calculator treats the expense ratio as a reduction in the annual return, then compounds monthly. Annual contributions are split into 12 equal deposits made at the end of each month. “Fee drag” is the difference between the no-fee projection and each fee-adjusted projection; it includes both estimated fees and the growth those dollars no longer earn.</p>
-      </div>
-      <div>
-        <h2>What is not included</h2>
-        <ul>
-          <li>Taxes, trading costs, loads, or advisory fees</li>
-          <li>Changing returns, contributions, or expense ratios</li>
-          <li>Inflation or market volatility</li>
-        </ul>
-      </div>
-    </section>
-
-    <p class="disclaimer">For informational and educational purposes only. This estimate does not constitute investment advice, a recommendation, or an offer to buy or sell any security. Actual returns and costs will vary, and past performance is not indicative of future results.</p>
-  </main>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    (function () {
-      "use strict";
-      var form = document.getElementById("calculator");
-      var results = document.getElementById("results");
-      var error = document.getElementById("error");
-      var lastSummary = "";
-      var toastTimer;
-
-      function money(value) {
-        return new Intl.NumberFormat("en-US", {
-          style: "currency", currency: "USD", maximumFractionDigits: 0
-        }).format(value);
-      }
-      function percent(value) {
-        return Number(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
-      }
-      function getNumber(id) {
-        var value = document.getElementById(id).value.trim();
-        return value === "" ? NaN : Number(value);
-      }
-      function project(balance, annualContribution, annualReturnPct, feePct, months) {
-        var netAnnual = (annualReturnPct - feePct) / 100;
-        var monthlyRate = Math.pow(1 + netAnnual, 1 / 12) - 1;
-        var value = balance;
-        var monthlyContribution = annualContribution / 12;
-        for (var i = 0; i < months; i += 1) {
-          value = value * (1 + monthlyRate) + monthlyContribution;
-        }
-        return value;
-      }
-      function showToast(message) {
-        var toast = document.getElementById("toast");
-        toast.textContent = message;
-        toast.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2200);
-      }
-      function validate(v) {
-        if (Object.keys(v).some(function (key) { return !Number.isFinite(v[key]); })) return "Enter a number in every field.";
-        if (v.balance < 0 || v.balance > 100000000) return "Starting balance must be between $0 and $100 million.";
-        if (v.contribution < 0 || v.contribution > 10000000) return "Annual contribution must be between $0 and $10 million.";
-        if (v.balance === 0 && v.contribution === 0) return "Enter a starting balance, an annual contribution, or both.";
-        if (v.returnRate < -50 || v.returnRate > 50) return "Expected return must be between -50% and 50%.";
-        if (!Number.isInteger(v.years) || v.years < 1 || v.years > 70) return "Time invested must be a whole number from 1 to 70 years.";
-        if (v.feeA < 0 || v.feeA > 5 || v.feeB < 0 || v.feeB > 5) return "Each expense ratio must be between 0% and 5%.";
-        if (v.returnRate - Math.max(v.feeA, v.feeB) <= -100) return "The fee-adjusted return must stay above -100%.";
-        return "";
-      }
-      function setText(id, value) { document.getElementById(id).textContent = value; }
-
-      function calculate(event) {
-        if (event) event.preventDefault();
-        var v = {
-          balance: getNumber("balance"), contribution: getNumber("contribution"),
-          returnRate: getNumber("return"), years: getNumber("years"),
-          feeA: getNumber("feeA"), feeB: getNumber("feeB")
-        };
-        var message = validate(v);
-        error.textContent = message;
-        if (message) { results.hidden = true; return; }
-
-        var months = v.years * 12;
-        var noFee = project(v.balance, v.contribution, v.returnRate, 0, months);
-        var valueA = project(v.balance, v.contribution, v.returnRate, v.feeA, months);
-        var valueB = project(v.balance, v.contribution, v.returnRate, v.feeB, months);
-        var costA = noFee - valueA;
-        var costB = noFee - valueB;
-        var lowerIsA = v.feeA <= v.feeB;
-        var lowFee = lowerIsA ? v.feeA : v.feeB;
-        var highFee = lowerIsA ? v.feeB : v.feeA;
-        var lowValue = lowerIsA ? valueA : valueB;
-        var highValue = lowerIsA ? valueB : valueA;
-        var difference = Math.abs(valueA - valueB);
-        var contributed = v.balance + v.contribution * v.years;
-        var sameFee = Math.abs(v.feeA - v.feeB) < 0.0000001;
-
-        setText("difference", money(difference));
-        setText("leadCopy", sameFee
-          ? "The two expense ratios are the same, so they produce the same projection."
-          : "That is the projected difference after " + v.years + " years between " + percent(lowFee) + " and " + percent(highFee) + ".");
-        setText("feeVerdict", sameFee ? "Same fee, same result" : percent(lowFee) + " keeps more invested");
-        setText("feeGap", sameFee ? "Change one fee to compare the impact." : "Fee gap: " + percent(highFee - lowFee) + " per year");
-        setText("noFeeValue", money(noFee));
-        setText("aLabel", "With Fee A (" + percent(v.feeA) + ")");
-        setText("bLabel", "With Fee B (" + percent(v.feeB) + ")");
-        setText("aValue", money(valueA));
-        setText("bValue", money(valueB));
-        setText("contributed", money(contributed));
-        setText("aCostLabel", "Fee A drag");
-        setText("bCostLabel", "Fee B drag");
-        setText("aCost", money(costA));
-        setText("bCost", money(costB));
-        setText("barALabel", "Fee A");
-        setText("barBLabel", "Fee B");
-        setText("barNoFeeText", money(noFee));
-        setText("barAText", money(valueA));
-        setText("barBText", money(valueB));
-
-        var maxValue = Math.max(noFee, valueA, valueB, 1);
-        document.getElementById("barNoFee").style.width = Math.max(0, noFee / maxValue * 100) + "%";
-        document.getElementById("barA").style.width = Math.max(0, valueA / maxValue * 100) + "%";
-        document.getElementById("barB").style.width = Math.max(0, valueB / maxValue * 100) + "%";
-
-        var checkpoints = [];
-        [0.25, 0.5, 0.75, 1].forEach(function (fraction) {
-          var year = Math.max(1, Math.round(v.years * fraction));
-          if (checkpoints.indexOf(year) === -1) checkpoints.push(year);
-        });
-        var timeline = document.getElementById("timeline");
-        timeline.innerHTML = "";
-        checkpoints.forEach(function (year) {
-          var aAtYear = project(v.balance, v.contribution, v.returnRate, v.feeA, year * 12);
-          var bAtYear = project(v.balance, v.contribution, v.returnRate, v.feeB, year * 12);
-          var item = document.createElement("div");
-          item.className = "checkpoint";
-          var label = document.createElement("span"); label.textContent = "Year " + year;
-          var amount = document.createElement("strong"); amount.textContent = money(Math.abs(aAtYear - bAtYear));
-          var note = document.createElement("small"); note.textContent = "difference";
-          item.appendChild(label); item.appendChild(amount); item.appendChild(note); timeline.appendChild(item);
-        });
-
-        var explainer = document.getElementById("explanation");
-        if (sameFee) {
-          explainer.innerHTML = "<p>You entered the same expense ratio for both options, so both end at <strong>" + money(valueA) + "</strong>. Change one fee to see how even a small annual gap can compound over time.</p><p>The no-fee projection is <strong>" + money(noFee) + "</strong>. The difference between that number and the fee-adjusted result—<strong>" + money(costA) + "</strong>—is the estimated fee drag.</p>";
-        } else {
-          explainer.innerHTML = "<p>You put in <strong>" + money(contributed) + "</strong> over " + v.years + " years, including the starting balance. At the same assumed return, the <strong>" + percent(lowFee) + " fee</strong> ends at <strong>" + money(lowValue) + "</strong>, while the <strong>" + percent(highFee) + " fee</strong> ends at <strong>" + money(highValue) + "</strong>.</p><p>The lower-fee option leaves an estimated <strong>" + money(difference) + " more</strong>. That gap is not just the fees themselves: money removed by fees also misses future growth. This is why a small percentage difference can become a much larger dollar difference over a long period.</p><p>The no-fee figure is a reference point, not a realistic promise. It helps isolate fee drag while holding every other assumption equal.</p>";
-        }
-
-        lastSummary = [
-          "Investment Fee Calculator results",
-          "Starting balance: " + money(v.balance),
-          "Annual contribution: " + money(v.contribution),
-          "Expected return before fees: " + percent(v.returnRate),
-          "Time invested: " + v.years + " years",
-          "",
-          "No-fee projection: " + money(noFee),
-          "Fee A (" + percent(v.feeA) + "): " + money(valueA),
-          "Fee A drag: " + money(costA),
-          "Fee B (" + percent(v.feeB) + "): " + money(valueB),
-          "Fee B drag: " + money(costB),
-          "Difference between fee options: " + money(difference),
-          "",
-          "Estimate assumes monthly compounding and equal monthly contributions. Informational and educational purposes only; not investment advice."
-        ].join("\n");
-
-        results.hidden = false;
-      }
-
-      form.addEventListener("submit", calculate);
-      document.getElementById("emailBtn").addEventListener("click", function () {
-        var subject = encodeURIComponent("My investment fee comparison");
-        var body = encodeURIComponent(lastSummary);
-        var link = document.createElement("a");
-        link.href = "mail"+"to:?subject=" + subject + "&body=" + body;
-        link.click();
-      });
-      document.getElementById("copyBtn").addEventListener("click", function () {
-        function fallback() {
-          var area = document.createElement("textarea");
-          area.value = lastSummary;
-          area.setAttribute("readonly", "");
-          area.style.position = "fixed";
-          area.style.opacity = "0";
-          document.body.appendChild(area);
-          area.select();
-          try { document.execCommand("copy"); showToast("Results copied"); }
-          catch (e) { showToast("Select and copy the results manually"); }
-          document.body.removeChild(area);
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(lastSummary).then(function () { showToast("Results copied"); }).catch(fallback);
-        } else { fallback(); }
-      });
-
-    }());
-  </script>
-<p class="hs-reviewed" style="text-align:center;color:#8a93a3;font-size:.75rem;margin:16px auto 0;max-width:640px;padding:0 16px;">Last reviewed: October 2026.</p>
-<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff5d2a}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff5d2a}.hs-next a span.arr{color:#ff5d2a;margin-right:6px}</style>
-<div class="hs-next"><h3>What's next?</h3><ul><li><a href="/money/investing/"><span class="arr">→</span>More Investing calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div>
-<div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-<script src="/money/recent-tools.js" defer></script>
-<script src="/money/share-result.js" defer></script>
-</body>
-</html>
+<div class="field">
+<label for="contribution">Annual contribution <small>spread monthly</small></label>
+<div class="input-wrap"><span class="unit left">$</span><input class="money" id="contribution" inputmode="decimal" max="10000000" min="0" name="contribution" placeholder="6000" required="" step="100" type="number"/></div>
+</div>
+<div class="field">
+<label for="return">Expected annual return</label>
+<div class="input-wrap"><input id="return" inputmode="decimal" max="50" min="-50" name="return" placeholder="7" required="" step="0.1" type="number"/><span class="unit right">%</span></div>
+</div>
+<div class="field">
+<label for="years">Time invested</label>
+<div class="input-wrap"><input id="years" inputmode="numeric" max="70" min="1" name="years" placeholder="30" required="" step="1" type="number"/><span class="unit right">years</span></div>
+</div>
+<div class="fee-pair">
+<div class="field">
+<label class="fee-a" for="feeA">Fee A</label>
+<div class="input-wrap"><input id="feeA" inputmode="decimal" max="5" min="0" name="feeA" placeholder="0.05" required="" step="0.01" type="number"/><span class="unit right">%</span></div>
+</div>
+<div class="field">
+<label class="fee-b" for="feeB">Fee B</label>
+<div class="input-wrap"><input id="feeB" inputmode="decimal" max="5" min="0" name="feeB" placeholder="1.00" required="" step="0.01" type="number"/><span class="unit right">%</span></div>
+</div>
+</div>
+<p aria-live="polite" class="error" id="error" role="alert"></p>
+<button class="primary" type="submit">Compare fees</button>
+</form>
+<section aria-live="polite" class="results" hidden="" id="results">
+<div class="lead-result">
+<div>
+<p class="lead-label">Extra ending value with the lower fee</p>
+<p class="lead-value" id="difference">$0</p>
+<p class="lead-copy" id="leadCopy"></p>
+</div>
+<div class="rate-verdict">
+<strong id="feeVerdict">Fee comparison</strong>
+<span id="feeGap"></span>
+</div>
+</div>
+<div aria-label="Comparison summary" class="metric-grid">
+<div class="metric"><span>No-fee projection</span><strong id="noFeeValue">$0</strong></div>
+<div class="metric a"><span id="aLabel">With Fee A</span><strong id="aValue">$0</strong></div>
+<div class="metric b"><span id="bLabel">With Fee B</span><strong id="bValue">$0</strong></div>
+<div class="metric"><span>Total contributed</span><strong id="contributed">$0</strong></div>
+<div class="metric a"><span id="aCostLabel">Fee A drag</span><strong id="aCost">$0</strong></div>
+<div class="metric b"><span id="bCostLabel">Fee B drag</span><strong id="bCost">$0</strong></div>
+</div>
+<div class="comparison">
+<div class="chart-card">
+<p class="chart-title">Projected ending value</p>
+<div class="bar-row"><span class="bar-label">No fee</span><div><div class="bar-track"><div class="bar no-fee" id="barNoFee"></div></div><div class="bar-number" id="barNoFeeText"></div></div></div>
+<div class="bar-row"><span class="bar-label" id="barALabel">Fee A</span><div><div class="bar-track"><div class="bar a" id="barA"></div></div><div class="bar-number" id="barAText"></div></div></div>
+<div class="bar-row"><span class="bar-label" id="barBLabel">Fee B</span><div><div class="bar-track"><div class="bar b" id="barB"></div></div><div class="bar-number" id="barBText"></div></div></div>
+</div>
+<div class="timeline-card">
+<p class="chart-title">How the gap grows</p>
+<div class="timeline" id="timeline"></div>
+</div>
+</div>
+<div class="actions">
+<button class="action-btn email" id="emailBtn" type="button">Email my results</button>
+<button class="action-btn" id="copyBtn" type="button">Copy results</button>
+</div>
+<details id="explain">
+<summary>Explain these results</summary>
+<div class="explanation" id="explanation"></div>
+</details>
+</section>
+</section></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>How this estimate works</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">The calculator treats the expense ratio as a reduction in the annual return, then compounds monthly. Annual contributions are split into 12 equal deposits made at the end of each month. “Fee drag” is the difference between the no-fee projection and each fee-adjusted projection; it includes both estimated fees and the growth those dollars no longer earn.</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>What is not included</span></h2><div class="hs-list"><ul><li>Taxes, trading costs, loads, or advisory fees</li><li>Changing returns, contributions, or expense ratios</li><li>Inflation or market volatility</li></ul></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">For informational and educational purposes only. This estimate does not constitute investment advice, a recommendation, or an offer to buy or sell any security. Actual returns and costs will vary, and past performance is not indicative of future results.</span><div class="hs-raw"><div aria-live="polite" class="toast" id="toast" role="status"></div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Last reviewed: October 2026.</span><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>What's next?</span></h3><div class="hs-list"><ul><li><a href="/money/investing/"><span class="arr">→</span>More Investing calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n19:\"ViewportBoundary\"\n1a:I[97367,[\"$2\"],\"$19\"]\n1c:\"MetadataBoundary\"\n1d:I[97367,[\"$2\"],\"$1c\"]\n1e:\"$Sreact.suspense\"\n20:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n16:X\n17:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":\"$L18\",\"p\":false,\"v\":null}}]]\n15:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"investment-fee-calculator\",\"s\":[\"decide\",\"guides\"]},\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$16\"},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"investment-fee-calculator\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1a\",null,{\"children\":\"$L1b\"}],[\"$\",\"$L1d\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L1f\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$20\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"22:I[97367,[\"$2\"],\"OutletBoundary\"]\n16:C\n18:[\"$\",\"$1\",\"c\",{\"children\":[\"$L21\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L22\",null,{\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@23\"}]}]]}]\n"])</script><script>self.__next_f.push([1,"24:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}25:T2318,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#0B1320;--muted:#5F636A;--paper:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--line:#D9D5CC;--line-strong:#A39A83;--blue:#0D7A6E;--blue-strong:#0A665C;--green:#147C36;--green-soft:#E1F4E6;--orange:#C44820;--orange-ink:#171009;--orange-soft:#FBEADD;--red:#BD343B;--focus:rgba(13,122,110,.35);--shadow:0 22px 60px rgba(11, 19, 32,.12);--grid:rgba(20,22,28,.10) }\n[data-theme=\"dark\"] .mdp { --ink:#f3f6f7;--muted:#aeb8c0;--paper:#0b1320;--surface:#121821;--surface-2:#1a222c;--line:#2c3742;--line-strong:#46525d;--blue:#2ec4b6;--blue-strong:#2ec4b6;--green:#39ff14;--green-soft:rgba(57, 255, 20, .09);--orange:#ff5d2a;--orange-ink:#0b1320;--orange-soft:rgba(255, 93, 42, .12);--red:#ff7379;--focus:#2ec4b6;--shadow:0 22px 65px rgba(0, 0, 0, .38);--grid:rgba(243, 246, 247, .08) }\n  .mdp summary { -webkit-tap-highlight-color: transparent; }\n  .mdp .home-link { display: block; width: min(1180px, 100%); margin: 0 auto; padding: 10px clamp(16px, 3.5vw, 42px); color: var(--blue); font-size: .82rem; font-weight: 600; text-decoration: none; }\n  .mdp .home-link:hover { color: var(--blue-strong); text-decoration: underline; text-underline-offset: 3px; }\n  .mdp .home-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }\n  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }\n  .mdp input:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }\n  .mdp h1 span { color: var(--green); }\n  .mdp .workbench { display: grid; grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); margin-top: 34px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }\n  .mdp .controls { padding: clamp(22px, 3vw, 34px); border-right: 1px solid var(--line); background: var(--surface); }\n  .mdp .controls h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }\n  .mdp .results h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }\n  .mdp .section-note { margin: 7px 0 22px; color: var(--muted); font-size: .9rem; }\n  .mdp .field { margin-top: 16px; }\n  .mdp .field:first-of-type { margin-top: 0; }\n  .mdp label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: .88rem; font-weight: 600; }\n  .mdp label small { color: var(--muted); font-size: .76rem; font-weight: 500; }\n  .mdp .input-wrap { position: relative; }\n  .mdp .unit { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-family: \"IBM Plex Mono\", monospace; font-size: .88rem; }\n  .mdp .unit.left { left: 14px; }\n  .mdp .unit.right { right: 14px; }\n  .mdp input.money { padding-left: 31px; }\n  .mdp input::placeholder { color: var(--muted); opacity: .72; }\n  .mdp input:hover { border-color: var(--blue); }\n  .mdp input:focus { border-color: var(--focus); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent); }\n  .mdp .fee-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }\n  .mdp .fee-pair .field { margin: 0; }\n  .mdp .fee-a { color: var(--blue); }\n  .mdp .fee-b { color: var(--orange); }\n  .mdp .error { min-height: 1.3em; margin: 14px 0 0; color: var(--red); font-size: .84rem; font-weight: 600; }\n  .mdp .primary { width: 100%; min-height: 50px; margin-top: 8px; border: 0; border-radius: 5px; padding: 12px 18px; background: var(--green); color: #081008; font-weight: 700; cursor: pointer; }\n  .mdp .primary:hover { filter: brightness(.92); }\n  .mdp .results { min-width: 0; padding: clamp(22px, 3.5vw, 40px); background: var(--surface); }\n  .mdp .results[hidden] { display: none; }\n  .mdp .lead-result { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(180px, .75fr); gap: 22px; align-items: end; padding-bottom: 26px; border-bottom: 1px solid var(--line); }\n  .mdp .lead-label { margin: 0 0 8px; color: var(--muted); font-size: .84rem; font-weight: 600; }\n  .mdp .lead-value { margin: 0; color: var(--orange); font-family: \"IBM Plex Mono\", monospace; font-size: clamp(2rem, 5vw, 4rem); line-height: 1; letter-spacing: -.055em; font-weight: 600; overflow-wrap: anywhere; }\n  .mdp .lead-copy { margin: 11px 0 0; color: var(--muted); max-width: 48ch; font-size: .94rem; }\n  .mdp .rate-verdict { padding: 16px; background: var(--orange-soft); border-top: 3px solid var(--orange); }\n  .mdp .rate-verdict strong { display: block; margin-bottom: 3px; font-size: 1rem; }\n  .mdp .rate-verdict span { color: var(--muted); font-size: .86rem; }\n  .mdp .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 26px 0; background: var(--line); border: 1px solid var(--line); }\n  .mdp .metric { min-width: 0; padding: 18px; background: var(--surface); }\n  .mdp .metric span { display: block; color: var(--muted); font-size: .78rem; line-height: 1.3; }\n  .mdp .metric strong { display: block; margin-top: 7px; font-family: \"IBM Plex Mono\", monospace; font-size: clamp(1.15rem, 2.4vw, 1.65rem); letter-spacing: -.04em; overflow-wrap: anywhere; }\n  .mdp .metric.a strong { color: var(--blue); }\n  .mdp .metric.b strong { color: var(--orange); }\n  .mdp .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }\n  .mdp .chart-card { min-width: 0; }\n  .mdp .timeline-card { min-width: 0; }\n  .mdp .chart-title { margin: 0 0 13px; font-size: .9rem; font-weight: 600; }\n  .mdp .bar-row { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; align-items: center; margin: 12px 0; }\n  .mdp .bar-label { color: var(--muted); font-size: .78rem; }\n  .mdp .bar-track { height: 28px; background: var(--surface-2); overflow: hidden; position: relative; }\n  .mdp .bar { height: 100%; min-width: 3px; transition: width .35s ease; }\n  .mdp .bar.no-fee { background: var(--green); }\n  .mdp .bar.a { background: var(--blue); }\n  .mdp .bar.b { background: var(--orange); }\n  .mdp .bar-number { margin-top: 3px; color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-size: .72rem; }\n  .mdp .timeline { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }\n  .mdp .checkpoint { padding: 12px; background: var(--surface-2); }\n  .mdp .checkpoint span { display: block; color: var(--muted); font-size: .74rem; }\n  .mdp .checkpoint strong { display: block; margin-top: 4px; font-family: \"IBM Plex Mono\", monospace; font-size: .92rem; }\n  .mdp .checkpoint small { display: block; margin-top: 2px; color: var(--orange); font-size: .72rem; }\n  .mdp .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }\n  .mdp .action-btn { min-height: 44px; border: 1px solid var(--line-strong); border-radius: 5px; padding: 10px 15px; background: var(--surface-2); color: var(--ink); font-weight: 600; cursor: pointer; }\n  .mdp .action-btn:hover { border-color: var(--blue); }\n  .mdp .action-btn.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }\n  .mdp .action-btn.email:hover { filter: brightness(.94); }\n  .mdp details { margin-top: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 0; }\n  .mdp summary { padding: 14px 0; cursor: pointer; font-weight: 700; }\n  .mdp .explanation { padding: 0 0 17px; color: var(--muted); }\n  .mdp .explanation p { margin: 0 0 11px; }\n  .mdp .explanation p:last-child { margin-bottom: 0; }\n  .mdp .explanation strong { color: var(--ink); }\n  .mdp .toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 50; transform: translate(-50%, 18px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 4px; padding: 10px 14px; font-size: .85rem; font-weight: 600; transition: opacity .2s ease, transform .2s ease; }\n  .mdp .toast.show { opacity: 1; transform: translate(-50%, 0); }\n@media (max-width: 820px) {\n  .mdp .workbench { grid-template-columns: 1fr; }\n  .mdp .controls { border-right: 0; border-bottom: 1px solid var(--line); }\n  .mdp .comparison { grid-template-columns: 1fr; }\n}\n@media (max-width: 560px) {\n  .mdp .workbench { margin-top: 22px; border-left: 0; border-right: 0; box-shadow: none; }\n  .mdp .controls { padding-left: 0; padding-right: 0; }\n  .mdp .results { padding-left: 0; padding-right: 0; }\n  .mdp .controls { padding-bottom: 25px; }\n  .mdp .results { padding-top: 25px; }\n  .mdp .lead-result { grid-template-columns: 1fr; }\n  .mdp .metric-grid { grid-template-columns: 1fr; }\n  .mdp .fee-pair { grid-template-columns: 1fr; }\n  .mdp .timeline { grid-template-columns: 1fr 1fr; }\n  .mdp .actions { display: grid; grid-template-columns: 1fr; }\n  .mdp .action-btn { width: 100%; }\n}\n  [data-theme=\"light\"] .mdp .primary { color: #FFFFFF; }"])</script><script>self.__next_f.push([1,"21:[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Investment Fee Calculator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/investment-fee-calculator/\\\",\\\"description\\\":\\\"What fees really cost you. Free investment fee calculator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$24\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$25\"}}],\"$L26\",\"$L27\"]}]\n"])</script><script>self.__next_f.push([1,"28:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n29:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n36:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n2a:T1083,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"Investment fee calculator\" class=\"workbench\"\u003e\n\u003cform class=\"controls\" id=\"calculator\" novalidate=\"\"\u003e\n\u003ch2\u003eYour assumptions\u003c/h2\u003e\n\u003cp class=\"section-note\"\u003eUse the return you expect before investment fees.\u003c/p\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"balance\"\u003eStarting balance\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cspan class=\"unit left\"\u003e$\u003c/span\u003e\u003cinput class=\"money\" id=\"balance\" inputmode=\"decimal\" max=\"100000000\" min=\"0\" name=\"balance\" placeholder=\"25000\" required=\"\" step=\"100\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"contribution\"\u003eAnnual contribution \u003csmall\u003espread monthly\u003c/small\u003e\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cspan class=\"unit left\"\u003e$\u003c/span\u003e\u003cinput class=\"money\" id=\"contribution\" inputmode=\"decimal\" max=\"10000000\" min=\"0\" name=\"contribution\" placeholder=\"6000\" required=\"\" step=\"100\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"return\"\u003eExpected annual return\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cinput id=\"return\" inputmode=\"decimal\" max=\"50\" min=\"-50\" name=\"return\" placeholder=\"7\" required=\"\" step=\"0.1\" type=\"number\"/\u003e\u003cspan class=\"unit right\"\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"years\"\u003eTime invested\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cinput id=\"years\" inputmode=\"numeric\" max=\"70\" min=\"1\" name=\"years\" placeholder=\"30\" required=\"\" step=\"1\" type=\"number\"/\u003e\u003cspan class=\"unit right\"\u003eyears\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"fee-pair\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel class=\"fee-a\" for=\"feeA\"\u003eFee A\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cinput id=\"feeA\" inputmode=\"decimal\" max=\"5\" min=\"0\" name=\"feeA\" placeholder=\"0.05\" required=\"\" step=\"0.01\" type=\"number\"/\u003e\u003cspan class=\"unit right\"\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel class=\"fee-b\" for=\"feeB\"\u003eFee B\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cinput id=\"feeB\" inputmode=\"decimal\" max=\"5\" min=\"0\" name=\"feeB\" placeholder=\"1.00\" required=\"\" step=\"0.01\" type=\"number\"/\u003e\u003cspan class=\"unit right\"\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cp aria-live=\"polite\" class=\"error\" id=\"error\" role=\"alert\"\u003e\u003c/p\u003e\n\u003cbutton class=\"primary\" type=\"submit\"\u003eCompare fees\u003c/button\u003e\n\u003c/form\u003e\n\u003csection aria-live=\"polite\" class=\"results\" hidden=\"\" id=\"results\"\u003e\n\u003cdiv class=\"lead-result\"\u003e\n\u003cdiv\u003e\n\u003cp class=\"lead-label\"\u003eExtra ending value with the lower fee\u003c/p\u003e\n\u003cp class=\"lead-value\" id=\"difference\"\u003e$0\u003c/p\u003e\n\u003cp class=\"lead-copy\" id=\"leadCopy\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"rate-verdict\"\u003e\n\u003cstrong id=\"feeVerdict\"\u003eFee comparison\u003c/strong\u003e\n\u003cspan id=\"feeGap\"\u003e\u003c/span\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-label=\"Comparison summary\" class=\"metric-grid\"\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eNo-fee projection\u003c/span\u003e\u003cstrong id=\"noFeeValue\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric a\"\u003e\u003cspan id=\"aLabel\"\u003eWith Fee A\u003c/span\u003e\u003cstrong id=\"aValue\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric b\"\u003e\u003cspan id=\"bLabel\"\u003eWith Fee B\u003c/span\u003e\u003cstrong id=\"bValue\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eTotal contributed\u003c/span\u003e\u003cstrong id=\"contributed\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric a\"\u003e\u003cspan id=\"aCostLabel\"\u003eFee A drag\u003c/span\u003e\u003cstrong id=\"aCost\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric b\"\u003e\u003cspan id=\"bCostLabel\"\u003eFee B drag\u003c/span\u003e\u003cstrong id=\"bCost\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"comparison\"\u003e\n\u003cdiv class=\"chart-card\"\u003e\n\u003cp class=\"chart-title\"\u003eProjected ending value\u003c/p\u003e\n\u003cdiv class=\"bar-row\"\u003e\u003cspan class=\"bar-label\"\u003eNo fee\u003c/span\u003e\u003cdiv\u003e\u003cdiv class=\"bar-track\"\u003e\u003cdiv class=\"bar no-fee\" id=\"barNoFee\"\u003e\u003c/div\u003e\u003c/div\u003e\u003cdiv class=\"bar-number\" id=\"barNoFeeText\"\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"bar-row\"\u003e\u003cspan class=\"bar-label\" id=\"barALabel\"\u003eFee A\u003c/span\u003e\u003cdiv\u003e\u003cdiv class=\"bar-track\"\u003e\u003cdiv class=\"bar a\" id=\"barA\"\u003e\u003c/div\u003e\u003c/div\u003e\u003cdiv class=\"bar-number\" id=\"barAText\"\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"bar-row\"\u003e\u003cspan class=\"bar-label\" id=\"barBLabel\"\u003eFee B\u003c/span\u003e\u003cdiv\u003e\u003cdiv class=\"bar-track\"\u003e\u003cdiv class=\"bar b\" id=\"barB\"\u003e\u003c/div\u003e\u003c/div\u003e\u003cdiv class=\"bar-number\" id=\"barBText\"\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"timeline-card\"\u003e\n\u003cp class=\"chart-title\"\u003eHow the gap grows\u003c/p\u003e\n\u003cdiv class=\"timeline\" id=\"timeline\"\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"actions\"\u003e\n\u003cbutton class=\"action-btn email\" id=\"emailBtn\" type=\"button\"\u003eEmail my results\u003c/button\u003e\n\u003cbutton class=\"action-btn\" id=\"copyBtn\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003c/div\u003e\n\u003cdetails id=\"explain\"\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explanation\" id=\"explanation\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003c/section\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"26:[\"$\",\"$L28\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,null,null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"home-link\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/investing.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003eSee what fees take from your \u003cspan\u003efuture.\u003c/span\u003e\u003c/h1\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L29\",\"2\",{\"children\":\"Compare two expense ratios and see the dollar cost of each over time—including the growth those fees could have earned.\"}],[\"$\",\"div\",\"3\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$2a\"}}],\"$L2b\",\"$L2c\",\"$L2d\",\"$L2e\",\"$L2f\",\"$L30\",\"$L31\",\"$L32\",\"$L33\",\"$L34\"]}]]}],\"$L35\"]}]\n37:T1083,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"Investment fee calculator\" class=\"workbench\"\u003e\n\u003cform class=\"controls\" id=\"calculator\" novalidate=\"\"\u003e\n\u003ch2\u003eYour assumptions\u003c/h2\u003e\n\u003cp class=\"section-note\"\u003eUse the return you expect before investment fees.\u003c/p\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"balance\"\u003eStarting balance\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cspan class=\"unit left\"\u003e$\u003c/span\u003e\u003cinput class=\"money\" id=\"balance\" inputmode=\"decimal\" max=\"100000000\" min=\"0\" name=\"balance\" placeholder=\"25000\" required=\"\" step=\"100\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"contribution\"\u003eAnnual contribution \u003csmall\u003espread monthly\u003c/small\u003e\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cspan class=\"unit left\"\u003e$\u003c/span\u003e\u003cinput class=\"money\" id=\"contribution\" inputmode=\"decimal\" max=\"10000000\" min=\"0\" name=\"contribution\" placeholder=\"6000\" required=\"\" step=\"100\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"return\"\u003eExpected annual return\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cinput id=\"return\" inputmode=\"decimal\" max=\"50\" min=\"-50\" name=\"return\" placeholder=\"7\" required=\"\" step=\"0.1\" type=\"number\"/\u003e\u003cspan class=\"unit right\"\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"years\"\u003eTime invested\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cinput id=\"years\" inputmode=\"numeric\" max=\"70\" min=\"1\" name=\"years\" placeholder=\"30\" required=\"\" step=\"1\" type=\"number\"/\u003e\u003cspan class=\"unit right\"\u003eyears\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"fee-pair\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel class=\"fee-a\" for=\"feeA\"\u003eFee A\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cinput id=\"feeA\" inputmode=\"decimal\" max=\"5\" min=\"0\" name=\"feeA\" placeholder=\"0.05\" required=\"\" step=\"0.01\" type=\"number\"/\u003e\u003cspan class=\"unit right\"\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel class=\"fee-b\" for=\"feeB\"\u003eFee B\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\u003cinput id=\"feeB\" inputmode=\"decimal\" max=\"5\" min=\"0\" name=\"feeB\" placeholder=\"1.00\" required=\"\" step=\"0.01\" type=\"number\"/\u003e\u003cspan class=\"unit right\"\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cp aria-live=\"polite\" class=\"error\" id=\"error\" role=\"alert\"\u003e\u003c/p\u003e\n\u003cbutton class=\"primary\" type=\"submit\"\u003eCompare fees\u003c/button\u003e\n\u003c/form\u003e\n\u003csection aria-live=\"polite\" class=\"results\" hidden=\"\" id=\"results\"\u003e\n\u003cdiv class=\"lead-result\"\u003e\n\u003cdiv\u003e\n\u003cp class=\"lead-label\"\u003eExtra ending value with the lower fee\u003c/p\u003e\n\u003cp class=\"lead-value\" id=\"difference\"\u003e$0\u003c/p\u003e\n\u003cp class=\"lead-copy\" id=\"leadCopy\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"rate-verdict\"\u003e\n\u003cstrong id=\"feeVerdict\"\u003eFee comparison\u003c/strong\u003e\n\u003cspan id=\"feeGap\"\u003e\u003c/span\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-label=\"Comparison summary\" class=\"metric-grid\"\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eNo-fee projection\u003c/span\u003e\u003cstrong id=\"noFeeValue\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric a\"\u003e\u003cspan id=\"aLabel\"\u003eWith Fee A\u003c/span\u003e\u003cstrong id=\"aValue\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric b\"\u003e\u003cspan id=\"bLabel\"\u003eWith Fee B\u003c/span\u003e\u003cstrong id=\"bValue\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eTotal contributed\u003c/span\u003e\u003cstrong id=\"contributed\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric a\"\u003e\u003cspan id=\"aCostLabel\"\u003eFee A drag\u003c/span\u003e\u003cstrong id=\"aCost\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric b\"\u003e\u003cspan id=\"bCostLabel\"\u003eFee B drag\u003c/span\u003e\u003cstrong id=\"bCost\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"comparison\"\u003e\n\u003cdiv class=\"chart-card\"\u003e\n\u003cp class=\"chart-title\"\u003eProjected ending value\u003c/p\u003e\n\u003cdiv class=\"bar-row\"\u003e\u003cspan class=\"bar-label\"\u003eNo fee\u003c/span\u003e\u003cdiv\u003e\u003cdiv class=\"bar-track\"\u003e\u003cdiv class=\"bar no-fee\" id=\"barNoFee\"\u003e\u003c/div\u003e\u003c/div\u003e\u003cdiv class=\"bar-number\" id=\"barNoFeeText\"\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"bar-row\"\u003e\u003cspan class=\"bar-label\" id=\"barALabel\"\u003eFee A\u003c/span\u003e\u003cdiv\u003e\u003cdiv class=\"bar-track\"\u003e\u003cdiv class=\"bar a\" id=\"barA\"\u003e\u003c/div\u003e\u003c/div\u003e\u003cdiv class=\"bar-number\" id=\"barAText\"\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"bar-row\"\u003e\u003cspan class=\"bar-label\" id=\"barBLabel\"\u003eFee B\u003c/span\u003e\u003cdiv\u003e\u003cdiv class=\"bar-track\"\u003e\u003cdiv class=\"bar b\" id=\"barB\"\u003e\u003c/div\u003e\u003c/div\u003e\u003cdiv class=\"bar-number\" id=\"barBText\"\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"timeline-card\"\u003e\n\u003cp class=\"chart-title\"\u003eHow the gap grows\u003c/p\u003e\n\u003cdiv class=\"timeline\" id=\"timeline\"\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"actions\"\u003e\n\u003cbutton class=\"action-btn email\" id=\"emailBtn\" type=\"button\"\u003eEmail my results\u003c/button\u003e\n\u003cbutton class=\"action-btn\" id=\"copyBtn\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003c/div\u003e\n\u003cdetails id=\"explain\"\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explanation\" id=\"explanation\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003c/section\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"38:T2715,"])</script><script>self.__next_f.push([1,"\n    (function () {\n      \"use strict\";\n      var form = document.getElementById(\"calculator\");\n      var results = document.getElementById(\"results\");\n      var error = document.getElementById(\"error\");\n      var lastSummary = \"\";\n      var toastTimer;\n\n      function money(value) {\n        return new Intl.NumberFormat(\"en-US\", {\n          style: \"currency\", currency: \"USD\", maximumFractionDigits: 0\n        }).format(value);\n      }\n      function percent(value) {\n        return Number(value).toLocaleString(\"en-US\", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + \"%\";\n      }\n      function getNumber(id) {\n        var value = document.getElementById(id).value.trim();\n        return value === \"\" ? NaN : Number(value);\n      }\n      function project(balance, annualContribution, annualReturnPct, feePct, months) {\n        var netAnnual = (annualReturnPct - feePct) / 100;\n        var monthlyRate = Math.pow(1 + netAnnual, 1 / 12) - 1;\n        var value = balance;\n        var monthlyContribution = annualContribution / 12;\n        for (var i = 0; i \u003c months; i += 1) {\n          value = value * (1 + monthlyRate) + monthlyContribution;\n        }\n        return value;\n      }\n      function showToast(message) {\n        var toast = document.getElementById(\"toast\");\n        toast.textContent = message;\n        toast.classList.add(\"show\");\n        clearTimeout(toastTimer);\n        toastTimer = setTimeout(function () { toast.classList.remove(\"show\"); }, 2200);\n      }\n      function validate(v) {\n        if (Object.keys(v).some(function (key) { return !Number.isFinite(v[key]); })) return \"Enter a number in every field.\";\n        if (v.balance \u003c 0 || v.balance \u003e 100000000) return \"Starting balance must be between $0 and $100 million.\";\n        if (v.contribution \u003c 0 || v.contribution \u003e 10000000) return \"Annual contribution must be between $0 and $10 million.\";\n        if (v.balance === 0 \u0026\u0026 v.contribution === 0) return \"Enter a starting balance, an annual contribution, or both.\";\n        if (v.returnRate \u003c -50 || v.returnRate \u003e 50) return \"Expected return must be between -50% and 50%.\";\n        if (!Number.isInteger(v.years) || v.years \u003c 1 || v.years \u003e 70) return \"Time invested must be a whole number from 1 to 70 years.\";\n        if (v.feeA \u003c 0 || v.feeA \u003e 5 || v.feeB \u003c 0 || v.feeB \u003e 5) return \"Each expense ratio must be between 0% and 5%.\";\n        if (v.returnRate - Math.max(v.feeA, v.feeB) \u003c= -100) return \"The fee-adjusted return must stay above -100%.\";\n        return \"\";\n      }\n      function setText(id, value) { document.getElementById(id).textContent = value; }\n\n      function calculate(event) {\n        if (event) event.preventDefault();\n        var v = {\n          balance: getNumber(\"balance\"), contribution: getNumber(\"contribution\"),\n          returnRate: getNumber(\"return\"), years: getNumber(\"years\"),\n          feeA: getNumber(\"feeA\"), feeB: getNumber(\"feeB\")\n        };\n        var message = validate(v);\n        error.textContent = message;\n        if (message) { results.hidden = true; return; }\n\n        var months = v.years * 12;\n        var noFee = project(v.balance, v.contribution, v.returnRate, 0, months);\n        var valueA = project(v.balance, v.contribution, v.returnRate, v.feeA, months);\n        var valueB = project(v.balance, v.contribution, v.returnRate, v.feeB, months);\n        var costA = noFee - valueA;\n        var costB = noFee - valueB;\n        var lowerIsA = v.feeA \u003c= v.feeB;\n        var lowFee = lowerIsA ? v.feeA : v.feeB;\n        var highFee = lowerIsA ? v.feeB : v.feeA;\n        var lowValue = lowerIsA ? valueA : valueB;\n        var highValue = lowerIsA ? valueB : valueA;\n        var difference = Math.abs(valueA - valueB);\n        var contributed = v.balance + v.contribution * v.years;\n        var sameFee = Math.abs(v.feeA - v.feeB) \u003c 0.0000001;\n\n        setText(\"difference\", money(difference));\n        setText(\"leadCopy\", sameFee\n          ? \"The two expense ratios are the same, so they produce the same projection.\"\n          : \"That is the projected difference after \" + v.years + \" years between \" + percent(lowFee) + \" and \" + percent(highFee) + \".\");\n        setText(\"feeVerdict\", sameFee ? \"Same fee, same result\" : percent(lowFee) + \" keeps more invested\");\n        setText(\"feeGap\", sameFee ? \"Change one fee to compare the impact.\" : \"Fee gap: \" + percent(highFee - lowFee) + \" per year\");\n        setText(\"noFeeValue\", money(noFee));\n        setText(\"aLabel\", \"With Fee A (\" + percent(v.feeA) + \")\");\n        setText(\"bLabel\", \"With Fee B (\" + percent(v.feeB) + \")\");\n        setText(\"aValue\", money(valueA));\n        setText(\"bValue\", money(valueB));\n        setText(\"contributed\", money(contributed));\n        setText(\"aCostLabel\", \"Fee A drag\");\n        setText(\"bCostLabel\", \"Fee B drag\");\n        setText(\"aCost\", money(costA));\n        setText(\"bCost\", money(costB));\n        setText(\"barALabel\", \"Fee A\");\n        setText(\"barBLabel\", \"Fee B\");\n        setText(\"barNoFeeText\", money(noFee));\n        setText(\"barAText\", money(valueA));\n        setText(\"barBText\", money(valueB));\n\n        var maxValue = Math.max(noFee, valueA, valueB, 1);\n        document.getElementById(\"barNoFee\").style.width = Math.max(0, noFee / maxValue * 100) + \"%\";\n        document.getElementById(\"barA\").style.width = Math.max(0, valueA / maxValue * 100) + \"%\";\n        document.getElementById(\"barB\").style.width = Math.max(0, valueB / maxValue * 100) + \"%\";\n\n        var checkpoints = [];\n        [0.25, 0.5, 0.75, 1].forEach(function (fraction) {\n          var year = Math.max(1, Math.round(v.years * fraction));\n          if (checkpoints.indexOf(year) === -1) checkpoints.push(year);\n        });\n        var timeline = document.getElementById(\"timeline\");\n        timeline.innerHTML = \"\";\n        checkpoints.forEach(function (year) {\n          var aAtYear = project(v.balance, v.contribution, v.returnRate, v.feeA, year * 12);\n          var bAtYear = project(v.balance, v.contribution, v.returnRate, v.feeB, year * 12);\n          var item = document.createElement(\"div\");\n          item.className = \"checkpoint\";\n          var label = document.createElement(\"span\"); label.textContent = \"Year \" + year;\n          var amount = document.createElement(\"strong\"); amount.textContent = money(Math.abs(aAtYear - bAtYear));\n          var note = document.createElement(\"small\"); note.textContent = \"difference\";\n          item.appendChild(label); item.appendChild(amount); item.appendChild(note); timeline.appendChild(item);\n        });\n\n        var explainer = document.getElementById(\"explanation\");\n        if (sameFee) {\n          explainer.innerHTML = \"\u003cp\u003eYou entered the same expense ratio for both options, so both end at \u003cstrong\u003e\" + money(valueA) + \"\u003c/strong\u003e. Change one fee to see how even a small annual gap can compound over time.\u003c/p\u003e\u003cp\u003eThe no-fee projection is \u003cstrong\u003e\" + money(noFee) + \"\u003c/strong\u003e. The difference between that number and the fee-adjusted result—\u003cstrong\u003e\" + money(costA) + \"\u003c/strong\u003e—is the estimated fee drag.\u003c/p\u003e\";\n        } else {\n          explainer.innerHTML = \"\u003cp\u003eYou put in \u003cstrong\u003e\" + money(contributed) + \"\u003c/strong\u003e over \" + v.years + \" years, including the starting balance. At the same assumed return, the \u003cstrong\u003e\" + percent(lowFee) + \" fee\u003c/strong\u003e ends at \u003cstrong\u003e\" + money(lowValue) + \"\u003c/strong\u003e, while the \u003cstrong\u003e\" + percent(highFee) + \" fee\u003c/strong\u003e ends at \u003cstrong\u003e\" + money(highValue) + \"\u003c/strong\u003e.\u003c/p\u003e\u003cp\u003eThe lower-fee option leaves an estimated \u003cstrong\u003e\" + money(difference) + \" more\u003c/strong\u003e. That gap is not just the fees themselves: money removed by fees also misses future growth. This is why a small percentage difference can become a much larger dollar difference over a long period.\u003c/p\u003e\u003cp\u003eThe no-fee figure is a reference point, not a realistic promise. It helps isolate fee drag while holding every other assumption equal.\u003c/p\u003e\";\n        }\n\n        lastSummary = [\n          \"Investment Fee Calculator results\",\n          \"Starting balance: \" + money(v.balance),\n          \"Annual contribution: \" + money(v.contribution),\n          \"Expected return before fees: \" + percent(v.returnRate),\n          \"Time invested: \" + v.years + \" years\",\n          \"\",\n          \"No-fee projection: \" + money(noFee),\n          \"Fee A (\" + percent(v.feeA) + \"): \" + money(valueA),\n          \"Fee A drag: \" + money(costA),\n          \"Fee B (\" + percent(v.feeB) + \"): \" + money(valueB),\n          \"Fee B drag: \" + money(costB),\n          \"Difference between fee options: \" + money(difference),\n          \"\",\n          \"Estimate assumes monthly compounding and equal monthly contributions. Informational and educational purposes only; not investment advice.\"\n        ].join(\"\\n\");\n\n        results.hidden = false;\n      }\n\n      form.addEventListener(\"submit\", calculate);\n      document.getElementById(\"emailBtn\").addEventListener(\"click\", function () {\n        var subject = encodeURIComponent(\"My investment fee comparison\");\n        var body = encodeURIComponent(lastSummary);\n        var link = document.createElement(\"a\");\n        link.href = \"mail\"+\"to:?subject=\" + subject + \"\u0026body=\" + body;\n        link.click();\n      });\n      document.getElementById(\"copyBtn\").addEventListener(\"click\", function () {\n        function fallback() {\n          var area = document.createElement(\"textarea\");\n          area.value = lastSummary;\n          area.setAttribute(\"readonly\", \"\");\n          area.style.position = \"fixed\";\n          area.style.opacity = \"0\";\n          document.body.appendChild(area);\n          area.select();\n          try { document.execCommand(\"copy\"); showToast(\"Results copied\"); }\n          catch (e) { showToast(\"Select and copy the results manually\"); }\n          document.body.removeChild(area);\n        }\n        if (navigator.clipboard \u0026\u0026 navigator.clipboard.writeText) {\n          navigator.clipboard.writeText(lastSummary).then(function () { showToast(\"Results copied\"); }).catch(fallback);\n        } else { fallback(); }\n      });\n\n    }());\n  "])</script><script>self.__next_f.push([1,"39:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}3a:T2318,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#0B1320;--muted:#5F636A;--paper:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--line:#D9D5CC;--line-strong:#A39A83;--blue:#0D7A6E;--blue-strong:#0A665C;--green:#147C36;--green-soft:#E1F4E6;--orange:#C44820;--orange-ink:#171009;--orange-soft:#FBEADD;--red:#BD343B;--focus:rgba(13,122,110,.35);--shadow:0 22px 60px rgba(11, 19, 32,.12);--grid:rgba(20,22,28,.10) }\n[data-theme=\"dark\"] .mdp { --ink:#f3f6f7;--muted:#aeb8c0;--paper:#0b1320;--surface:#121821;--surface-2:#1a222c;--line:#2c3742;--line-strong:#46525d;--blue:#2ec4b6;--blue-strong:#2ec4b6;--green:#39ff14;--green-soft:rgba(57, 255, 20, .09);--orange:#ff5d2a;--orange-ink:#0b1320;--orange-soft:rgba(255, 93, 42, .12);--red:#ff7379;--focus:#2ec4b6;--shadow:0 22px 65px rgba(0, 0, 0, .38);--grid:rgba(243, 246, 247, .08) }\n  .mdp summary { -webkit-tap-highlight-color: transparent; }\n  .mdp .home-link { display: block; width: min(1180px, 100%); margin: 0 auto; padding: 10px clamp(16px, 3.5vw, 42px); color: var(--blue); font-size: .82rem; font-weight: 600; text-decoration: none; }\n  .mdp .home-link:hover { color: var(--blue-strong); text-decoration: underline; text-underline-offset: 3px; }\n  .mdp .home-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }\n  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }\n  .mdp input:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 38%, transparent); outline-offset: 3px; }\n  .mdp h1 span { color: var(--green); }\n  .mdp .workbench { display: grid; grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); margin-top: 34px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }\n  .mdp .controls { padding: clamp(22px, 3vw, 34px); border-right: 1px solid var(--line); background: var(--surface); }\n  .mdp .controls h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }\n  .mdp .results h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }\n  .mdp .section-note { margin: 7px 0 22px; color: var(--muted); font-size: .9rem; }\n  .mdp .field { margin-top: 16px; }\n  .mdp .field:first-of-type { margin-top: 0; }\n  .mdp label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: .88rem; font-weight: 600; }\n  .mdp label small { color: var(--muted); font-size: .76rem; font-weight: 500; }\n  .mdp .input-wrap { position: relative; }\n  .mdp .unit { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-family: \"IBM Plex Mono\", monospace; font-size: .88rem; }\n  .mdp .unit.left { left: 14px; }\n  .mdp .unit.right { right: 14px; }\n  .mdp input.money { padding-left: 31px; }\n  .mdp input::placeholder { color: var(--muted); opacity: .72; }\n  .mdp input:hover { border-color: var(--blue); }\n  .mdp input:focus { border-color: var(--focus); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent); }\n  .mdp .fee-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }\n  .mdp .fee-pair .field { margin: 0; }\n  .mdp .fee-a { color: var(--blue); }\n  .mdp .fee-b { color: var(--orange); }\n  .mdp .error { min-height: 1.3em; margin: 14px 0 0; color: var(--red); font-size: .84rem; font-weight: 600; }\n  .mdp .primary { width: 100%; min-height: 50px; margin-top: 8px; border: 0; border-radius: 5px; padding: 12px 18px; background: var(--green); color: #081008; font-weight: 700; cursor: pointer; }\n  .mdp .primary:hover { filter: brightness(.92); }\n  .mdp .results { min-width: 0; padding: clamp(22px, 3.5vw, 40px); background: var(--surface); }\n  .mdp .results[hidden] { display: none; }\n  .mdp .lead-result { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(180px, .75fr); gap: 22px; align-items: end; padding-bottom: 26px; border-bottom: 1px solid var(--line); }\n  .mdp .lead-label { margin: 0 0 8px; color: var(--muted); font-size: .84rem; font-weight: 600; }\n  .mdp .lead-value { margin: 0; color: var(--orange); font-family: \"IBM Plex Mono\", monospace; font-size: clamp(2rem, 5vw, 4rem); line-height: 1; letter-spacing: -.055em; font-weight: 600; overflow-wrap: anywhere; }\n  .mdp .lead-copy { margin: 11px 0 0; color: var(--muted); max-width: 48ch; font-size: .94rem; }\n  .mdp .rate-verdict { padding: 16px; background: var(--orange-soft); border-top: 3px solid var(--orange); }\n  .mdp .rate-verdict strong { display: block; margin-bottom: 3px; font-size: 1rem; }\n  .mdp .rate-verdict span { color: var(--muted); font-size: .86rem; }\n  .mdp .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 26px 0; background: var(--line); border: 1px solid var(--line); }\n  .mdp .metric { min-width: 0; padding: 18px; background: var(--surface); }\n  .mdp .metric span { display: block; color: var(--muted); font-size: .78rem; line-height: 1.3; }\n  .mdp .metric strong { display: block; margin-top: 7px; font-family: \"IBM Plex Mono\", monospace; font-size: clamp(1.15rem, 2.4vw, 1.65rem); letter-spacing: -.04em; overflow-wrap: anywhere; }\n  .mdp .metric.a strong { color: var(--blue); }\n  .mdp .metric.b strong { color: var(--orange); }\n  .mdp .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }\n  .mdp .chart-card { min-width: 0; }\n  .mdp .timeline-card { min-width: 0; }\n  .mdp .chart-title { margin: 0 0 13px; font-size: .9rem; font-weight: 600; }\n  .mdp .bar-row { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; align-items: center; margin: 12px 0; }\n  .mdp .bar-label { color: var(--muted); font-size: .78rem; }\n  .mdp .bar-track { height: 28px; background: var(--surface-2); overflow: hidden; position: relative; }\n  .mdp .bar { height: 100%; min-width: 3px; transition: width .35s ease; }\n  .mdp .bar.no-fee { background: var(--green); }\n  .mdp .bar.a { background: var(--blue); }\n  .mdp .bar.b { background: var(--orange); }\n  .mdp .bar-number { margin-top: 3px; color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-size: .72rem; }\n  .mdp .timeline { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }\n  .mdp .checkpoint { padding: 12px; background: var(--surface-2); }\n  .mdp .checkpoint span { display: block; color: var(--muted); font-size: .74rem; }\n  .mdp .checkpoint strong { display: block; margin-top: 4px; font-family: \"IBM Plex Mono\", monospace; font-size: .92rem; }\n  .mdp .checkpoint small { display: block; margin-top: 2px; color: var(--orange); font-size: .72rem; }\n  .mdp .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }\n  .mdp .action-btn { min-height: 44px; border: 1px solid var(--line-strong); border-radius: 5px; padding: 10px 15px; background: var(--surface-2); color: var(--ink); font-weight: 600; cursor: pointer; }\n  .mdp .action-btn:hover { border-color: var(--blue); }\n  .mdp .action-btn.email { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }\n  .mdp .action-btn.email:hover { filter: brightness(.94); }\n  .mdp details { margin-top: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 0; }\n  .mdp summary { padding: 14px 0; cursor: pointer; font-weight: 700; }\n  .mdp .explanation { padding: 0 0 17px; color: var(--muted); }\n  .mdp .explanation p { margin: 0 0 11px; }\n  .mdp .explanation p:last-child { margin-bottom: 0; }\n  .mdp .explanation strong { color: var(--ink); }\n  .mdp .toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 50; transform: translate(-50%, 18px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 4px; padding: 10px 14px; font-size: .85rem; font-weight: 600; transition: opacity .2s ease, transform .2s ease; }\n  .mdp .toast.show { opacity: 1; transform: translate(-50%, 0); }\n@media (max-width: 820px) {\n  .mdp .workbench { grid-template-columns: 1fr; }\n  .mdp .controls { border-right: 0; border-bottom: 1px solid var(--line); }\n  .mdp .comparison { grid-template-columns: 1fr; }\n}\n@media (max-width: 560px) {\n  .mdp .workbench { margin-top: 22px; border-left: 0; border-right: 0; box-shadow: none; }\n  .mdp .controls { padding-left: 0; padding-right: 0; }\n  .mdp .results { padding-left: 0; padding-right: 0; }\n  .mdp .controls { padding-bottom: 25px; }\n  .mdp .results { padding-top: 25px; }\n  .mdp .lead-result { grid-template-columns: 1fr; }\n  .mdp .metric-grid { grid-template-columns: 1fr; }\n  .mdp .fee-pair { grid-template-columns: 1fr; }\n  .mdp .timeline { grid-template-columns: 1fr 1fr; }\n  .mdp .actions { display: grid; grid-template-columns: 1fr; }\n  .mdp .action-btn { width: 100%; }\n}\n  [data-theme=\"light\"] .mdp .primary { color: #FFFFFF; }"])</script><script>self.__next_f.push([1,"27:[\"$\",\"$L36\",null,{\"page\":{\"url\":\"/money/investment-fee-calculator/\",\"title\":\"Investment Fee Calculator | Honed Money\",\"description\":\"What fees really cost you. Free investment fee calculator from Honed Money — plain-English results, no signup needed.\",\"og\":{},\"twitter\":{},\"canonical\":\"https://honedsignal.com/money/investment-fee-calculator/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca class=\\\"home-link\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/investing.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003eSee what fees take from your \u003cspan\u003efuture.\u003c/span\u003e\u003c/h1\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Compare two expense ratios and see the dollar cost of each over time—including the growth those fees could have earned.\"},{\"type\":\"raw\",\"html\":\"$37\"},{\"type\":\"heading\",\"level\":2,\"html\":\"How this estimate works\"},{\"type\":\"para\",\"html\":\"The calculator treats the expense ratio as a reduction in the annual return, then compounds monthly. Annual contributions are split into 12 equal deposits made at the end of each month. “Fee drag” is the difference between the no-fee projection and each fee-adjusted projection; it includes both estimated fees and the growth those dollars no longer earn.\"},{\"type\":\"heading\",\"level\":2,\"html\":\"What is not included\"},{\"type\":\"list\",\"ordered\":false,\"items\":[\"Taxes, trading costs, loads, or advisory fees\",\"Changing returns, contributions, or expense ratios\",\"Inflation or market volatility\"]},{\"type\":\"para\",\"html\":\"For informational and educational purposes only. This estimate does not constitute investment advice, a recommendation, or an offer to buy or sell any security. Actual returns and costs will vary, and past performance is not indicative of future results.\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-live=\\\"polite\\\" class=\\\"toast\\\" id=\\\"toast\\\" role=\\\"status\\\"\u003e\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Last reviewed: October 2026.\"},{\"type\":\"heading\",\"level\":3,\"html\":\"What's next?\"},{\"type\":\"list\",\"ordered\":false,\"items\":[\"\u003ca href=\\\"/money/investing/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Investing calculators\u003c/a\u003e\",\"\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\"]},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/money/images/investing.webp\"],\"scripts\":[\"$38\",\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Investment Fee Calculator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/investment-fee-calculator/\\\",\\\"description\\\":\\\"What fees really cost you. Free investment fee calculator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\",\"printCss\":\"$39\",\"printCssDropped\":2,\"pageCss\":\"$3a\",\"pageCssDropped\":57,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\",\"/money/recent-tools.js\",\"/money/share-result.js\"],\"sharedOrder\":[\"recentTools\",\"shareResult\"],\"recentTools\":true,\"inputHints\":false,\"shareResult\":true,\"fuzzy\":false,\"searchAutocomplete\":false,\"homeAutocomplete\":false}}]\n"])</script><script>self.__next_f.push([1,"3b:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n3c:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n2b:[\"$\",\"$L3b\",\"4\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"How this estimate works\"}}]}]\n2c:[\"$\",\"$L29\",\"5\",{\"children\":\"The calculator treats the expense ratio as a reduction in the annual return, then compounds monthly. Annual contributions are split into 12 equal deposits made at the end of each month. “Fee drag” is the difference between the no-fee projection and each fee-adjusted projection; it includes both estimated fees and the growth those dollars no longer earn.\"}]\n2d:[\"$\",\"$L3b\",\"6\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"What is not included\"}}]}]\n2e:[\"$\",\"div\",\"7\",{\"className\":\"hs-list\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cul\u003e\u003cli\u003eTaxes, trading costs, loads, or advisory fees\u003c/li\u003e\u003cli\u003eChanging returns, contributions, or expense ratios\u003c/li\u003e\u003cli\u003eInflation or market volatility\u003c/li\u003e\u003c/ul\u003e\"}}]\n2f:[\"$\",\"$L29\",\"8\",{\"children\":\"For informational and educational purposes only. This estimate does not constitute investment advice, a recommendation, or an offer to buy or sell any security. Actual returns and costs will vary, and past performance is not indicative of future results.\"}]\n30:[\"$\",\"div\",\"9\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-live=\\\"polite\\\" class=\\\"toast\\\" id=\\\"toast\\\" role=\\\"status\\\"\u003e\u003c/div\u003e\"}}]\n31:[\"$\",\"$L29\",\"10\",{\"children\":\"Last reviewed: October 2026.\"}]\n32:[\"$\",\"$L3b\",\"11\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"What's next?\"}}]}]\n33:[\"$\",\"div\",\"12\",{\"className\":\"hs-list\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cul\u003e\u003cli\u003e\u003ca href=\\\"/money/investing/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Investing calculators\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\u003c/li\u003e\u003c/ul\u003e\"}}]\n34:[\"$\",\"div\",\"13\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n35:[\"$\",\"$L3c\",null,{}]\n"])</script><script>self.__next_f.push([1,"1b:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"1f:[[\"$\",\"title\",\"0\",{\"children\":\"Investment Fee Calculator | Honed Money\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"What fees really cost you. Free investment fee calculator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/investment-fee-calculator/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Investment Fee Calculator | Honed Money\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"What fees really cost you. Free investment fee calculator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"Investment Fee Calculator | Honed Money\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"What fees really cost you. Free investment fee calculator from Honed Money — plain-English results, no signup needed.\"}]]\n23:null\n"])</script></body></html>

@@ -1,830 +1,217 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#0b1320" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <title>Out-of-Pocket Health Cost Estimator | Honed Money</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
-
-    :root {
-      color-scheme: light dark;
-      --bg: #10151d;
-      --surface: #19212c;
-      --surface-2: #252f3b;
-      --ink: #f5f5f5;
-      --muted: #b5bfcb;
-      --line: #3a4655;
-      --orange: #ff5d2a;
-      --orange-hover: #ffad4a;
-      --orange-ink: #161009;
-      --blue: #7eaddc;
-      --green: #51e735;
-      --green-soft: #1d3323;
-      --error: #ff858c;
-      --error-soft: #3a2025;
-      --focus: #87b9e9;
-      --shadow: 0 20px 55px rgba(0, 0, 0, .28);
-    }
-
-    html[data-theme="dark"] {
-        --bg: #0b1320;
-        --surface: #141922;
-        --surface-2: #1d2530;
-        --ink: #f5f5f5;
-        --muted: #adb7c4;
-        --line: #323d4c;
-        --orange: #ff5d2a;
-        --orange-hover: #ffab46;
-        --orange-ink: #161009;
-        --blue: #7eaddc;
-        --green: #39ff14;
-        --green-soft: #172a1b;
-        --error: #ff8188;
-        --error-soft: #351d22;
-        --focus: #87b9e9;
-        --shadow: 0 20px 55px rgba(0, 0, 0, .32);
-      }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-width: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-      line-height: 1.5;
-    }
-    button, input { font: inherit; }
-    a { color: inherit; }
-    .page {
-      width: min(1080px, calc(100% - 40px));
-      margin: 0 auto;
-      padding: max(20px, env(safe-area-inset-top)) 0 max(64px, env(safe-area-inset-bottom));
-    }
-    .back-link {
-      display: inline-block;
-      padding: 5px 0;
-      color: var(--muted);
-      font-size: .9rem;
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .back-link:hover { color: var(--orange); }
-    .back-link:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
-      outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent);
-      outline-offset: 3px;
-    }
-    header {
-      padding: 44px 0 28px;
-      max-width: 760px;
-    }
-    .section-mark {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 0 0 14px;
-      color: var(--orange);
-      font-size: .82rem;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-    .section-mark::before {
-      content: "";
-      width: 34px;
-      height: 3px;
-      background: var(--orange);
-    }
-    h1 {
-      margin: 0;
-      max-width: 720px;
-      font-size: clamp(2.35rem, 7vw, 4.85rem);
-      line-height: .98;
-      letter-spacing: -.055em;
-      font-weight: 700;
-    }
-    .lede {
-      max-width: 650px;
-      margin: 22px 0 0;
-      color: var(--muted);
-      font-size: clamp(1rem, 2vw, 1.15rem);
-      line-height: 1.65;
-    }
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.04fr) minmax(330px, .96fr);
-      gap: 22px;
-      align-items: start;
-    }
-    .panel {
-      min-width: 0;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow);
-    }
-    .form-panel { padding: 30px; }
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 20px;
-      align-items: baseline;
-      margin-bottom: 25px;
-    }
-    h2 {
-      margin: 0;
-      font-size: 1.2rem;
-      letter-spacing: -.02em;
-    }
-    .step {
-      color: var(--muted);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: .76rem;
-      white-space: nowrap;
-    }
-    .field-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px 16px;
-    }
-    .field { min-width: 0; }
-    .field.full { grid-column: 1 / -1; }
-    label {
-      display: block;
-      margin-bottom: 7px;
-      font-size: .9rem;
-      font-weight: 650;
-    }
-    .input-wrap { position: relative; }
-    .prefix, .suffix {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      font-family: "IBM Plex Mono", monospace;
-      font-weight: 600;
-      pointer-events: none;
-    }
-    .prefix { left: 14px; }
-    .suffix { right: 14px; }
-    input {
-      width: 100%;
-      height: 50px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 1rem;
-      font-weight: 500;
-      padding: 0 14px;
-      appearance: textfield;
-      transition: border-color .15s ease, box-shadow .15s ease;
-    }
-    input.with-prefix { padding-left: 31px; }
-    input.with-suffix { padding-right: 37px; }
-    input::placeholder { color: var(--muted); opacity: .66; font-family: "IBM Plex Sans", sans-serif; font-weight: 400; }
-    input:hover { border-color: color-mix(in srgb, var(--line) 60%, var(--ink)); }
-    input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent); outline: none; }
-    input[aria-invalid="true"] { border-color: var(--error); }
-    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .hint {
-      display: block;
-      margin-top: 7px;
-      color: var(--muted);
-      font-size: .76rem;
-      line-height: 1.4;
-    }
-    .form-note {
-      margin: 22px 0 0;
-      padding: 14px 15px;
-      border-left: 3px solid var(--blue);
-      background: color-mix(in srgb, var(--blue) 9%, var(--surface));
-      color: var(--muted);
-      font-size: .84rem;
-    }
-    .primary {
-      width: 100%;
-      min-height: 52px;
-      margin-top: 22px;
-      border: 0;
-      border-radius: 6px;
-      background: #FF5D2A;
-      color: var(--orange-ink);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .primary:hover { background: var(--orange-hover); }
-    .error-box {
-      display: none;
-      margin-top: 14px;
-      padding: 12px 14px;
-      background: var(--error-soft);
-      color: var(--error);
-      font-size: .86rem;
-      font-weight: 600;
-    }
-    .error-box.show { display: block; }
-    .result-panel {
-      min-height: 420px;
-      overflow: hidden;
-    }
-    .empty-state {
-      min-height: 420px;
-      display: grid;
-      place-items: center;
-      padding: 44px;
-      text-align: center;
-    }
-    .empty-figure {
-      width: 140px;
-      height: 140px;
-      margin: 0 auto 24px;
-      position: relative;
-      border-radius: 50%;
-      border: 18px solid var(--surface-2);
-      border-top-color: var(--orange);
-      transform: rotate(24deg);
-    }
-    .empty-figure::after {
-      content: "$";
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      transform: rotate(-24deg);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 2.5rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .empty-state h2 { font-size: 1.35rem; }
-    .empty-state p { margin: 8px auto 0; max-width: 320px; color: var(--muted); font-size: .92rem; }
-    .results { display: none; }
-    .results.show { display: block; }
-    .result-hero {
-      padding: 30px;
-      background: var(--green-soft);
-      border-bottom: 1px solid var(--line);
-    }
-    .result-label { margin: 0 0 5px; color: var(--muted); font-size: .85rem; font-weight: 600; }
-    .result-number {
-      margin: 0;
-      color: var(--green);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: clamp(2.45rem, 7vw, 4.2rem);
-      line-height: 1;
-      letter-spacing: -.06em;
-      overflow-wrap: anywhere;
-    }
-    .result-sub { margin: 11px 0 0; color: var(--muted); font-size: .83rem; }
-    .breakdown { padding: 26px 30px 8px; }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      gap: 18px;
-      padding: 13px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: .9rem;
-    }
-    .row span:first-child { color: var(--muted); }
-    .row strong { font-family: "IBM Plex Mono", monospace; text-align: right; }
-    .cap-note {
-      display: none;
-      margin: 18px 30px 0;
-      padding: 13px 14px;
-      background: color-mix(in srgb, var(--green) 10%, var(--surface));
-      color: var(--ink);
-      font-size: .84rem;
-    }
-    .cap-note.show { display: block; }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      padding: 22px 30px 24px;
-    }
-    .action {
-      min-height: 46px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--surface);
-      color: var(--ink);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .action:hover { background: var(--surface-2); }
-    .action.email { border-color: var(--orange); background: #FF5D2A; color: var(--orange-ink); }
-    .action.email:hover { background: var(--orange-hover); }
-    .copy-status {
-      grid-column: 1 / -1;
-      min-height: 19px;
-      color: var(--green);
-      text-align: center;
-      font-size: .78rem;
-      font-weight: 600;
-    }
-    details {
-      margin: 0 30px 30px;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-    }
-    summary {
-      padding: 17px 0;
-      cursor: pointer;
-      font-weight: 700;
-      list-style: none;
-    }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono", monospace; font-size: 1.25rem; }
-    details[open] summary::after { content: "−"; }
-    .explanation { padding: 0 0 18px; color: var(--muted); font-size: .9rem; }
-    .explanation p { margin: 0 0 12px; }
-    .explanation ul { margin: 0; padding-left: 20px; }
-    .explanation li + li { margin-top: 9px; }
-    footer {
-      max-width: 760px;
-      margin-top: 28px;
-      color: var(--muted);
-      font-size: .78rem;
-      line-height: 1.6;
-    }
-
-    @media (max-width: 800px) {
-      .page { width: min(100% - 28px, 620px); }
-      header { padding-top: 34px; }
-      .layout { grid-template-columns: 1fr; }
-      .result-panel { min-height: 0; }
-      .empty-state { min-height: 300px; }
-    }
-    @media (max-width: 500px) {
-      .page { width: min(100% - 22px, 500px); padding-top: 14px; }
-      header { padding: 28px 2px 22px; }
-      h1 { font-size: clamp(2.2rem, 12vw, 3.35rem); }
-      .form-panel { padding: 22px 18px; }
-      .field-grid { grid-template-columns: 1fr; gap: 17px; }
-      .field.full { grid-column: auto; }
-      .result-hero { padding: 24px 20px; }
-      .breakdown { padding: 20px 20px 4px; }
-      .row { gap: 10px; font-size: .85rem; }
-      .cap-note { margin: 16px 20px 0; }
-      .actions { grid-template-columns: 1fr; padding: 20px; }
-      .copy-status { grid-column: auto; }
-      details { margin: 0 20px 24px; }
-      .empty-state { padding: 34px 22px; }
-      .empty-figure { width: 110px; height: 110px; border-width: 14px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      * { transition: none !important; }
-    }
-    @media print {
-      .back-link, .form-panel, .actions { display: none !important; }
-      .page { width: 100%; padding: 0; }
-      header { padding-top: 0; }
-      .layout { display: block; }
-      .result-panel { box-shadow: none; }
-      details { display: block; }
-      details > * { display: block; }
-    }
-  </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="What you&#x27;ll actually owe. Free out-of-pocket health cost estimator from Honed Money — plain-English results, no signup needed." />
-<link rel="canonical" href="https://honedsignal.com/money/out-of-pocket-health-cost-estimator/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>Out-of-Pocket Health Cost Estimator | Honed Money</title><meta name="description" content="What you&#x27;ll actually owe. Free out-of-pocket health cost estimator from Honed Money — plain-English results, no signup needed."/><link rel="canonical" href="https://honedsignal.com/money/out-of-pocket-health-cost-estimator/"/><meta property="og:title" content="Out-of-Pocket Health Cost Estimator | Honed Money"/><meta property="og:description" content="What you&#x27;ll actually owe. Free out-of-pocket health cost estimator from Honed Money — plain-English results, no signup needed."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Out-of-Pocket Health Cost Estimator | Honed Money"/><meta name="twitter:description" content="What you&#x27;ll actually owe. Free out-of-pocket health cost estimator from Honed Money — plain-English results, no signup needed."/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication",
 "name":"Out-of-Pocket Health Cost Estimator","applicationCategory":"FinanceApplication","operatingSystem":"Any",
 "url":"https://honedsignal.com/money/out-of-pocket-health-cost-estimator/","description":"What you'll actually owe. Free out-of-pocket health cost estimator from Honed Money — plain-English results, no signup needed.",
-"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-</script>
-<!-- honed-seo-end -->
-  <link rel="stylesheet" href="/money/print.css" media="print">
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-3f">
-/* Theme kit (tranche 3F): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --bg: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-2: #EFEDE8;
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --line: #D9D5CC;
-  --orange: #C44820;
-  --orange-hover: #9E3A1A;
-  --orange-ink: #171009;
-  --blue: #0D7A6E;
-  --green: #147C36;
-  --green-soft: #E1F4E6;
-  --error: #BD343B;
-  --error-soft: #F3DADD;
-  --focus: #0A665C;
-  --shadow: 0 20px 55px rgba(11, 19, 32, .12);
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>@media print {
+.mdp * { background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important; }
+.mdp { background: #fff !important;
+    color: #000 !important; }
+.mdp { font-size: 12pt;
+    line-height: 1.45; }
+.mdp /* Chrome/Safari link URLs are noise on paper. */
+  a { color: #000 !important; text-decoration: none !important; }
+.mdp a[href^="http"]:after { content: ""; }
+.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */
+  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type="submit"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }
+.mdp /* Keep form state readable: show inputs as plain values. */
+  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;
+    color: #000 !important; }
+.mdp /* Avoid splitting result blocks across pages. */
+  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }
+.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }
+.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }
 }
-html[data-theme="light"] .hs-next { background: #FFFFFF; border-color: #D9D5CC; }
-html[data-theme="light"] .hs-next h3 { color: #9E3A1A; }
-html[data-theme="light"] .hs-next a { color: #0B1320; }
-html[data-theme="light"] .hs-next a:hover { color: #C44820; }
-html[data-theme="light"] .hs-next a span.arr { color: #C44820; }
-html[data-theme="light"] .hs-reviewed { color: #5F636A !important; }
-html[data-theme="light"] .hs-legal { color: #5F636A !important; border-top-color: #D9D5CC !important; }
-html[data-theme="light"] .hs-legal a { color: #0D7A6E !important; }
 @media print {
-  html[data-theme="dark"] {
-    --bg: #FAF8F4 !important;
-    --surface: #FFFFFF !important;
-    --surface-2: #EFEDE8 !important;
-    --ink: #0B1320 !important;
-    --muted: #5F636A !important;
-    --line: #D9D5CC !important;
-    --orange: #C44820 !important;
-    --orange-hover: #9E3A1A !important;
-    --orange-ink: #171009 !important;
-    --blue: #0D7A6E !important;
-    --green: #147C36 !important;
-    --green-soft: #E1F4E6 !important;
-    --error: #BD343B !important;
-    --error-soft: #F3DADD !important;
-    --focus: #0A665C !important;
-    --shadow: 0 20px 55px rgba(11, 19, 32, .12) !important;
-  }
+.mdp .back-link, .mdp .form-panel, .mdp .actions { display: none !important; }
+.mdp { width: 100%; padding: 0; }
+.mdp header { padding-top: 0; }
+.mdp .layout { display: block; }
+.mdp .result-panel { box-shadow: none; }
+.mdp details { display: block; }
+.mdp details > * { display: block; }
+}</style><style>[data-theme="light"] .mdp { --bg:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--orange:#C44820;--orange-hover:#9E3A1A;--orange-ink:#171009;--blue:#0D7A6E;--green:#147C36;--green-soft:#E1F4E6;--error:#BD343B;--error-soft:#F3DADD;--focus:#0A665C;--shadow:0 20px 55px rgba(11, 19, 32, .12) }
+[data-theme="dark"] .mdp { --bg:#0b1320;--surface:#141922;--surface-2:#1d2530;--ink:#f5f5f5;--muted:#adb7c4;--line:#323d4c;--orange:#ff5d2a;--orange-hover:#ffab46;--orange-ink:#161009;--blue:#7eaddc;--green:#39ff14;--green-soft:#172a1b;--error:#ff8188;--error-soft:#351d22;--focus:#87b9e9;--shadow:0 20px 55px rgba(0, 0, 0, .32) }
+  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 3px; }
+  .mdp input:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 3px; }
+  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 3px; }
+  .mdp .layout { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(330px, .96fr); gap: 22px; align-items: start; }
+  .mdp .panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .mdp .form-panel { padding: 30px; }
+  .mdp .panel-head { display: flex; justify-content: space-between; gap: 20px; align-items: baseline; margin-bottom: 25px; }
+  .mdp h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }
+  .mdp .step { color: var(--muted); font-family: "IBM Plex Mono", monospace; font-size: .76rem; white-space: nowrap; }
+  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; }
+  .mdp .field { min-width: 0; }
+  .mdp .field.full { grid-column: 1 / -1; }
+  .mdp label { display: block; margin-bottom: 7px; font-size: .9rem; font-weight: 650; }
+  .mdp .input-wrap { position: relative; }
+  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: "IBM Plex Mono", monospace; font-weight: 600; pointer-events: none; }
+  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: "IBM Plex Mono", monospace; font-weight: 600; pointer-events: none; }
+  .mdp .prefix { left: 14px; }
+  .mdp .suffix { right: 14px; }
+  .mdp input.with-prefix { padding-left: 31px; }
+  .mdp input.with-suffix { padding-right: 37px; }
+  .mdp input::placeholder { color: var(--muted); opacity: .66; font-family: "IBM Plex Sans", sans-serif; font-weight: 400; }
+  .mdp input:hover { border-color: color-mix(in srgb, var(--line) 60%, var(--ink)); }
+  .mdp input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent); outline: none; }
+  .mdp input[aria-invalid="true"] { border-color: var(--error); }
+  .mdp input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .mdp input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .mdp .hint { display: block; margin-top: 7px; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+  .mdp .form-note { margin: 22px 0 0; padding: 14px 15px; border-left: 3px solid var(--blue); background: color-mix(in srgb, var(--blue) 9%, var(--surface)); color: var(--muted); font-size: .84rem; }
+  .mdp .primary { width: 100%; min-height: 52px; margin-top: 22px; border: 0; border-radius: 6px; background: #FF5D2A; color: var(--orange-ink); font-weight: 700; cursor: pointer; }
+  .mdp .primary:hover { background: var(--orange-hover); }
+  .mdp .error-box { display: none; margin-top: 14px; padding: 12px 14px; background: var(--error-soft); color: var(--error); font-size: .86rem; font-weight: 600; }
+  .mdp .error-box.show { display: block; }
+  .mdp .result-panel { min-height: 420px; overflow: hidden; }
+  .mdp .empty-state { min-height: 420px; display: grid; place-items: center; padding: 44px; text-align: center; }
+  .mdp .empty-figure { width: 140px; height: 140px; margin: 0 auto 24px; position: relative; border-radius: 50%; border: 18px solid var(--surface-2); border-top-color: var(--orange); transform: rotate(24deg); }
+  .mdp .empty-figure::after { content: "$"; position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-24deg); font-family: "IBM Plex Mono", monospace; font-size: 2.5rem; font-weight: 600; color: var(--muted); }
+  .mdp .empty-state h2 { font-size: 1.35rem; }
+  .mdp .empty-state p { margin: 8px auto 0; max-width: 320px; color: var(--muted); font-size: .92rem; }
+  .mdp .results { display: none; }
+  .mdp .results.show { display: block; }
+  .mdp .result-hero { padding: 30px; background: var(--green-soft); border-bottom: 1px solid var(--line); }
+  .mdp .result-label { margin: 0 0 5px; color: var(--muted); font-size: .85rem; font-weight: 600; }
+  .mdp .result-number { margin: 0; color: var(--green); font-family: "IBM Plex Mono", monospace; font-size: clamp(2.45rem, 7vw, 4.2rem); line-height: 1; letter-spacing: -.06em; overflow-wrap: anywhere; }
+  .mdp .result-sub { margin: 11px 0 0; color: var(--muted); font-size: .83rem; }
+  .mdp .breakdown { padding: 26px 30px 8px; }
+  .mdp .row { display: flex; justify-content: space-between; gap: 18px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+  .mdp .row span:first-child { color: var(--muted); }
+  .mdp .row strong { font-family: "IBM Plex Mono", monospace; text-align: right; }
+  .mdp .cap-note { display: none; margin: 18px 30px 0; padding: 13px 14px; background: color-mix(in srgb, var(--green) 10%, var(--surface)); color: var(--ink); font-size: .84rem; }
+  .mdp .cap-note.show { display: block; }
+  .mdp .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 22px 30px 24px; }
+  .mdp .action { min-height: 46px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer; }
+  .mdp .action:hover { background: var(--surface-2); }
+  .mdp .action.email { border-color: var(--orange); background: #FF5D2A; color: var(--orange-ink); }
+  .mdp .action.email:hover { background: var(--orange-hover); }
+  .mdp .copy-status { grid-column: 1 / -1; min-height: 19px; color: var(--green); text-align: center; font-size: .78rem; font-weight: 600; }
+  .mdp details { margin: 0 30px 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .mdp summary { padding: 17px 0; cursor: pointer; font-weight: 700; list-style: none; }
+  .mdp summary::-webkit-details-marker { display: none; }
+  .mdp summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono", monospace; font-size: 1.25rem; }
+  .mdp details[open] summary::after { content: "−"; }
+  .mdp .explanation { padding: 0 0 18px; color: var(--muted); font-size: .9rem; }
+  .mdp .explanation p { margin: 0 0 12px; }
+  .mdp .explanation ul { margin: 0; padding-left: 20px; }
+  .mdp .explanation li + li { margin-top: 9px; }
+@media (max-width: 800px) {
+  .mdp .layout { grid-template-columns: 1fr; }
+  .mdp .result-panel { min-height: 0; }
+  .mdp .empty-state { min-height: 300px; }
 }
-</style>
-</head>
-<body>
-  <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-    <a class="back-link" href="/money/">← Honed Money</a>
-
-    <header>
-      <p class="section-mark">Health costs</p>
-      <style data-hs-hero>
-.hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
-.hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
-.hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
-@media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
-</style>
-<div class="hs-hero">
-  <img src="/money/images/health.webp" alt="" aria-hidden="true">
-  <div class="shade"></div>
-  <h1 class="hs-hero-title">What could this care cost you?</h1>
+@media (max-width: 500px) {
+  .mdp .form-panel { padding: 22px 18px; }
+  .mdp .field-grid { grid-template-columns: 1fr; gap: 17px; }
+  .mdp .field.full { grid-column: auto; }
+  .mdp .result-hero { padding: 24px 20px; }
+  .mdp .breakdown { padding: 20px 20px 4px; }
+  .mdp .row { gap: 10px; font-size: .85rem; }
+  .mdp .cap-note { margin: 16px 20px 0; }
+  .mdp .actions { grid-template-columns: 1fr; padding: 20px; }
+  .mdp .copy-status { grid-column: auto; }
+  .mdp details { margin: 0 20px 24px; }
+  .mdp .empty-state { padding: 34px 22px; }
+  .mdp .empty-figure { width: 110px; height: 110px; border-width: 14px; }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Health costs</span><div class="hs-raw"><div class="hs-hero">
+<img alt="" aria-hidden="true" src="/money/images/health.webp"/>
+<div class="shade"></div>
+<h1 class="hs-hero-title">What could this care cost you?</h1>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Estimate your share of a medical bill after your deductible and coinsurance, without losing sight of your plan’s annual out-of-pocket limit.</span></div><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a class="back-link" href="/money/">← Honed Money</a></p></div><div class="hs-raw"><div class="layout">
+<section aria-labelledby="cost-heading" class="panel form-panel">
+<div class="panel-head">
+<h2 id="cost-heading">Enter your numbers</h2>
+<span class="step">01 / Estimate</span>
 </div>
-      <p class="lede">Estimate your share of a medical bill after your deductible and coinsurance, without losing sight of your plan’s annual out-of-pocket limit.</p>
-    </header>
-
-    <div class="layout">
-      <section class="panel form-panel" aria-labelledby="cost-heading">
-        <div class="panel-head">
-          <h2 id="cost-heading">Enter your numbers</h2>
-          <span class="step">01 / Estimate</span>
-        </div>
-
-        <form id="estimator" novalidate>
-          <div class="field-grid">
-            <div class="field full">
-              <label for="careCost">Procedure or bill amount</label>
-              <div class="input-wrap">
-                <span class="prefix">$</span>
-                <input class="with-prefix" id="careCost" name="careCost" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="e.g., 2,500" autocomplete="off" />
-              </div>
-              <span class="hint">Use your plan’s allowed amount if you know it. The provider’s sticker price can be higher.</span>
-            </div>
-
-            <div class="field">
-              <label for="deductible">Annual deductible</label>
-              <div class="input-wrap">
-                <span class="prefix">$</span>
-                <input class="with-prefix" id="deductible" name="deductible" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 1,500" autocomplete="off" />
-              </div>
-              <span class="hint">What you pay before the plan starts sharing many costs.</span>
-            </div>
-
-            <div class="field">
-              <label for="coinsurance">Your coinsurance</label>
-              <div class="input-wrap">
-                <input class="with-suffix" id="coinsurance" name="coinsurance" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="e.g., 20" autocomplete="off" />
-                <span class="suffix">%</span>
-              </div>
-              <span class="hint">Your percentage after the deductible, not the plan’s.</span>
-            </div>
-
-            <div class="field">
-              <label for="oopMax">Annual out-of-pocket max</label>
-              <div class="input-wrap">
-                <span class="prefix">$</span>
-                <input class="with-prefix" id="oopMax" name="oopMax" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 6,000" autocomplete="off" />
-              </div>
-              <span class="hint">Your ceiling for covered, in-network care this plan year.</span>
-            </div>
-
-            <div class="field">
-              <label for="spent">Eligible amount paid this year</label>
-              <div class="input-wrap">
-                <span class="prefix">$</span>
-                <input class="with-prefix" id="spent" name="spent" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 800" autocomplete="off" />
-              </div>
-              <span class="hint">The amount your insurer shows toward your out-of-pocket max.</span>
-            </div>
-          </div>
-
-          <p class="form-note">For a simple estimate, this assumes the eligible amount you already paid also counted toward your deductible, up to the deductible amount.</p>
-          <button class="primary" type="submit">Estimate my cost</button>
-          <div class="error-box" id="errorBox" role="alert" aria-live="assertive"></div>
-        </form>
-      </section>
-
-      <section class="panel result-panel" aria-live="polite" aria-labelledby="result-heading">
-        <div class="empty-state" id="emptyState">
-          <div>
-            <div class="empty-figure" aria-hidden="true"></div>
-            <h2>See your share, step by step</h2>
-            <p>Fill in all five fields to see the deductible portion, coinsurance portion, and out-of-pocket cap.</p>
-          </div>
-        </div>
-
-        <div class="results" id="results">
-          <div class="result-hero">
-            <p class="result-label" id="result-heading">Estimated amount you pay</p>
-            <p class="result-number" id="youPay">$0.00</p>
-            <p class="result-sub" id="remainingText"></p>
-          </div>
-
-          <div class="breakdown">
-            <div class="row"><span>Applied to remaining deductible</span><strong id="deductiblePart">$0.00</strong></div>
-            <div class="row"><span>Your coinsurance after deductible</span><strong id="coinsurancePart">$0.00</strong></div>
-            <div class="row"><span>Estimated plan share</span><strong id="planShare">$0.00</strong></div>
-            <div class="row"><span>Out-of-pocket room before this care</span><strong id="oopRoom">$0.00</strong></div>
-          </div>
-
-          <p class="cap-note" id="capNote"></p>
-
-          <div class="actions">
-            <button class="action email" id="emailBtn" type="button">Email my results</button>
-            <button class="action" id="copyBtn" type="button">Copy results</button>
-            <div class="copy-status" id="copyStatus" aria-live="polite"></div>
-          </div>
-
-          <details>
-            <summary>Explain these results</summary>
-            <div class="explanation" id="explanation"></div>
-          </details>
-        </div>
-      </section>
-    </div>
-
-    <footer>
-      This estimate is for informational purposes only. Actual costs depend on your insurer’s allowed amount, network rules, copays, exclusions, and claim processing. Check your plan documents or ask your insurer for a pre-service estimate before making a care decision.
-    </footer>
-  </main>
-
-  <script>
-    (function () {
-      "use strict";
-
-      var form = document.getElementById("estimator");
-      var inputs = Array.prototype.slice.call(form.querySelectorAll("input"));
-      var emptyState = document.getElementById("emptyState");
-      var results = document.getElementById("results");
-      var errorBox = document.getElementById("errorBox");
-      var copyStatus = document.getElementById("copyStatus");
-      var lastSummary = "";
-      var lastMailBody = "";
-
-      var money = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-
-      function valueOf(id) {
-        return Number(document.getElementById(id).value);
-      }
-
-      function clearErrors() {
-        inputs.forEach(function (input) { input.setAttribute("aria-invalid", "false"); });
-        errorBox.classList.remove("show");
-        errorBox.textContent = "";
-      }
-
-      function showError(message, input) {
-        errorBox.textContent = message;
-        errorBox.classList.add("show");
-        if (input) {
-          input.setAttribute("aria-invalid", "true");
-          input.focus();
-        }
-      }
-
-      function setText(id, text) {
-        document.getElementById(id).textContent = text;
-      }
-
-      function calculate(event) {
-        event.preventDefault();
-        clearErrors();
-        copyStatus.textContent = "";
-
-        for (var i = 0; i < inputs.length; i++) {
-          if (inputs[i].value.trim() === "") {
-            showError("Please fill in every field before estimating.", inputs[i]);
-            return;
-          }
-        }
-
-        var careCost = valueOf("careCost");
-        var deductible = valueOf("deductible");
-        var coinsuranceRate = valueOf("coinsurance");
-        var oopMax = valueOf("oopMax");
-        var spent = valueOf("spent");
-
-        if (!Number.isFinite(careCost) || careCost <= 0) {
-          showError("Enter a procedure or bill amount greater than $0.", document.getElementById("careCost"));
-          return;
-        }
-        if (![deductible, coinsuranceRate, oopMax, spent].every(function (n) { return Number.isFinite(n) && n >= 0; })) {
-          showError("Use zero or a positive number in each plan field.");
-          return;
-        }
-        if (coinsuranceRate > 100) {
-          showError("Coinsurance cannot be more than 100%.", document.getElementById("coinsurance"));
-          return;
-        }
-        if (oopMax < deductible) {
-          showError("The out-of-pocket maximum is usually at least as large as the deductible. Check those two numbers.", document.getElementById("oopMax"));
-          return;
-        }
-        if (spent > oopMax) {
-          showError("The amount already paid cannot be higher than the out-of-pocket maximum.", document.getElementById("spent"));
-          return;
-        }
-
-        var remainingOop = Math.max(0, oopMax - spent);
-        var remainingDeductible = Math.max(0, deductible - Math.min(spent, deductible));
-        var deductiblePartBeforeCap = Math.min(careCost, remainingDeductible);
-        var postDeductibleAmount = Math.max(0, careCost - deductiblePartBeforeCap);
-        var coinsuranceBeforeCap = postDeductibleAmount * (coinsuranceRate / 100);
-        var uncappedYouPay = deductiblePartBeforeCap + coinsuranceBeforeCap;
-        var youPay = Math.min(careCost, uncappedYouPay, remainingOop);
-
-        var deductiblePart = Math.min(deductiblePartBeforeCap, youPay);
-        var coinsurancePart = Math.max(0, youPay - deductiblePart);
-        var planShare = Math.max(0, careCost - youPay);
-        var remainingAfter = Math.max(0, remainingOop - youPay);
-        var capApplied = uncappedYouPay > remainingOop;
-
-        setText("youPay", money.format(youPay));
-        setText("deductiblePart", money.format(deductiblePart));
-        setText("coinsurancePart", money.format(coinsurancePart));
-        setText("planShare", money.format(planShare));
-        setText("oopRoom", money.format(remainingOop));
-        setText("remainingText", remainingAfter === 0
-          ? "This would bring you to the annual out-of-pocket maximum."
-          : money.format(remainingAfter) + " would remain before reaching your annual out-of-pocket maximum.");
-
-        var capNote = document.getElementById("capNote");
-        if (capApplied) {
-          capNote.textContent = "Your out-of-pocket maximum lowered this estimate by " + money.format(uncappedYouPay - youPay) + ".";
-          capNote.classList.add("show");
-        } else {
-          capNote.textContent = "";
-          capNote.classList.remove("show");
-        }
-
-        var explanation = document.getElementById("explanation");
-        explanation.innerHTML =
-          "<p><strong>Here’s the plain-English version:</strong> your deductible is the part you generally pay first. After that, coinsurance means you and the plan split the remaining covered cost by percentage.</p>" +
-          "<ul>" +
-          "<li>You had " + money.format(remainingDeductible) + " of deductible left before this care. This estimate applies " + money.format(deductiblePart) + " to it.</li>" +
-          "<li>Your " + coinsuranceRate.toLocaleString("en-US", { maximumFractionDigits: 1 }) + "% share applies only to the covered amount left after the deductible portion.</li>" +
-          "<li>Your annual out-of-pocket maximum limits what you pay for covered, in-network care. It usually does not include premiums, out-of-network bills, or services the plan excludes.</li>" +
-          "</ul>";
-
-        lastSummary = [
-          "Out-of-Pocket Health Cost Estimate",
-          "Procedure or bill amount: " + money.format(careCost),
-          "Estimated amount I pay: " + money.format(youPay),
-          "Applied to remaining deductible: " + money.format(deductiblePart),
-          "My coinsurance portion: " + money.format(coinsurancePart),
-          "Estimated plan share: " + money.format(planShare),
-          "Out-of-pocket room before this care: " + money.format(remainingOop),
-          "Out-of-pocket room after this care: " + money.format(remainingAfter),
-          "",
-          "This estimate is for informational purposes only. Actual costs depend on the insurer's allowed amount, network rules, copays, exclusions, and claim processing."
-        ].join("\n");
-        lastMailBody = lastSummary;
-
-        emptyState.style.display = "none";
-        results.classList.add("show");
-
-        if (window.matchMedia("(max-width: 800px)").matches) {
-          results.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-        }
-      }
-
-      function copyFallback(text) {
-        var area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        var ok = false;
-        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-        document.body.removeChild(area);
-        return ok;
-      }
-
-      function copyResults() {
-        if (!lastSummary) return;
-        copyStatus.textContent = "";
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(lastSummary).then(function () {
-            copyStatus.textContent = "Results copied.";
-          }).catch(function () {
-            copyStatus.textContent = copyFallback(lastSummary) ? "Results copied." : "Select and copy the results from your email draft.";
-          });
-        } else {
-          copyStatus.textContent = copyFallback(lastSummary) ? "Results copied." : "Select and copy the results from your email draft.";
-        }
-      }
-
-      function emailResults() {
-        if (!lastMailBody) return;
-        var subject = encodeURIComponent("My out-of-pocket health cost estimate");
-        var body = encodeURIComponent(lastMailBody);
-        var mailLink = document.createElement("a");
-        mailLink.href = "mail"+"to:?subject=" + subject + "&body=" + body;
-        mailLink.style.display = "none";
-        document.body.appendChild(mailLink);
-        mailLink.click();
-        document.body.removeChild(mailLink);
-      }
-
-      form.addEventListener("submit", calculate);
-      inputs.forEach(function (input) {
-        input.addEventListener("input", function () {
-          input.setAttribute("aria-invalid", "false");
-          if (errorBox.classList.contains("show")) {
-            errorBox.classList.remove("show");
-            errorBox.textContent = "";
-          }
-        });
-      });
-      document.getElementById("copyBtn").addEventListener("click", copyResults);
-      document.getElementById("emailBtn").addEventListener("click", emailResults);
-    })();
-  </script>
-<p class="hs-reviewed" style="text-align:center;color:#8a93a3;font-size:.75rem;margin:16px auto 0;max-width:640px;padding:0 16px;">Last reviewed: October 2026.</p>
-<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff5d2a}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff5d2a}.hs-next a span.arr{color:#ff5d2a;margin-right:6px}</style>
-<div class="hs-next"><h3>What's next?</h3><ul><li><a href="/money/out-of-pocket-health-cost-estimator/"><span class="arr">→</span>More Out Of Pocket Health Cost Estimator calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div>
-<div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-<script src="/money/recent-tools.js" defer></script>
-<script src="/money/share-result.js" defer></script>
-</body>
-</html>
+<form id="estimator" novalidate="">
+<div class="field-grid">
+<div class="field full">
+<label for="careCost">Procedure or bill amount</label>
+<div class="input-wrap">
+<span class="prefix">$</span>
+<input autocomplete="off" class="with-prefix" id="careCost" inputmode="decimal" min="0.01" name="careCost" placeholder="e.g., 2,500" step="0.01" type="number"/>
+</div>
+<span class="hint">Use your plan’s allowed amount if you know it. The provider’s sticker price can be higher.</span>
+</div>
+<div class="field">
+<label for="deductible">Annual deductible</label>
+<div class="input-wrap">
+<span class="prefix">$</span>
+<input autocomplete="off" class="with-prefix" id="deductible" inputmode="decimal" min="0" name="deductible" placeholder="e.g., 1,500" step="0.01" type="number"/>
+</div>
+<span class="hint">What you pay before the plan starts sharing many costs.</span>
+</div>
+<div class="field">
+<label for="coinsurance">Your coinsurance</label>
+<div class="input-wrap">
+<input autocomplete="off" class="with-suffix" id="coinsurance" inputmode="decimal" max="100" min="0" name="coinsurance" placeholder="e.g., 20" step="0.1" type="number"/>
+<span class="suffix">%</span>
+</div>
+<span class="hint">Your percentage after the deductible, not the plan’s.</span>
+</div>
+<div class="field">
+<label for="oopMax">Annual out-of-pocket max</label>
+<div class="input-wrap">
+<span class="prefix">$</span>
+<input autocomplete="off" class="with-prefix" id="oopMax" inputmode="decimal" min="0" name="oopMax" placeholder="e.g., 6,000" step="0.01" type="number"/>
+</div>
+<span class="hint">Your ceiling for covered, in-network care this plan year.</span>
+</div>
+<div class="field">
+<label for="spent">Eligible amount paid this year</label>
+<div class="input-wrap">
+<span class="prefix">$</span>
+<input autocomplete="off" class="with-prefix" id="spent" inputmode="decimal" min="0" name="spent" placeholder="e.g., 800" step="0.01" type="number"/>
+</div>
+<span class="hint">The amount your insurer shows toward your out-of-pocket max.</span>
+</div>
+</div>
+<p class="form-note">For a simple estimate, this assumes the eligible amount you already paid also counted toward your deductible, up to the deductible amount.</p>
+<button class="primary" type="submit">Estimate my cost</button>
+<div aria-live="assertive" class="error-box" id="errorBox" role="alert"></div>
+</form>
+</section>
+<section aria-labelledby="result-heading" aria-live="polite" class="panel result-panel">
+<div class="empty-state" id="emptyState">
+<div>
+<div aria-hidden="true" class="empty-figure"></div>
+<h2>See your share, step by step</h2>
+<p>Fill in all five fields to see the deductible portion, coinsurance portion, and out-of-pocket cap.</p>
+</div>
+</div>
+<div class="results" id="results">
+<div class="result-hero">
+<p class="result-label" id="result-heading">Estimated amount you pay</p>
+<p class="result-number" id="youPay">$0.00</p>
+<p class="result-sub" id="remainingText"></p>
+</div>
+<div class="breakdown">
+<div class="row"><span>Applied to remaining deductible</span><strong id="deductiblePart">$0.00</strong></div>
+<div class="row"><span>Your coinsurance after deductible</span><strong id="coinsurancePart">$0.00</strong></div>
+<div class="row"><span>Estimated plan share</span><strong id="planShare">$0.00</strong></div>
+<div class="row"><span>Out-of-pocket room before this care</span><strong id="oopRoom">$0.00</strong></div>
+</div>
+<p class="cap-note" id="capNote"></p>
+<div class="actions">
+<button class="action email" id="emailBtn" type="button">Email my results</button>
+<button class="action" id="copyBtn" type="button">Copy results</button>
+<div aria-live="polite" class="copy-status" id="copyStatus"></div>
+</div>
+<details>
+<summary>Explain these results</summary>
+<div class="explanation" id="explanation"></div>
+</details>
+</div>
+</section>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">This estimate is for informational purposes only. Actual costs depend on your insurer’s allowed amount, network rules, copays, exclusions, and claim processing. Check your plan documents or ask your insurer for a pre-service estimate before making a care decision.</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Last reviewed: October 2026.</span><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>What's next?</span></h3><div class="hs-list"><ul><li><a href="/money/out-of-pocket-health-cost-estimator/"><span class="arr">→</span>More Out Of Pocket Health Cost Estimator calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n19:\"ViewportBoundary\"\n1a:I[97367,[\"$2\"],\"$19\"]\n1c:\"MetadataBoundary\"\n1d:I[97367,[\"$2\"],\"$1c\"]\n1e:\"$Sreact.suspense\"\n20:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n16:X\n17:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":\"$L18\",\"p\":false,\"v\":null}}]]\n15:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"out-of-pocket-health-cost-estimator\",\"s\":[\"decide\",\"guides\"]},\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$16\"},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"out-of-pocket-health-cost-estimator\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1a\",null,{\"children\":\"$L1b\"}],[\"$\",\"$L1d\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L1f\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$20\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"22:I[97367,[\"$2\"],\"OutletBoundary\"]\n16:C\n18:[\"$\",\"$1\",\"c\",{\"children\":[\"$L21\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L22\",null,{\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@23\"}]}]]}]\n"])</script><script>self.__next_f.push([1,"24:T5cf,"])</script><script>self.__next_f.push([1,"@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}\n@media print {\n.mdp .back-link, .mdp .form-panel, .mdp .actions { display: none !important; }\n.mdp { width: 100%; padding: 0; }\n.mdp header { padding-top: 0; }\n.mdp .layout { display: block; }\n.mdp .result-panel { box-shadow: none; }\n.mdp details { display: block; }\n.mdp details \u003e * { display: block; }\n}"])</script><script>self.__next_f.push([1,"25:T1e61,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --bg:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--orange:#C44820;--orange-hover:#9E3A1A;--orange-ink:#171009;--blue:#0D7A6E;--green:#147C36;--green-soft:#E1F4E6;--error:#BD343B;--error-soft:#F3DADD;--focus:#0A665C;--shadow:0 20px 55px rgba(11, 19, 32, .12) }\n[data-theme=\"dark\"] .mdp { --bg:#0b1320;--surface:#141922;--surface-2:#1d2530;--ink:#f5f5f5;--muted:#adb7c4;--line:#323d4c;--orange:#ff5d2a;--orange-hover:#ffab46;--orange-ink:#161009;--blue:#7eaddc;--green:#39ff14;--green-soft:#172a1b;--error:#ff8188;--error-soft:#351d22;--focus:#87b9e9;--shadow:0 20px 55px rgba(0, 0, 0, .32) }\n  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 3px; }\n  .mdp input:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 3px; }\n  .mdp .layout { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(330px, .96fr); gap: 22px; align-items: start; }\n  .mdp .panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }\n  .mdp .form-panel { padding: 30px; }\n  .mdp .panel-head { display: flex; justify-content: space-between; gap: 20px; align-items: baseline; margin-bottom: 25px; }\n  .mdp h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }\n  .mdp .step { color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-size: .76rem; white-space: nowrap; }\n  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; }\n  .mdp .field { min-width: 0; }\n  .mdp .field.full { grid-column: 1 / -1; }\n  .mdp label { display: block; margin-bottom: 7px; font-size: .9rem; font-weight: 650; }\n  .mdp .input-wrap { position: relative; }\n  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-weight: 600; pointer-events: none; }\n  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-weight: 600; pointer-events: none; }\n  .mdp .prefix { left: 14px; }\n  .mdp .suffix { right: 14px; }\n  .mdp input.with-prefix { padding-left: 31px; }\n  .mdp input.with-suffix { padding-right: 37px; }\n  .mdp input::placeholder { color: var(--muted); opacity: .66; font-family: \"IBM Plex Sans\", sans-serif; font-weight: 400; }\n  .mdp input:hover { border-color: color-mix(in srgb, var(--line) 60%, var(--ink)); }\n  .mdp input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent); outline: none; }\n  .mdp input[aria-invalid=\"true\"] { border-color: var(--error); }\n  .mdp input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }\n  .mdp input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }\n  .mdp .hint { display: block; margin-top: 7px; color: var(--muted); font-size: .76rem; line-height: 1.4; }\n  .mdp .form-note { margin: 22px 0 0; padding: 14px 15px; border-left: 3px solid var(--blue); background: color-mix(in srgb, var(--blue) 9%, var(--surface)); color: var(--muted); font-size: .84rem; }\n  .mdp .primary { width: 100%; min-height: 52px; margin-top: 22px; border: 0; border-radius: 6px; background: #FF5D2A; color: var(--orange-ink); font-weight: 700; cursor: pointer; }\n  .mdp .primary:hover { background: var(--orange-hover); }\n  .mdp .error-box { display: none; margin-top: 14px; padding: 12px 14px; background: var(--error-soft); color: var(--error); font-size: .86rem; font-weight: 600; }\n  .mdp .error-box.show { display: block; }\n  .mdp .result-panel { min-height: 420px; overflow: hidden; }\n  .mdp .empty-state { min-height: 420px; display: grid; place-items: center; padding: 44px; text-align: center; }\n  .mdp .empty-figure { width: 140px; height: 140px; margin: 0 auto 24px; position: relative; border-radius: 50%; border: 18px solid var(--surface-2); border-top-color: var(--orange); transform: rotate(24deg); }\n  .mdp .empty-figure::after { content: \"$\"; position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-24deg); font-family: \"IBM Plex Mono\", monospace; font-size: 2.5rem; font-weight: 600; color: var(--muted); }\n  .mdp .empty-state h2 { font-size: 1.35rem; }\n  .mdp .empty-state p { margin: 8px auto 0; max-width: 320px; color: var(--muted); font-size: .92rem; }\n  .mdp .results { display: none; }\n  .mdp .results.show { display: block; }\n  .mdp .result-hero { padding: 30px; background: var(--green-soft); border-bottom: 1px solid var(--line); }\n  .mdp .result-label { margin: 0 0 5px; color: var(--muted); font-size: .85rem; font-weight: 600; }\n  .mdp .result-number { margin: 0; color: var(--green); font-family: \"IBM Plex Mono\", monospace; font-size: clamp(2.45rem, 7vw, 4.2rem); line-height: 1; letter-spacing: -.06em; overflow-wrap: anywhere; }\n  .mdp .result-sub { margin: 11px 0 0; color: var(--muted); font-size: .83rem; }\n  .mdp .breakdown { padding: 26px 30px 8px; }\n  .mdp .row { display: flex; justify-content: space-between; gap: 18px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }\n  .mdp .row span:first-child { color: var(--muted); }\n  .mdp .row strong { font-family: \"IBM Plex Mono\", monospace; text-align: right; }\n  .mdp .cap-note { display: none; margin: 18px 30px 0; padding: 13px 14px; background: color-mix(in srgb, var(--green) 10%, var(--surface)); color: var(--ink); font-size: .84rem; }\n  .mdp .cap-note.show { display: block; }\n  .mdp .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 22px 30px 24px; }\n  .mdp .action { min-height: 46px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer; }\n  .mdp .action:hover { background: var(--surface-2); }\n  .mdp .action.email { border-color: var(--orange); background: #FF5D2A; color: var(--orange-ink); }\n  .mdp .action.email:hover { background: var(--orange-hover); }\n  .mdp .copy-status { grid-column: 1 / -1; min-height: 19px; color: var(--green); text-align: center; font-size: .78rem; font-weight: 600; }\n  .mdp details { margin: 0 30px 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }\n  .mdp summary { padding: 17px 0; cursor: pointer; font-weight: 700; list-style: none; }\n  .mdp summary::-webkit-details-marker { display: none; }\n  .mdp summary::after { content: \"+\"; float: right; color: var(--orange); font-family: \"IBM Plex Mono\", monospace; font-size: 1.25rem; }\n  .mdp details[open] summary::after { content: \"−\"; }\n  .mdp .explanation { padding: 0 0 18px; color: var(--muted); font-size: .9rem; }\n  .mdp .explanation p { margin: 0 0 12px; }\n  .mdp .explanation ul { margin: 0; padding-left: 20px; }\n  .mdp .explanation li + li { margin-top: 9px; }\n@media (max-width: 800px) {\n  .mdp .layout { grid-template-columns: 1fr; }\n  .mdp .result-panel { min-height: 0; }\n  .mdp .empty-state { min-height: 300px; }\n}\n@media (max-width: 500px) {\n  .mdp .form-panel { padding: 22px 18px; }\n  .mdp .field-grid { grid-template-columns: 1fr; gap: 17px; }\n  .mdp .field.full { grid-column: auto; }\n  .mdp .result-hero { padding: 24px 20px; }\n  .mdp .breakdown { padding: 20px 20px 4px; }\n  .mdp .row { gap: 10px; font-size: .85rem; }\n  .mdp .cap-note { margin: 16px 20px 0; }\n  .mdp .actions { grid-template-columns: 1fr; padding: 20px; }\n  .mdp .copy-status { grid-column: auto; }\n  .mdp details { margin: 0 20px 24px; }\n  .mdp .empty-state { padding: 34px 22px; }\n  .mdp .empty-figure { width: 110px; height: 110px; border-width: 14px; }\n}"])</script><script>self.__next_f.push([1,"21:[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Out-of-Pocket Health Cost Estimator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/out-of-pocket-health-cost-estimator/\\\",\\\"description\\\":\\\"What you'll actually owe. Free out-of-pocket health cost estimator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$24\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$25\"}}],\"$L26\",\"$L27\"]}]\n"])</script><script>self.__next_f.push([1,"28:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n29:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n31:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n2a:Tfbc,"])</script><script>self.__next_f.push([1,"\u003cdiv class=\"layout\"\u003e\n\u003csection aria-labelledby=\"cost-heading\" class=\"panel form-panel\"\u003e\n\u003cdiv class=\"panel-head\"\u003e\n\u003ch2 id=\"cost-heading\"\u003eEnter your numbers\u003c/h2\u003e\n\u003cspan class=\"step\"\u003e01 / Estimate\u003c/span\u003e\n\u003c/div\u003e\n\u003cform id=\"estimator\" novalidate=\"\"\u003e\n\u003cdiv class=\"field-grid\"\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"careCost\"\u003eProcedure or bill amount\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" class=\"with-prefix\" id=\"careCost\" inputmode=\"decimal\" min=\"0.01\" name=\"careCost\" placeholder=\"e.g., 2,500\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eUse your plan’s allowed amount if you know it. The provider’s sticker price can be higher.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"deductible\"\u003eAnnual deductible\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" class=\"with-prefix\" id=\"deductible\" inputmode=\"decimal\" min=\"0\" name=\"deductible\" placeholder=\"e.g., 1,500\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eWhat you pay before the plan starts sharing many costs.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"coinsurance\"\u003eYour coinsurance\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cinput autocomplete=\"off\" class=\"with-suffix\" id=\"coinsurance\" inputmode=\"decimal\" max=\"100\" min=\"0\" name=\"coinsurance\" placeholder=\"e.g., 20\" step=\"0.1\" type=\"number\"/\u003e\n\u003cspan class=\"suffix\"\u003e%\u003c/span\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eYour percentage after the deductible, not the plan’s.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"oopMax\"\u003eAnnual out-of-pocket max\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" class=\"with-prefix\" id=\"oopMax\" inputmode=\"decimal\" min=\"0\" name=\"oopMax\" placeholder=\"e.g., 6,000\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eYour ceiling for covered, in-network care this plan year.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"spent\"\u003eEligible amount paid this year\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" class=\"with-prefix\" id=\"spent\" inputmode=\"decimal\" min=\"0\" name=\"spent\" placeholder=\"e.g., 800\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eThe amount your insurer shows toward your out-of-pocket max.\u003c/span\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"form-note\"\u003eFor a simple estimate, this assumes the eligible amount you already paid also counted toward your deductible, up to the deductible amount.\u003c/p\u003e\n\u003cbutton class=\"primary\" type=\"submit\"\u003eEstimate my cost\u003c/button\u003e\n\u003cdiv aria-live=\"assertive\" class=\"error-box\" id=\"errorBox\" role=\"alert\"\u003e\u003c/div\u003e\n\u003c/form\u003e\n\u003c/section\u003e\n\u003csection aria-labelledby=\"result-heading\" aria-live=\"polite\" class=\"panel result-panel\"\u003e\n\u003cdiv class=\"empty-state\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003cdiv aria-hidden=\"true\" class=\"empty-figure\"\u003e\u003c/div\u003e\n\u003ch2\u003eSee your share, step by step\u003c/h2\u003e\n\u003cp\u003eFill in all five fields to see the deductible portion, coinsurance portion, and out-of-pocket cap.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"results\" id=\"results\"\u003e\n\u003cdiv class=\"result-hero\"\u003e\n\u003cp class=\"result-label\" id=\"result-heading\"\u003eEstimated amount you pay\u003c/p\u003e\n\u003cp class=\"result-number\" id=\"youPay\"\u003e$0.00\u003c/p\u003e\n\u003cp class=\"result-sub\" id=\"remainingText\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"breakdown\"\u003e\n\u003cdiv class=\"row\"\u003e\u003cspan\u003eApplied to remaining deductible\u003c/span\u003e\u003cstrong id=\"deductiblePart\"\u003e$0.00\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"row\"\u003e\u003cspan\u003eYour coinsurance after deductible\u003c/span\u003e\u003cstrong id=\"coinsurancePart\"\u003e$0.00\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"row\"\u003e\u003cspan\u003eEstimated plan share\u003c/span\u003e\u003cstrong id=\"planShare\"\u003e$0.00\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"row\"\u003e\u003cspan\u003eOut-of-pocket room before this care\u003c/span\u003e\u003cstrong id=\"oopRoom\"\u003e$0.00\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"cap-note\" id=\"capNote\"\u003e\u003c/p\u003e\n\u003cdiv class=\"actions\"\u003e\n\u003cbutton class=\"action email\" id=\"emailBtn\" type=\"button\"\u003eEmail my results\u003c/button\u003e\n\u003cbutton class=\"action\" id=\"copyBtn\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003cdiv aria-live=\"polite\" class=\"copy-status\" id=\"copyStatus\"\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdetails\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explanation\" id=\"explanation\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e"])</script><script>self.__next_f.push([1,"26:[\"$\",\"$L28\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"$L29\",\"0\",{\"children\":\"Health costs\"}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/health.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\"\u003eWhat could this care cost you?\u003c/h1\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L29\",\"2\",{\"children\":\"Estimate your share of a medical bill after your deductible and coinsurance, without losing sight of your plan’s annual out-of-pocket limit.\"}]]}],null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"back-link\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$2a\"}}],\"$L2b\",\"$L2c\",\"$L2d\",\"$L2e\",\"$L2f\"]}]]}],\"$L30\"]}]\n32:Tfbc,"])</script><script>self.__next_f.push([1,"\u003cdiv class=\"layout\"\u003e\n\u003csection aria-labelledby=\"cost-heading\" class=\"panel form-panel\"\u003e\n\u003cdiv class=\"panel-head\"\u003e\n\u003ch2 id=\"cost-heading\"\u003eEnter your numbers\u003c/h2\u003e\n\u003cspan class=\"step\"\u003e01 / Estimate\u003c/span\u003e\n\u003c/div\u003e\n\u003cform id=\"estimator\" novalidate=\"\"\u003e\n\u003cdiv class=\"field-grid\"\u003e\n\u003cdiv class=\"field full\"\u003e\n\u003clabel for=\"careCost\"\u003eProcedure or bill amount\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" class=\"with-prefix\" id=\"careCost\" inputmode=\"decimal\" min=\"0.01\" name=\"careCost\" placeholder=\"e.g., 2,500\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eUse your plan’s allowed amount if you know it. The provider’s sticker price can be higher.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"deductible\"\u003eAnnual deductible\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" class=\"with-prefix\" id=\"deductible\" inputmode=\"decimal\" min=\"0\" name=\"deductible\" placeholder=\"e.g., 1,500\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eWhat you pay before the plan starts sharing many costs.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"coinsurance\"\u003eYour coinsurance\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cinput autocomplete=\"off\" class=\"with-suffix\" id=\"coinsurance\" inputmode=\"decimal\" max=\"100\" min=\"0\" name=\"coinsurance\" placeholder=\"e.g., 20\" step=\"0.1\" type=\"number\"/\u003e\n\u003cspan class=\"suffix\"\u003e%\u003c/span\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eYour percentage after the deductible, not the plan’s.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"oopMax\"\u003eAnnual out-of-pocket max\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" class=\"with-prefix\" id=\"oopMax\" inputmode=\"decimal\" min=\"0\" name=\"oopMax\" placeholder=\"e.g., 6,000\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eYour ceiling for covered, in-network care this plan year.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"spent\"\u003eEligible amount paid this year\u003c/label\u003e\n\u003cdiv class=\"input-wrap\"\u003e\n\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\n\u003cinput autocomplete=\"off\" class=\"with-prefix\" id=\"spent\" inputmode=\"decimal\" min=\"0\" name=\"spent\" placeholder=\"e.g., 800\" step=\"0.01\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eThe amount your insurer shows toward your out-of-pocket max.\u003c/span\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"form-note\"\u003eFor a simple estimate, this assumes the eligible amount you already paid also counted toward your deductible, up to the deductible amount.\u003c/p\u003e\n\u003cbutton class=\"primary\" type=\"submit\"\u003eEstimate my cost\u003c/button\u003e\n\u003cdiv aria-live=\"assertive\" class=\"error-box\" id=\"errorBox\" role=\"alert\"\u003e\u003c/div\u003e\n\u003c/form\u003e\n\u003c/section\u003e\n\u003csection aria-labelledby=\"result-heading\" aria-live=\"polite\" class=\"panel result-panel\"\u003e\n\u003cdiv class=\"empty-state\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003cdiv aria-hidden=\"true\" class=\"empty-figure\"\u003e\u003c/div\u003e\n\u003ch2\u003eSee your share, step by step\u003c/h2\u003e\n\u003cp\u003eFill in all five fields to see the deductible portion, coinsurance portion, and out-of-pocket cap.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"results\" id=\"results\"\u003e\n\u003cdiv class=\"result-hero\"\u003e\n\u003cp class=\"result-label\" id=\"result-heading\"\u003eEstimated amount you pay\u003c/p\u003e\n\u003cp class=\"result-number\" id=\"youPay\"\u003e$0.00\u003c/p\u003e\n\u003cp class=\"result-sub\" id=\"remainingText\"\u003e\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"breakdown\"\u003e\n\u003cdiv class=\"row\"\u003e\u003cspan\u003eApplied to remaining deductible\u003c/span\u003e\u003cstrong id=\"deductiblePart\"\u003e$0.00\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"row\"\u003e\u003cspan\u003eYour coinsurance after deductible\u003c/span\u003e\u003cstrong id=\"coinsurancePart\"\u003e$0.00\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"row\"\u003e\u003cspan\u003eEstimated plan share\u003c/span\u003e\u003cstrong id=\"planShare\"\u003e$0.00\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"row\"\u003e\u003cspan\u003eOut-of-pocket room before this care\u003c/span\u003e\u003cstrong id=\"oopRoom\"\u003e$0.00\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"cap-note\" id=\"capNote\"\u003e\u003c/p\u003e\n\u003cdiv class=\"actions\"\u003e\n\u003cbutton class=\"action email\" id=\"emailBtn\" type=\"button\"\u003eEmail my results\u003c/button\u003e\n\u003cbutton class=\"action\" id=\"copyBtn\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003cdiv aria-live=\"polite\" class=\"copy-status\" id=\"copyStatus\"\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdetails\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explanation\" id=\"explanation\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e"])</script><script>self.__next_f.push([1,"33:T2289,"])</script><script>self.__next_f.push([1,"\n    (function () {\n      \"use strict\";\n\n      var form = document.getElementById(\"estimator\");\n      var inputs = Array.prototype.slice.call(form.querySelectorAll(\"input\"));\n      var emptyState = document.getElementById(\"emptyState\");\n      var results = document.getElementById(\"results\");\n      var errorBox = document.getElementById(\"errorBox\");\n      var copyStatus = document.getElementById(\"copyStatus\");\n      var lastSummary = \"\";\n      var lastMailBody = \"\";\n\n      var money = new Intl.NumberFormat(\"en-US\", {\n        style: \"currency\",\n        currency: \"USD\",\n        minimumFractionDigits: 2,\n        maximumFractionDigits: 2\n      });\n\n      function valueOf(id) {\n        return Number(document.getElementById(id).value);\n      }\n\n      function clearErrors() {\n        inputs.forEach(function (input) { input.setAttribute(\"aria-invalid\", \"false\"); });\n        errorBox.classList.remove(\"show\");\n        errorBox.textContent = \"\";\n      }\n\n      function showError(message, input) {\n        errorBox.textContent = message;\n        errorBox.classList.add(\"show\");\n        if (input) {\n          input.setAttribute(\"aria-invalid\", \"true\");\n          input.focus();\n        }\n      }\n\n      function setText(id, text) {\n        document.getElementById(id).textContent = text;\n      }\n\n      function calculate(event) {\n        event.preventDefault();\n        clearErrors();\n        copyStatus.textContent = \"\";\n\n        for (var i = 0; i \u003c inputs.length; i++) {\n          if (inputs[i].value.trim() === \"\") {\n            showError(\"Please fill in every field before estimating.\", inputs[i]);\n            return;\n          }\n        }\n\n        var careCost = valueOf(\"careCost\");\n        var deductible = valueOf(\"deductible\");\n        var coinsuranceRate = valueOf(\"coinsurance\");\n        var oopMax = valueOf(\"oopMax\");\n        var spent = valueOf(\"spent\");\n\n        if (!Number.isFinite(careCost) || careCost \u003c= 0) {\n          showError(\"Enter a procedure or bill amount greater than $0.\", document.getElementById(\"careCost\"));\n          return;\n        }\n        if (![deductible, coinsuranceRate, oopMax, spent].every(function (n) { return Number.isFinite(n) \u0026\u0026 n \u003e= 0; })) {\n          showError(\"Use zero or a positive number in each plan field.\");\n          return;\n        }\n        if (coinsuranceRate \u003e 100) {\n          showError(\"Coinsurance cannot be more than 100%.\", document.getElementById(\"coinsurance\"));\n          return;\n        }\n        if (oopMax \u003c deductible) {\n          showError(\"The out-of-pocket maximum is usually at least as large as the deductible. Check those two numbers.\", document.getElementById(\"oopMax\"));\n          return;\n        }\n        if (spent \u003e oopMax) {\n          showError(\"The amount already paid cannot be higher than the out-of-pocket maximum.\", document.getElementById(\"spent\"));\n          return;\n        }\n\n        var remainingOop = Math.max(0, oopMax - spent);\n        var remainingDeductible = Math.max(0, deductible - Math.min(spent, deductible));\n        var deductiblePartBeforeCap = Math.min(careCost, remainingDeductible);\n        var postDeductibleAmount = Math.max(0, careCost - deductiblePartBeforeCap);\n        var coinsuranceBeforeCap = postDeductibleAmount * (coinsuranceRate / 100);\n        var uncappedYouPay = deductiblePartBeforeCap + coinsuranceBeforeCap;\n        var youPay = Math.min(careCost, uncappedYouPay, remainingOop);\n\n        var deductiblePart = Math.min(deductiblePartBeforeCap, youPay);\n        var coinsurancePart = Math.max(0, youPay - deductiblePart);\n        var planShare = Math.max(0, careCost - youPay);\n        var remainingAfter = Math.max(0, remainingOop - youPay);\n        var capApplied = uncappedYouPay \u003e remainingOop;\n\n        setText(\"youPay\", money.format(youPay));\n        setText(\"deductiblePart\", money.format(deductiblePart));\n        setText(\"coinsurancePart\", money.format(coinsurancePart));\n        setText(\"planShare\", money.format(planShare));\n        setText(\"oopRoom\", money.format(remainingOop));\n        setText(\"remainingText\", remainingAfter === 0\n          ? \"This would bring you to the annual out-of-pocket maximum.\"\n          : money.format(remainingAfter) + \" would remain before reaching your annual out-of-pocket maximum.\");\n\n        var capNote = document.getElementById(\"capNote\");\n        if (capApplied) {\n          capNote.textContent = \"Your out-of-pocket maximum lowered this estimate by \" + money.format(uncappedYouPay - youPay) + \".\";\n          capNote.classList.add(\"show\");\n        } else {\n          capNote.textContent = \"\";\n          capNote.classList.remove(\"show\");\n        }\n\n        var explanation = document.getElementById(\"explanation\");\n        explanation.innerHTML =\n          \"\u003cp\u003e\u003cstrong\u003eHere’s the plain-English version:\u003c/strong\u003e your deductible is the part you generally pay first. After that, coinsurance means you and the plan split the remaining covered cost by percentage.\u003c/p\u003e\" +\n          \"\u003cul\u003e\" +\n          \"\u003cli\u003eYou had \" + money.format(remainingDeductible) + \" of deductible left before this care. This estimate applies \" + money.format(deductiblePart) + \" to it.\u003c/li\u003e\" +\n          \"\u003cli\u003eYour \" + coinsuranceRate.toLocaleString(\"en-US\", { maximumFractionDigits: 1 }) + \"% share applies only to the covered amount left after the deductible portion.\u003c/li\u003e\" +\n          \"\u003cli\u003eYour annual out-of-pocket maximum limits what you pay for covered, in-network care. It usually does not include premiums, out-of-network bills, or services the plan excludes.\u003c/li\u003e\" +\n          \"\u003c/ul\u003e\";\n\n        lastSummary = [\n          \"Out-of-Pocket Health Cost Estimate\",\n          \"Procedure or bill amount: \" + money.format(careCost),\n          \"Estimated amount I pay: \" + money.format(youPay),\n          \"Applied to remaining deductible: \" + money.format(deductiblePart),\n          \"My coinsurance portion: \" + money.format(coinsurancePart),\n          \"Estimated plan share: \" + money.format(planShare),\n          \"Out-of-pocket room before this care: \" + money.format(remainingOop),\n          \"Out-of-pocket room after this care: \" + money.format(remainingAfter),\n          \"\",\n          \"This estimate is for informational purposes only. Actual costs depend on the insurer's allowed amount, network rules, copays, exclusions, and claim processing.\"\n        ].join(\"\\n\");\n        lastMailBody = lastSummary;\n\n        emptyState.style.display = \"none\";\n        results.classList.add(\"show\");\n\n        if (window.matchMedia(\"(max-width: 800px)\").matches) {\n          results.scrollIntoView({ behavior: window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches ? \"auto\" : \"smooth\", block: \"start\" });\n        }\n      }\n\n      function copyFallback(text) {\n        var area = document.createElement(\"textarea\");\n        area.value = text;\n        area.setAttribute(\"readonly\", \"\");\n        area.style.position = \"fixed\";\n        area.style.opacity = \"0\";\n        document.body.appendChild(area);\n        area.select();\n        var ok = false;\n        try { ok = document.execCommand(\"copy\"); } catch (e) { ok = false; }\n        document.body.removeChild(area);\n        return ok;\n      }\n\n      function copyResults() {\n        if (!lastSummary) return;\n        copyStatus.textContent = \"\";\n        if (navigator.clipboard \u0026\u0026 navigator.clipboard.writeText) {\n          navigator.clipboard.writeText(lastSummary).then(function () {\n            copyStatus.textContent = \"Results copied.\";\n          }).catch(function () {\n            copyStatus.textContent = copyFallback(lastSummary) ? \"Results copied.\" : \"Select and copy the results from your email draft.\";\n          });\n        } else {\n          copyStatus.textContent = copyFallback(lastSummary) ? \"Results copied.\" : \"Select and copy the results from your email draft.\";\n        }\n      }\n\n      function emailResults() {\n        if (!lastMailBody) return;\n        var subject = encodeURIComponent(\"My out-of-pocket health cost estimate\");\n        var body = encodeURIComponent(lastMailBody);\n        var mailLink = document.createElement(\"a\");\n        mailLink.href = \"mail\"+\"to:?subject=\" + subject + \"\u0026body=\" + body;\n        mailLink.style.display = \"none\";\n        document.body.appendChild(mailLink);\n        mailLink.click();\n        document.body.removeChild(mailLink);\n      }\n\n      form.addEventListener(\"submit\", calculate);\n      inputs.forEach(function (input) {\n        input.addEventListener(\"input\", function () {\n          input.setAttribute(\"aria-invalid\", \"false\");\n          if (errorBox.classList.contains(\"show\")) {\n            errorBox.classList.remove(\"show\");\n            errorBox.textContent = \"\";\n          }\n        });\n      });\n      document.getElementById(\"copyBtn\").addEventListener(\"click\", copyResults);\n      document.getElementById(\"emailBtn\").addEventListener(\"click\", emailResults);\n    })();\n  "])</script><script>self.__next_f.push([1,"34:T5cf,"])</script><script>self.__next_f.push([1,"@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}\n@media print {\n.mdp .back-link, .mdp .form-panel, .mdp .actions { display: none !important; }\n.mdp { width: 100%; padding: 0; }\n.mdp header { padding-top: 0; }\n.mdp .layout { display: block; }\n.mdp .result-panel { box-shadow: none; }\n.mdp details { display: block; }\n.mdp details \u003e * { display: block; }\n}"])</script><script>self.__next_f.push([1,"35:T1e61,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --bg:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--orange:#C44820;--orange-hover:#9E3A1A;--orange-ink:#171009;--blue:#0D7A6E;--green:#147C36;--green-soft:#E1F4E6;--error:#BD343B;--error-soft:#F3DADD;--focus:#0A665C;--shadow:0 20px 55px rgba(11, 19, 32, .12) }\n[data-theme=\"dark\"] .mdp { --bg:#0b1320;--surface:#141922;--surface-2:#1d2530;--ink:#f5f5f5;--muted:#adb7c4;--line:#323d4c;--orange:#ff5d2a;--orange-hover:#ffab46;--orange-ink:#161009;--blue:#7eaddc;--green:#39ff14;--green-soft:#172a1b;--error:#ff8188;--error-soft:#351d22;--focus:#87b9e9;--shadow:0 20px 55px rgba(0, 0, 0, .32) }\n  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 3px; }\n  .mdp input:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 55%, transparent); outline-offset: 3px; }\n  .mdp .layout { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(330px, .96fr); gap: 22px; align-items: start; }\n  .mdp .panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }\n  .mdp .form-panel { padding: 30px; }\n  .mdp .panel-head { display: flex; justify-content: space-between; gap: 20px; align-items: baseline; margin-bottom: 25px; }\n  .mdp h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }\n  .mdp .step { color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-size: .76rem; white-space: nowrap; }\n  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; }\n  .mdp .field { min-width: 0; }\n  .mdp .field.full { grid-column: 1 / -1; }\n  .mdp label { display: block; margin-bottom: 7px; font-size: .9rem; font-weight: 650; }\n  .mdp .input-wrap { position: relative; }\n  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-weight: 600; pointer-events: none; }\n  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-weight: 600; pointer-events: none; }\n  .mdp .prefix { left: 14px; }\n  .mdp .suffix { right: 14px; }\n  .mdp input.with-prefix { padding-left: 31px; }\n  .mdp input.with-suffix { padding-right: 37px; }\n  .mdp input::placeholder { color: var(--muted); opacity: .66; font-family: \"IBM Plex Sans\", sans-serif; font-weight: 400; }\n  .mdp input:hover { border-color: color-mix(in srgb, var(--line) 60%, var(--ink)); }\n  .mdp input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent); outline: none; }\n  .mdp input[aria-invalid=\"true\"] { border-color: var(--error); }\n  .mdp input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }\n  .mdp input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }\n  .mdp .hint { display: block; margin-top: 7px; color: var(--muted); font-size: .76rem; line-height: 1.4; }\n  .mdp .form-note { margin: 22px 0 0; padding: 14px 15px; border-left: 3px solid var(--blue); background: color-mix(in srgb, var(--blue) 9%, var(--surface)); color: var(--muted); font-size: .84rem; }\n  .mdp .primary { width: 100%; min-height: 52px; margin-top: 22px; border: 0; border-radius: 6px; background: #FF5D2A; color: var(--orange-ink); font-weight: 700; cursor: pointer; }\n  .mdp .primary:hover { background: var(--orange-hover); }\n  .mdp .error-box { display: none; margin-top: 14px; padding: 12px 14px; background: var(--error-soft); color: var(--error); font-size: .86rem; font-weight: 600; }\n  .mdp .error-box.show { display: block; }\n  .mdp .result-panel { min-height: 420px; overflow: hidden; }\n  .mdp .empty-state { min-height: 420px; display: grid; place-items: center; padding: 44px; text-align: center; }\n  .mdp .empty-figure { width: 140px; height: 140px; margin: 0 auto 24px; position: relative; border-radius: 50%; border: 18px solid var(--surface-2); border-top-color: var(--orange); transform: rotate(24deg); }\n  .mdp .empty-figure::after { content: \"$\"; position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-24deg); font-family: \"IBM Plex Mono\", monospace; font-size: 2.5rem; font-weight: 600; color: var(--muted); }\n  .mdp .empty-state h2 { font-size: 1.35rem; }\n  .mdp .empty-state p { margin: 8px auto 0; max-width: 320px; color: var(--muted); font-size: .92rem; }\n  .mdp .results { display: none; }\n  .mdp .results.show { display: block; }\n  .mdp .result-hero { padding: 30px; background: var(--green-soft); border-bottom: 1px solid var(--line); }\n  .mdp .result-label { margin: 0 0 5px; color: var(--muted); font-size: .85rem; font-weight: 600; }\n  .mdp .result-number { margin: 0; color: var(--green); font-family: \"IBM Plex Mono\", monospace; font-size: clamp(2.45rem, 7vw, 4.2rem); line-height: 1; letter-spacing: -.06em; overflow-wrap: anywhere; }\n  .mdp .result-sub { margin: 11px 0 0; color: var(--muted); font-size: .83rem; }\n  .mdp .breakdown { padding: 26px 30px 8px; }\n  .mdp .row { display: flex; justify-content: space-between; gap: 18px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }\n  .mdp .row span:first-child { color: var(--muted); }\n  .mdp .row strong { font-family: \"IBM Plex Mono\", monospace; text-align: right; }\n  .mdp .cap-note { display: none; margin: 18px 30px 0; padding: 13px 14px; background: color-mix(in srgb, var(--green) 10%, var(--surface)); color: var(--ink); font-size: .84rem; }\n  .mdp .cap-note.show { display: block; }\n  .mdp .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 22px 30px 24px; }\n  .mdp .action { min-height: 46px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer; }\n  .mdp .action:hover { background: var(--surface-2); }\n  .mdp .action.email { border-color: var(--orange); background: #FF5D2A; color: var(--orange-ink); }\n  .mdp .action.email:hover { background: var(--orange-hover); }\n  .mdp .copy-status { grid-column: 1 / -1; min-height: 19px; color: var(--green); text-align: center; font-size: .78rem; font-weight: 600; }\n  .mdp details { margin: 0 30px 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }\n  .mdp summary { padding: 17px 0; cursor: pointer; font-weight: 700; list-style: none; }\n  .mdp summary::-webkit-details-marker { display: none; }\n  .mdp summary::after { content: \"+\"; float: right; color: var(--orange); font-family: \"IBM Plex Mono\", monospace; font-size: 1.25rem; }\n  .mdp details[open] summary::after { content: \"−\"; }\n  .mdp .explanation { padding: 0 0 18px; color: var(--muted); font-size: .9rem; }\n  .mdp .explanation p { margin: 0 0 12px; }\n  .mdp .explanation ul { margin: 0; padding-left: 20px; }\n  .mdp .explanation li + li { margin-top: 9px; }\n@media (max-width: 800px) {\n  .mdp .layout { grid-template-columns: 1fr; }\n  .mdp .result-panel { min-height: 0; }\n  .mdp .empty-state { min-height: 300px; }\n}\n@media (max-width: 500px) {\n  .mdp .form-panel { padding: 22px 18px; }\n  .mdp .field-grid { grid-template-columns: 1fr; gap: 17px; }\n  .mdp .field.full { grid-column: auto; }\n  .mdp .result-hero { padding: 24px 20px; }\n  .mdp .breakdown { padding: 20px 20px 4px; }\n  .mdp .row { gap: 10px; font-size: .85rem; }\n  .mdp .cap-note { margin: 16px 20px 0; }\n  .mdp .actions { grid-template-columns: 1fr; padding: 20px; }\n  .mdp .copy-status { grid-column: auto; }\n  .mdp details { margin: 0 20px 24px; }\n  .mdp .empty-state { padding: 34px 22px; }\n  .mdp .empty-figure { width: 110px; height: 110px; border-width: 14px; }\n}"])</script><script>self.__next_f.push([1,"27:[\"$\",\"$L31\",null,{\"page\":{\"url\":\"/money/out-of-pocket-health-cost-estimator/\",\"title\":\"Out-of-Pocket Health Cost Estimator | Honed Money\",\"description\":\"What you'll actually owe. Free out-of-pocket health cost estimator from Honed Money — plain-English results, no signup needed.\",\"og\":{},\"twitter\":{},\"canonical\":\"https://honedsignal.com/money/out-of-pocket-health-cost-estimator/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[{\"type\":\"para\",\"html\":\"Health costs\"},{\"type\":\"raw\",\"html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/health.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\"\u003eWhat could this care cost you?\u003c/h1\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Estimate your share of a medical bill after your deductible and coinsurance, without losing sight of your plan’s annual out-of-pocket limit.\"}],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca class=\\\"back-link\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"$32\"},{\"type\":\"para\",\"html\":\"This estimate is for informational purposes only. Actual costs depend on your insurer’s allowed amount, network rules, copays, exclusions, and claim processing. Check your plan documents or ask your insurer for a pre-service estimate before making a care decision.\"},{\"type\":\"para\",\"html\":\"Last reviewed: October 2026.\"},{\"type\":\"heading\",\"level\":3,\"html\":\"What's next?\"},{\"type\":\"list\",\"ordered\":false,\"items\":[\"\u003ca href=\\\"/money/out-of-pocket-health-cost-estimator/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Out Of Pocket Health Cost Estimator calculators\u003c/a\u003e\",\"\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\"]},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/money/images/health.webp\"],\"scripts\":[\"$33\",\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Out-of-Pocket Health Cost Estimator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/out-of-pocket-health-cost-estimator/\\\",\\\"description\\\":\\\"What you'll actually owe. Free out-of-pocket health cost estimator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\",\"printCss\":\"$34\",\"printCssDropped\":2,\"pageCss\":\"$35\",\"pageCssDropped\":57,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\",\"/money/recent-tools.js\",\"/money/share-result.js\"],\"sharedOrder\":[\"recentTools\",\"shareResult\"],\"recentTools\":true,\"inputHints\":false,\"shareResult\":true,\"fuzzy\":false,\"searchAutocomplete\":false,\"homeAutocomplete\":false}}]\n"])</script><script>self.__next_f.push([1,"36:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n37:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n2b:[\"$\",\"$L29\",\"2\",{\"children\":\"This estimate is for informational purposes only. Actual costs depend on your insurer’s allowed amount, network rules, copays, exclusions, and claim processing. Check your plan documents or ask your insurer for a pre-service estimate before making a care decision.\"}]\n2c:[\"$\",\"$L29\",\"3\",{\"children\":\"Last reviewed: October 2026.\"}]\n2d:[\"$\",\"$L36\",\"4\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"What's next?\"}}]}]\n2e:[\"$\",\"div\",\"5\",{\"className\":\"hs-list\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cul\u003e\u003cli\u003e\u003ca href=\\\"/money/out-of-pocket-health-cost-estimator/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Out Of Pocket Health Cost Estimator calculators\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\u003c/li\u003e\u003c/ul\u003e\"}}]\n2f:[\"$\",\"div\",\"6\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n30:[\"$\",\"$L37\",null,{}]\n"])</script><script>self.__next_f.push([1,"1b:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"1f:[[\"$\",\"title\",\"0\",{\"children\":\"Out-of-Pocket Health Cost Estimator | Honed Money\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"What you'll actually owe. Free out-of-pocket health cost estimator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/out-of-pocket-health-cost-estimator/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Out-of-Pocket Health Cost Estimator | Honed Money\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"What you'll actually owe. Free out-of-pocket health cost estimator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"Out-of-Pocket Health Cost Estimator | Honed Money\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"What you'll actually owe. Free out-of-pocket health cost estimator from Honed Money — plain-English results, no signup needed.\"}]]\n23:null\n"])</script></body></html>

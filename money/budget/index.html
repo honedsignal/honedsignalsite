@@ -1,451 +1,65 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-  <head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#0b1320" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet" />
-    <title>Budget Money Calculators | Honed Money</title>
-    <style>
-      :root {
-        color-scheme: dark;
-        --page: #0b1320;
-        --surface: #141922;
-        --surface-hover: #181f2a;
-        --ink: #f5f5f5;
-        --muted: #b2bac6;
-        --line: #2a3240;
-        --accent: #ff5d2a;
-        --accent-strong: #ffa943;
-        --button-text: #0b1320;
-        --focus: #78a8dc;
-        --shadow: 0 22px 54px rgba(0, 0, 0, 0.28);
-      }
-
-      @media (prefers-color-scheme: light) {
-        :root {
-          color-scheme: light;
-          --page: #10141b;
-          --surface: #1a202a;
-          --surface-hover: #202734;
-          --ink: #ffffff;
-          --muted: #c0c7d1;
-          --line: #343d4c;
-          --accent: #ff5d2a;
-          --accent-strong: #ffad48;
-          --button-text: #0b1320;
-          --focus: #8bb9ea;
-          --shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
-        }
-      }
-
-      * { box-sizing: border-box; }
-
-      html { min-width: 320px; }
-
-      body {
-        margin: 0;
-        min-height: 100vh;
-        background: var(--page);
-        color: var(--ink);
-        font-family: "DM Sans", sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      a { color: inherit; }
-
-      .page {
-        width: min(1120px, calc(100% - 40px));
-        margin: 0 auto;
-        padding: calc(24px + env(safe-area-inset-top)) 0 calc(72px + env(safe-area-inset-bottom));
-      }
-
-      .back-link {
-        display: inline-block;
-        padding: 7px 0;
-        color: var(--muted);
-        font-size: 0.95rem;
-        font-weight: 600;
-        line-height: 1.4;
-        text-decoration: none;
-        text-underline-offset: 4px;
-      }
-
-      .back-link:hover { color: var(--ink); text-decoration: underline; }
-
-      .back-link:focus-visible,
-      .button:focus-visible {
-        outline: 3px solid var(--focus);
-        outline-offset: 4px;
-      }
-
-      .intro {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: end;
-        gap: 24px;
-        margin: clamp(48px, 9vw, 100px) 0 34px;
-        padding-bottom: 28px;
-        border-bottom: 1px solid var(--line);
-      }
-
-      h1 {
-        margin: 0;
-        max-width: 720px;
-        font-family: "Source Serif 4", Georgia, serif;
-        font-size: clamp(3.1rem, 8vw, 6.6rem);
-        font-weight: 700;
-        letter-spacing: -0.065em;
-        line-height: 0.88;
-      }
-
-      .intro p {
-        width: min(100%, 310px);
-        margin: 0 0 4px;
-        color: var(--muted);
-        font-size: clamp(1rem, 1.8vw, 1.16rem);
-        line-height: 1.55;
-      }
-
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 18px;
-      }
-
-      .card {
-        position: relative;
-        display: flex;
-        min-height: 310px;
-        flex-direction: column;
-        overflow: hidden;
-        padding: 28px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        background: var(--surface);
-        box-shadow: var(--shadow);
-        transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
-      }
-
-      .card::after {
-        content: "";
-        position: absolute;
-        right: -32px;
-        bottom: -54px;
-        width: 132px;
-        height: 132px;
-        border: 24px solid color-mix(in srgb, var(--accent) 21%, transparent);
-        border-radius: 50%;
-        pointer-events: none;
-      }
-
-      .card:hover {
-        background: var(--surface-hover);
-        border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-        transform: translateY(-2px);
-      }
-
-      .number {
-        color: var(--accent-strong);
-        font-size: 0.84rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-      }
-
-      h2 {
-        margin: 28px 0 10px;
-        font-family: "Source Serif 4", Georgia, serif;
-        font-size: clamp(1.72rem, 2.6vw, 2.2rem);
-        letter-spacing: -0.035em;
-        line-height: 1.08;
-      }
-
-      .card p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 1rem;
-        line-height: 1.55;
-      }
-
-      .button {
-        position: relative;
-        z-index: 1;
-        display: inline-flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 18px;
-        width: fit-content;
-        min-width: 150px;
-        min-height: 46px;
-        margin-top: auto;
-        padding: 12px 16px;
-        border-radius: 8px;
-        background: #FF5D2A;
-        color: var(--button-text);
-        font-size: 0.95rem;
-        font-weight: 700;
-        line-height: 1;
-        text-decoration: none;
-      }
-
-      .button:hover { background: var(--accent-strong); }
-      .arrow { font-size: 1.18rem; line-height: 1; }
-
-      @media (max-width: 800px) {
-        .intro {
-          grid-template-columns: 1fr;
-          align-items: start;
-          margin-top: 42px;
-        }
-
-        .intro p { width: min(100%, 560px); }
-        .grid { grid-template-columns: 1fr; }
-        .card { min-height: 250px; }
-      }
-
-      @media (max-width: 480px) {
-        .page { width: min(100% - 28px, 1120px); padding-top: calc(14px + env(safe-area-inset-top)); }
-        .intro { margin-top: 32px; padding-bottom: 22px; }
-        h1 { font-size: clamp(3rem, 19vw, 4.4rem); }
-        .card { min-height: 236px; padding: 24px; }
-        h2 { margin-top: 22px; }
-        .button { width: 100%; }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .card { transition: none; }
-      }
-    
-    .hs-hero-tool{border:2px solid var(--orange);border-radius:18px;padding:28px clamp(20px,4vw,36px);margin:0 0 32px;background:linear-gradient(135deg,color-mix(in srgb,var(--orange) 8%,var(--surface)),var(--surface));position:relative}
-    .hs-hero-tool .hero-badge{display:inline-block;background:#FF5D2A;color:var(--orange-on);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:4px 12px;border-radius:20px;margin-bottom:12px}
-    .hs-hero-tool h2{margin:0 0 8px;font-size:1.5rem}
-    .hs-hero-tool p{color:var(--muted);margin:0 0 16px}
-    .hs-hero-tool .tool-link{display:inline-block;background:#FF5D2A;color:var(--orange-on);padding:12px 28px;border-radius:10px;text-decoration:none;font-weight:600}
-    .hs-hero-tool .tool-link:hover{filter:brightness(1.08)}
-    .hs-next-steps{margin:0 0 8px}
-    .hs-next-steps h3{font-size:1.05rem;margin:0 0 12px;color:var(--muted);font-weight:600}
-    .hs-next-steps .step-links{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
-    .hs-next-steps .step-link{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-size:.92rem;background:var(--surface)}
-    .hs-next-steps .step-link:hover{border-color:var(--orange)}
-    .hs-next-steps .step-link .cue{color:var(--orange);font-weight:600}
-    .hs-all-tools-label{font-size:.95rem;color:var(--muted);margin:0 0 12px;font-weight:600}
-
-    </style>
-  
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed." />
-<link rel="canonical" href="https://honedsignal.com/money/budget/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"CollectionPage",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>Budget Money Calculators | Honed Money</title><meta name="description" content="Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><link rel="canonical" href="https://honedsignal.com/money/budget/"/><meta property="og:title" content="Budget Money Calculators | Honed Money"/><meta property="og:description" content="Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Budget Money Calculators | Honed Money"/><meta name="twitter:description" content="Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage",
 "name":"Budget Money Calculators | Honed Money","url":"https://honedsignal.com/money/budget/",
-"description":"Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed."}
-</script>
-<!-- honed-seo-end -->
-  <link rel="stylesheet" href="/money/print.css" media="print">
-
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-2">
-/* Theme kit (tranche 2): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --page: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-hover: #EFEDE8;
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --line: #D9D5CC;
-  --accent: #C44820;
-  --accent-strong: #9E3A1A;
-  --button-text: #0B1320;
-  --focus: #0D7A6E;
-}
-@media print {
-  html[data-theme="dark"] {
-  --page: #FAF8F4 !important;
-  --surface: #FFFFFF !important;
-  --surface-hover: #EFEDE8 !important;
-  --ink: #0B1320 !important;
-  --muted: #5F636A !important;
-  --line: #D9D5CC !important;
-  --accent: #C44820 !important;
-  --accent-strong: #9E3A1A !important;
-  --button-text: #0B1320 !important;
-  --focus: #0D7A6E !important;
-  }
-}
-</style>
-</head>
-  <body>
-    <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-      <a class="back-link" href="/money/">← Honed Money</a>
-
-      <section class="intro" aria-labelledby="page-title">
-        <style data-hs-hero>
-.hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
-.hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
-.hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
-@media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
-</style>
-<div class="hs-hero">
-  <img src="/money/images/budget.webp" alt="" aria-hidden="true">
-  <div class="shade"></div>
-  <h1 id="page-title" class="hs-hero-title">Budget</h1>
-</div>
-        <p>Simple plans for the month, the paycheck, and every dollar in between.</p>
-      </section>
-
-      <section class="hs-hero-tool" aria-label="Start here">
-      <span class="hero-badge">Start here</span>
-      <h2>50/30/20 Budget Calculator</h2>
-      <p>The classic split.</p>
-      <a class="tool-link" href="/money/50-30-20-budget-calculator/">Open tool →</a>
-    </section>
-
-    <div class="hs-next-steps">
-      <h3>Next steps</h3>
-      <div class="step-links">
-      <a class="step-link" href="/money/monthly-budget-planner/"><span class="cue">Plan month by month →</span> Monthly Budget Planner</a>
-      <a class="step-link" href="/money/paycheck-budget-planner/"><span class="cue">Budget per paycheck →</span> Paycheck Budget Planner</a>
-      </div>
-    </div>
-
-    <p class="hs-all-tools-label">All calculators in this section:</p>
-    <section class="grid" aria-label="Budget calculators and planners">
-        <article class="card">
-          <span class="number">01</span>
-          <h2>Monthly Budget Planner</h2>
-          <p>Every dollar, assigned.</p>
-          <a class="button" href="/money/monthly-budget-planner/" aria-label="Open Monthly Budget Planner">
-            <span>Open tool</span><span class="arrow" aria-hidden="true">→</span>
-          </a>
-        </article>
-
-        <article class="card">
-          <span class="number">02</span>
-          <h2>50/30/20 Budget Calculator</h2>
-          <p>The classic split.</p>
-          <a class="button" href="/money/50-30-20-budget-calculator/" aria-label="Open 50/30/20 Budget Calculator">
-            <span>Open tool</span><span class="arrow" aria-hidden="true">→</span>
-          </a>
-        </article>
-
-        <article class="card">
-          <span class="number">03</span>
-          <h2>Paycheck Budget Planner</h2>
-          <p>Stretch it to payday.</p>
-          <a class="button" href="/money/paycheck-budget-planner/" aria-label="Open Paycheck Budget Planner">
-            <span>Open tool</span><span class="arrow" aria-hidden="true">→</span>
-          </a>
-        </article>
-            <article class="card">
-          <span class="number">04</span>
-          <h2>Irregular Income Budget</h2>
-          <p>Budgeting when every paycheck is different.</p>
-          <a class="button" href="/money/irregular-income-budget/" aria-label="Open Irregular Income Budget">
-            <span>Open tool</span><span class="arrow" aria-hidden="true">→</span>
-          </a>
-        </article>
-
-      <article class="card">
-          <span class="number">05</span>
-          <h2>Zero-Based Budget</h2>
-          <p>Give every dollar a job.</p>
-          <a class="button" href="/money/zero-based-budget/" aria-label="Open Zero-Based Budget">
-            <span>Open tool</span><span class="arrow" aria-hidden="true">→</span>
-          </a>
-        </article>
-
-      <article class="card">
-          <span class="number">06</span>
-          <h2>Sinking Funds</h2>
-          <p>Save monthly for big expenses.</p>
-          <a class="button" href="/money/sinking-funds/" aria-label="Open Sinking Funds">
-            <span>Open tool</span><span class="arrow" aria-hidden="true">→</span>
-          </a>
-        </article>
-<article class="card">
-          <span class="number">07</span>
-          <h2>Bill Shortfall Calculator</h2>
-          <p>Will you make it to payday? Find the gap.</p>
-          <a class="button" href="/money/bill-shortfall-calculator/" aria-label="Open Bill Shortfall Calculator">
-            <span>Open tool</span><span class="arrow" aria-hidden="true">→</span>
-          </a>
-        </article>
-      <article class="card">
-          <span class="number">08</span>
-          <h2>Salary for Lifestyle Calculator</h2>
-          <p>Start from the life, not the job.</p>
-          <a class="button" href="/money/salary-for-lifestyle/" aria-label="Open Salary for Lifestyle Calculator">
-            <span>Open tool</span><span class="arrow" aria-hidden="true">→</span>
-          </a>
-        </article>
-
-
-
-
-
-      <article class="card">
-          <span class="number">09</span>
-          <h2>Unit Price Calculator</h2>
-          <p>Which package size is the better buy?</p>
-          <a class="button" href="/money/unit-price-calculator/" aria-label="Open Unit Price Calculator">
-            <span>Open tool</span><span class="arrow" aria-hidden="true">→</span>
-          </a>
-        </article>
-
-      <article class="card">
-          <span class="number">10</span>
-          <h2>Subscription Tracker</h2>
-          <p>Every subscription, one honest monthly total.</p>
-          <a class="button" href="/money/subscription-tracker/" aria-label="Open Subscription Tracker">
-            <span>Open tool</span><span class="arrow" aria-hidden="true">→</span>
-          </a>
-        </article>
-</section>
-    </main>
-  <div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.      
-</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-</body>
-</html>
+"description":"Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed."}</script><style>@media print {
+.mdp * { background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important; }
+.mdp { background: #fff !important;
+    color: #000 !important; }
+.mdp { font-size: 12pt;
+    line-height: 1.45; }
+.mdp /* Chrome/Safari link URLs are noise on paper. */
+  a { color: #000 !important; text-decoration: none !important; }
+.mdp a[href^="http"]:after { content: ""; }
+.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */
+  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type="submit"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }
+.mdp /* Keep form state readable: show inputs as plain values. */
+  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;
+    color: #000 !important; }
+.mdp /* Avoid splitting result blocks across pages. */
+  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }
+.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }
+.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }
+}</style><style>[data-theme="light"] .mdp { --page:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--accent:#C44820;--accent-strong:#9E3A1A;--button-text:#0B1320;--focus:#0D7A6E;--shadow:0 22px 54px rgba(0, 0, 0, 0.28) }
+[data-theme="dark"] .mdp { --page:#0b1320;--surface:#141922;--surface-hover:#181f2a;--ink:#f5f5f5;--muted:#b2bac6;--line:#2a3240;--accent:#ff5d2a;--accent-strong:#ffa943;--button-text:#0b1320;--focus:#78a8dc;--shadow:0 22px 54px rgba(0, 0, 0, 0.28) }
+  .mdp .button:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .mdp .button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; width: fit-content; min-width: 150px; min-height: 46px; margin-top: auto; padding: 12px 16px; border-radius: 8px; background: #FF5D2A; color: var(--button-text); font-size: 0.95rem; font-weight: 700; line-height: 1; text-decoration: none; }
+  .mdp .button:hover { background: var(--accent-strong); }
+  .mdp .arrow { font-size: 1.18rem; line-height: 1; }
+@media (max-width: 480px) {
+  .mdp .button { width: 100%; }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a class="back-link" href="/money/">← Honed Money</a></p></div><div class="hs-raw"><div class="hs-hero">
+<img alt="" aria-hidden="true" src="/money/images/budget.webp"/>
+<div class="shade"></div>
+<h1 class="hs-hero-title" id="page-title">Budget</h1>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Simple plans for the month, the paycheck, and every dollar in between.</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Start here</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>50/30/20 Budget Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">The classic split.</span><div><p class="hs-p"><a class="tool-link" href="/money/50-30-20-budget-calculator/">Open tool →</a></p></div><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>Next steps</span></h3><div><p class="hs-p"><a class="step-link" href="/money/monthly-budget-planner/"><span class="cue">Plan month by month →</span> Monthly Budget Planner</a>
+<a class="step-link" href="/money/paycheck-budget-planner/"><span class="cue">Budget per paycheck →</span> Paycheck Budget Planner</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">All calculators in this section:</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">01</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Monthly Budget Planner</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Every dollar, assigned.</span><div><p class="hs-p"><a aria-label="Open Monthly Budget Planner" class="button" href="/money/monthly-budget-planner/">
+<span>Open tool</span><span aria-hidden="true" class="arrow">→</span>
+</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">02</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>50/30/20 Budget Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">The classic split.</span><div><p class="hs-p"><a aria-label="Open 50/30/20 Budget Calculator" class="button" href="/money/50-30-20-budget-calculator/">
+<span>Open tool</span><span aria-hidden="true" class="arrow">→</span>
+</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">03</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Paycheck Budget Planner</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Stretch it to payday.</span><div><p class="hs-p"><a aria-label="Open Paycheck Budget Planner" class="button" href="/money/paycheck-budget-planner/">
+<span>Open tool</span><span aria-hidden="true" class="arrow">→</span>
+</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">04</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Irregular Income Budget</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Budgeting when every paycheck is different.</span><div><p class="hs-p"><a aria-label="Open Irregular Income Budget" class="button" href="/money/irregular-income-budget/">
+<span>Open tool</span><span aria-hidden="true" class="arrow">→</span>
+</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">05</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Zero-Based Budget</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Give every dollar a job.</span><div><p class="hs-p"><a aria-label="Open Zero-Based Budget" class="button" href="/money/zero-based-budget/">
+<span>Open tool</span><span aria-hidden="true" class="arrow">→</span>
+</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">06</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Sinking Funds</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Save monthly for big expenses.</span><div><p class="hs-p"><a aria-label="Open Sinking Funds" class="button" href="/money/sinking-funds/">
+<span>Open tool</span><span aria-hidden="true" class="arrow">→</span>
+</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">07</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Bill Shortfall Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Will you make it to payday? Find the gap.</span><div><p class="hs-p"><a aria-label="Open Bill Shortfall Calculator" class="button" href="/money/bill-shortfall-calculator/">
+<span>Open tool</span><span aria-hidden="true" class="arrow">→</span>
+</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">08</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Salary for Lifestyle Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Start from the life, not the job.</span><div><p class="hs-p"><a aria-label="Open Salary for Lifestyle Calculator" class="button" href="/money/salary-for-lifestyle/">
+<span>Open tool</span><span aria-hidden="true" class="arrow">→</span>
+</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">09</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Unit Price Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Which package size is the better buy?</span><div><p class="hs-p"><a aria-label="Open Unit Price Calculator" class="button" href="/money/unit-price-calculator/">
+<span>Open tool</span><span aria-hidden="true" class="arrow">→</span>
+</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">10</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Subscription Tracker</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Every subscription, one honest monthly total.</span><div><p class="hs-p"><a aria-label="Open Subscription Tracker" class="button" href="/money/subscription-tracker/">
+<span>Open tool</span><span aria-hidden="true" class="arrow">→</span>
+</a></p></div><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n1a:\"ViewportBoundary\"\n1b:I[97367,[\"$2\"],\"$1a\"]\n1d:\"MetadataBoundary\"\n1e:I[97367,[\"$2\"],\"$1d\"]\n1f:\"$Sreact.suspense\"\n21:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n16:X\n17:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[\"$L18\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]],\"$L19\"]}],\"p\":false,\"v\":null}}]]\n15:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"budget\",\"s\":[\"decide\",\"guides\"]},\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$16\"},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"budget\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1b\",null,{\"children\":\"$L1c\"}],[\"$\",\"$L1e\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1f\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L20\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$21\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"22:I[97367,[\"$2\"],\"OutletBoundary\"]\n16:C\n19:[\"$\",\"$L22\",null,{\"children\":[\"$\",\"$1f\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@23\"}]}]\n"])</script><script>self.__next_f.push([1,"26:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n24:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}25:T474,[data-theme=\"light\"] .mdp { --page:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--accent:#C44820;--accent-strong:#9E3A1A;--button-text:#0B1320;--focus:#0D7A6E;--shadow:0 22px 54px rgba(0, 0, 0, 0.28) }\n[data-theme=\"dark\"] .mdp { --page:#0b1320;--surface:#141922;--surface-hover:#181f2a;--ink:#f5f5f5;--muted:#b2bac6;--line:#2a3240;--accent:#ff5d2a;--accent-strong:#ffa943;--button-text:#0b1320;--focus:#78a8dc;--shadow:0 22px 54px rgba(0, 0, 0, 0.28) }\n  .mdp .button:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }\n  .mdp .button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; width: fit-content; min-width: 150px; min-height: 46px; margin-top: auto; padding: 12px 16px; border-radius: 8px; background: #FF5D2A; color: var(--button-text); font-size: 0.95rem; font-weight: 700; line-height: 1; text-decoration: none; }\n  .mdp .button:hover { background: var(--accent-strong); }\n  .mdp .arrow { font-size: 1.18rem; line-height: 1; }\n@media (max-width: 480px) {\n  .mdp .button { width: 100%; }\n}"])</script><script>self.__next_f.push([1,"18:[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"CollectionPage\\\",\\n\\\"name\\\":\\\"Budget Money Calculators | Honed Money\\\",\\\"url\\\":\\\"https://honedsignal.com/money/budget/\\\",\\n\\\"description\\\":\\\"Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed.\\\"}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$24\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$25\"}}],[\"$\",\"$L26\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,null,null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"back-link\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/budget.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003eBudget\u003c/h1\u003e\\n\u003c/div\u003e\"}}],\"$L27\",\"$L28\",\"$L29\",\"$L2a\",\"$L2b\",\"$L2c\",\"$L2d\",\"$L2e\",\"$L2f\",\"$L30\",\"$L31\",\"$L32\",\"$L33\",\"$L34\",\"$L35\",\"$L36\",\"$L37\",\"$L38\",\"$L39\",\"$L3a\",\"$L3b\",\"$L3c\",\"$L3d\",\"$L3e\",\"$L3f\",\"$L40\",\"$L41\",\"$L42\",\"$L43\",\"$L44\",\"$L45\",\"$L46\",\"$L47\",\"$L48\",\"$L49\",\"$L4a\",\"$L4b\",\"$L4c\",\"$L4d\",\"$L4e\",\"$L4f\",\"$L50\",\"$L51\",\"$L52\",\"$L53\",\"$L54\",\"$L55\",\"$L56\",\"$L57\"]}]]}],\"$L58\"]}],\"$L59\"]}]\n"])</script><script>self.__next_f.push([1,"5a:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n5b:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n5c:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n5d:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n27:[\"$\",\"$L5a\",\"2\",{\"children\":\"Simple plans for the month, the paycheck, and every dollar in between.\"}]\n28:[\"$\",\"$L5a\",\"3\",{\"children\":\"Start here\"}]\n29:[\"$\",\"$L5b\",\"4\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"50/30/20 Budget Calculator\"}}]}]\n2a:[\"$\",\"$L5a\",\"5\",{\"children\":\"The classic split.\"}]\n2b:[\"$\",\"div\",\"6\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/50-30-20-budget-calculator/\\\"\u003eOpen tool →\u003c/a\u003e\u003c/p\u003e\"}}]\n2c:[\"$\",\"$L5b\",\"7\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Next steps\"}}]}]\n2d:[\"$\",\"div\",\"8\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"step-link\\\" href=\\\"/money/monthly-budget-planner/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003ePlan month by month →\u003c/span\u003e Monthly Budget Planner\u003c/a\u003e\\n\u003ca class=\\\"step-link\\\" href=\\\"/money/paycheck-budget-planner/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eBudget per paycheck →\u003c/span\u003e Paycheck Budget Planner\u003c/a\u003e\u003c/p\u003e\"}}]\n2e:[\"$\",\"$L5a\",\"9\",{\"children\":\"All calculators in this section:\"}]\n2f:[\"$\",\"$L5a\",\"10\",{\"children\":\"01\"}]\n30:[\"$\",\"$L5b\",\"11\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Monthly Budget Planner\"}}]}]\n31:[\"$\",\"$L5a\",\"12\",{\"children\":\"Every dollar, assigned.\"}]\n32:[\"$\",\"div\",\"13\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Open Monthly Budget Planner\\\" class=\\\"button\\\" href=\\\"/money/monthly-budget-planner/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n33:[\"$\",\"$L5a\",\"14\",{\"children\":\"02\"}]\n34:[\"$\",\"$L5b\",\"15\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"50/30/20 Budget Calculator\"}}]}]\n35:[\"$\",\"$L5a\",\"16\",{\"children\":\"The classic split.\"}]\n36:[\"$\",\"div\",\"17\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Open 50/30/20 Budget Calculator\\\" class=\\\"button\\\" href=\\\"/money/50-30-20-budget-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n37:[\"$\",\"$L5a\",\"18\",{\"children\":\"03\"}]\n38:[\"$\",\"$L5b\",\"19\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Paycheck Budget Planner\"}}]}]\n39:[\"$\",\"$L5a\",\"20\",{\"children\":\"Stretch it to payday.\"}]\n3a:[\"$\",\"div\",\"21\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Open Paycheck Budget Planner\\\" class=\\\"button\\\" href=\\\"/money/paycheck-budget-planner/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n3b:[\"$\",\"$L5a\",\"22\",{\"children\":\"04\"}]\n3c:[\"$\",\"$L5b\",\"23\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Irregular Income Budget\"}}]}]\n3d:[\"$\",\"$L5a\",\"24\",{\"children\":\"Budgeting when every paycheck is different.\"}]\n3e:[\"$\",\"div\",\"25\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Open Irregular Income Budget\\\" class=\\\"button\\\" href=\\\"/money/irregular-income-budget/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n3f:[\"$\",\"$L5a\",\"26\",{\"children\":\"05\"}]\n40:[\"$\",\"$L5b\",\"27\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Zero-Based Budget\"}}]}]\n41:[\"$\",\"$L5a\",\"28\",{\"children\":\"Give every dollar a job.\"}]\n42:[\"$\",\"div\",\"29\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Open Zero-Based Budget\\\" class=\\\"button\\\" href=\\\"/money/zero-based-budget/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n43:[\"$\",\"$L5a\",\"30\",{\"children\":\"06\"}]\n44:[\"$\",\"$L5b\","])</script><script>self.__next_f.push([1,"\"31\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Sinking Funds\"}}]}]\n45:[\"$\",\"$L5a\",\"32\",{\"children\":\"Save monthly for big expenses.\"}]\n46:[\"$\",\"div\",\"33\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Open Sinking Funds\\\" class=\\\"button\\\" href=\\\"/money/sinking-funds/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n47:[\"$\",\"$L5a\",\"34\",{\"children\":\"07\"}]\n48:[\"$\",\"$L5b\",\"35\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Bill Shortfall Calculator\"}}]}]\n49:[\"$\",\"$L5a\",\"36\",{\"children\":\"Will you make it to payday? Find the gap.\"}]\n4a:[\"$\",\"div\",\"37\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Open Bill Shortfall Calculator\\\" class=\\\"button\\\" href=\\\"/money/bill-shortfall-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n4b:[\"$\",\"$L5a\",\"38\",{\"children\":\"08\"}]\n4c:[\"$\",\"$L5b\",\"39\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Salary for Lifestyle Calculator\"}}]}]\n4d:[\"$\",\"$L5a\",\"40\",{\"children\":\"Start from the life, not the job.\"}]\n4e:[\"$\",\"div\",\"41\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Open Salary for Lifestyle Calculator\\\" class=\\\"button\\\" href=\\\"/money/salary-for-lifestyle/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n4f:[\"$\",\"$L5a\",\"42\",{\"children\":\"09\"}]\n50:[\"$\",\"$L5b\",\"43\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Unit Price Calculator\"}}]}]\n51:[\"$\",\"$L5a\",\"44\",{\"children\":\"Which package size is the better buy?\"}]\n52:[\"$\",\"div\",\"45\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Open Unit Price Calculator\\\" class=\\\"button\\\" href=\\\"/money/unit-price-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n53:[\"$\",\"$L5a\",\"46\",{\"children\":\"10\"}]\n54:[\"$\",\"$L5b\",\"47\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Subscription Tracker\"}}]}]\n55:[\"$\",\"$L5a\",\"48\",{\"children\":\"Every subscription, one honest monthly total.\"}]\n56:[\"$\",\"div\",\"49\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Open Subscription Tracker\\\" class=\\\"button\\\" href=\\\"/money/subscription-tracker/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n57:[\"$\",\"div\",\"50\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n58:[\"$\",\"$L5c\",null,{}]\n5e:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n."])</script><script>self.__next_f.push([1,"mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}5f:T474,[data-theme=\"light\"] .mdp { --page:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--accent:#C44820;--accent-strong:#9E3A1A;--button-text:#0B1320;--focus:#0D7A6E;--shadow:0 22px 54px rgba(0, 0, 0, 0.28) }\n[data-theme=\"dark\"] .mdp { --page:#0b1320;--surface:#141922;--surface-hover:#181f2a;--ink:#f5f5f5;--muted:#b2bac6;--line:#2a3240;--accent:#ff5d2a;--accent-strong:#ffa943;--button-text:#0b1320;--focus:#78a8dc;--shadow:0 22px 54px rgba(0, 0, 0, 0.28) }\n  .mdp .button:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }\n  .mdp .button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; width: fit-content; min-width: 150px; min-height: 46px; margin-top: auto; padding: 12px 16px; border-radius: 8px; background: #FF5D2A; color: var(--button-text); font-size: 0.95rem; font-weight: 700; line-height: 1; text-decoration: none; }\n  .mdp .button:hover { background: var(--accent-strong); }\n  .mdp .arrow { font-size: 1.18rem; line-height: 1; }\n@media (max-width: 480px) {\n  .mdp .button { width: 100%; }\n}"])</script><script>self.__next_f.push([1,"59:[\"$\",\"$L5d\",null,{\"page\":{\"url\":\"/money/budget/\",\"title\":\"Budget Money Calculators | Honed Money\",\"description\":\"Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed.\",\"og\":{},\"twitter\":{},\"canonical\":\"https://honedsignal.com/money/budget/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca class=\\\"back-link\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/budget.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003eBudget\u003c/h1\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Simple plans for the month, the paycheck, and every dollar in between.\"},{\"type\":\"para\",\"html\":\"Start here\"},{\"type\":\"heading\",\"level\":2,\"html\":\"50/30/20 Budget Calculator\"},{\"type\":\"para\",\"html\":\"The classic split.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/50-30-20-budget-calculator/\\\"\u003eOpen tool →\u003c/a\u003e\"},{\"type\":\"heading\",\"level\":3,\"html\":\"Next steps\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"step-link\\\" href=\\\"/money/monthly-budget-planner/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003ePlan month by month →\u003c/span\u003e Monthly Budget Planner\u003c/a\u003e\\n\u003ca class=\\\"step-link\\\" href=\\\"/money/paycheck-budget-planner/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eBudget per paycheck →\u003c/span\u003e Paycheck Budget Planner\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"All calculators in this section:\"},{\"type\":\"para\",\"html\":\"01\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Monthly Budget Planner\"},{\"type\":\"para\",\"html\":\"Every dollar, assigned.\"},{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Open Monthly Budget Planner\\\" class=\\\"button\\\" href=\\\"/money/monthly-budget-planner/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"02\"},{\"type\":\"heading\",\"level\":2,\"html\":\"50/30/20 Budget Calculator\"},{\"type\":\"para\",\"html\":\"The classic split.\"},{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Open 50/30/20 Budget Calculator\\\" class=\\\"button\\\" href=\\\"/money/50-30-20-budget-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"03\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Paycheck Budget Planner\"},{\"type\":\"para\",\"html\":\"Stretch it to payday.\"},{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Open Paycheck Budget Planner\\\" class=\\\"button\\\" href=\\\"/money/paycheck-budget-planner/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"04\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Irregular Income Budget\"},{\"type\":\"para\",\"html\":\"Budgeting when every paycheck is different.\"},{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Open Irregular Income Budget\\\" class=\\\"button\\\" href=\\\"/money/irregular-income-budget/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"05\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Zero-Based Budget\"},{\"type\":\"para\",\"html\":\"Give every dollar a job.\"},{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Open Zero-Based Budget\\\" class=\\\"button\\\" href=\\\"/money/zero-based-budget/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"06\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Sinking Funds\"},{\"type\":\"para\",\"html\":\"Save monthly for big expenses.\"},{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Open Sinking Funds\\\" class=\\\"button\\\" href=\\\"/money/sinking-funds/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"07\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Bill Shortfall Calculator\"},{\"type\":\"para\",\"html\":\"Will you make it to payday? Find the gap.\"},{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Open Bill Shortfall Calculator\\\" class=\\\"button\\\" href=\\\"/money/bill-shortfall-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"08\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Salary for Lifestyle Calculator\"},{\"type\":\"para\",\"html\":\"Start from the life, not the job.\"},{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Open Salary for Lifestyle Calculator\\\" class=\\\"button\\\" href=\\\"/money/salary-for-lifestyle/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"09\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Unit Price Calculator\"},{\"type\":\"para\",\"html\":\"Which package size is the better buy?\"},{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Open Unit Price Calculator\\\" class=\\\"button\\\" href=\\\"/money/unit-price-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"10\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Subscription Tracker\"},{\"type\":\"para\",\"html\":\"Every subscription, one honest monthly total.\"},{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Open Subscription Tracker\\\" class=\\\"button\\\" href=\\\"/money/subscription-tracker/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\u003cspan aria-hidden=\\\"true\\\" class=\\\"arrow\\\"\u003e→\u003c/span\u003e\\n\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/money/images/budget.webp\"],\"scripts\":[\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"CollectionPage\\\",\\n\\\"name\\\":\\\"Budget Money Calculators | Honed Money\\\",\\\"url\\\":\\\"https://honedsignal.com/money/budget/\\\",\\n\\\"description\\\":\\\"Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed.\\\"}\",\"printCss\":\"$5e\",\"printCssDropped\":2,\"pageCss\":\"$5f\",\"pageCssDropped\":52,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\"],\"sharedOrder\":[],\"recentTools\":false,\"inputHints\":false,\"shareResult\":false,\"fuzzy\":false,\"searchAutocomplete\":false,\"homeAutocomplete\":false}}]\n"])</script><script>self.__next_f.push([1,"1c:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"20:[[\"$\",\"title\",\"0\",{\"children\":\"Budget Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/budget/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Budget Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"Budget Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"Free budget calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}]]\n23:null\n"])</script></body></html>

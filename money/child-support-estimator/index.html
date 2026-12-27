@@ -1,931 +1,235 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <title>Child Support Estimator | Honed Money</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
-
-    :root {
-      color-scheme: light dark;
-      --bg: #f3f5f6;
-      --surface: #ffffff;
-      --surface-2: #e9eef1;
-      --ink: #0b1320;
-      --muted: #53606c;
-      --line: #cbd3d9;
-      --line-strong: #9fabba;
-      --blue: #4778ad;
-      --blue-soft: #deebf7;
-      --orange: #e47700;
-      --orange-hover: #c96600;
-      --orange-ink: #151006;
-      --green: #147b33;
-      --green-soft: #e1f4e6;
-      --red: #bd363d;
-      --red-soft: #fbe3e5;
-      --shadow: 0 22px 60px rgba(11, 19, 32, .09);
-    }
-
-    html[data-theme="dark"] {
-        --bg: #0b1320;
-        --surface: #131922;
-        --surface-2: #1b2430;
-        --ink: #f5f7f8;
-        --muted: #adb8c3;
-        --line: #2e3947;
-        --line-strong: #495767;
-        --blue: #74a5d8;
-        --blue-soft: #132e2a;
-        --orange: #ff5d2a;
-        --orange-hover: #ffad49;
-        --orange-ink: #171006;
-        --green: #39ff14;
-        --green-soft: #17351b;
-        --red: #ff7a80;
-        --red-soft: #3a2024;
-        --shadow: 0 24px 72px rgba(0, 0, 0, .38);
-      }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; background: var(--bg); }
-    body {
-      margin: 0;
-      min-width: 320px;
-      background:
-        linear-gradient(90deg, transparent 0 76%, color-mix(in srgb, var(--blue) 6%, transparent) 76% 76.12%, transparent 76.12%),
-        var(--bg);
-      color: var(--ink);
-      font-family: Manrope, sans-serif;
-      font-size: 16px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-    button, input { font: inherit; }
-    button, input, a, summary { -webkit-tap-highlight-color: transparent; }
-    a { color: inherit; }
-
-    .page {
-      width: min(1160px, calc(100% - 40px));
-      margin: 0 auto;
-      padding: max(18px, env(safe-area-inset-top)) 0 max(54px, env(safe-area-inset-bottom));
-    }
-
-    .money-home {
-      display: inline-block;
-      margin-bottom: 38px;
-      color: var(--blue);
-      font-size: .8rem;
-      font-weight: 800;
-      text-decoration: none;
-    }
-    .money-home:hover { color: var(--orange); text-decoration: underline; text-underline-offset: 4px; }
-    .money-home:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
-      outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent);
-      outline-offset: 3px;
-    }
-
-    .intro {
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
-      gap: 42px;
-      align-items: end;
-      margin-bottom: 32px;
-    }
-    h1 {
-      margin: 0;
-      max-width: 760px;
-      font-size: clamp(2.65rem, 6.2vw, 5.7rem);
-      line-height: .94;
-      letter-spacing: -.058em;
-      font-weight: 800;
-    }
-    h1 span { color: var(--orange); }
-    .intro-copy {
-      margin: 0 0 6px;
-      max-width: 41ch;
-      color: var(--muted);
-      font-size: 1.06rem;
-    }
-
-    .workbench {
-      display: grid;
-      grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
-      gap: 22px;
-      align-items: start;
-    }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow);
-    }
-    .inputs {
-      position: sticky;
-      top: 18px;
-      padding: 25px;
-      border-radius: 22px 6px 22px 22px;
-    }
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    .section-head h2 { margin: 0; font-size: 1.02rem; letter-spacing: -.02em; }
-    .step { color: var(--orange); font: 500 .7rem "DM Mono", monospace; }
-    .field { margin-bottom: 16px; }
-    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    label {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 0 0 6px;
-      color: var(--ink);
-      font-size: .76rem;
-      font-weight: 800;
-    }
-    label small { color: var(--muted); font-size: .68rem; font-weight: 500; }
-    .control {
-      display: flex;
-      align-items: center;
-      min-height: 48px;
-      border: 1px solid var(--line-strong);
-      border-radius: 9px;
-      background: var(--bg);
-      transition: border-color .16s, box-shadow .16s;
-    }
-    .control:focus-within {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 20%, transparent);
-    }
-    .control.invalid { border-color: var(--red); }
-    .prefix, .suffix {
-      color: var(--muted);
-      font: 500 .76rem "DM Mono", monospace;
-      white-space: nowrap;
-    }
-    .prefix { padding-left: 12px; }
-    .suffix { padding-right: 11px; }
-    input[type="number"] {
-      width: 100%;
-      min-width: 0;
-      border: 0;
-      outline: 0;
-      background: transparent;
-      color: var(--ink);
-      padding: 11px;
-      font-family: "DM Mono", monospace;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-    }
-    .prefix + input { padding-left: 7px; }
-    input::placeholder { color: color-mix(in srgb, var(--muted) 55%, transparent); font-weight: 400; }
-    input::-webkit-inner-spin-button { -webkit-appearance: none; }
-    .field-note { margin: 6px 2px 0; color: var(--muted); font-size: .69rem; line-height: 1.45; }
-    .divider { height: 1px; margin: 21px 0; background: var(--line); }
-    .calculate {
-      width: 100%;
-      margin-top: 4px;
-      border: 0;
-      border-radius: 10px;
-      padding: 14px 18px;
-      cursor: pointer;
-      background: var(--ink);
-      color: var(--bg);
-      font-weight: 800;
-      box-shadow: 0 7px 0 color-mix(in srgb, var(--ink) 35%, #000);
-      transition: transform .1s, box-shadow .1s, opacity .1s;
-    }
-    .calculate:hover { opacity: .9; }
-    .calculate:active { transform: translateY(4px); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 35%, #000); }
-    .privacy-note { margin: 16px 2px 0; color: var(--muted); font-size: .7rem; }
-    .error {
-      margin: 0 0 14px;
-      padding: 11px 13px;
-      border-radius: 9px;
-      background: var(--red-soft);
-      color: var(--red);
-      font-size: .79rem;
-      font-weight: 700;
-    }
-    .hidden { display: none !important; }
-
-    .results { min-width: 0; }
-    .empty {
-      min-height: 586px;
-      display: grid;
-      place-items: center;
-      padding: 44px;
-      border: 1px dashed var(--line-strong);
-      border-radius: 6px 22px 22px 22px;
-      background: color-mix(in srgb, var(--surface) 78%, transparent);
-      text-align: center;
-    }
-    .empty-mark {
-      position: relative;
-      width: 154px;
-      height: 92px;
-      margin: 0 auto 25px;
-    }
-    .empty-mark::before, .empty-mark::after {
-      content: "";
-      position: absolute;
-      top: 9px;
-      width: 72px;
-      height: 72px;
-      border: 2px solid var(--blue);
-      border-radius: 50%;
-    }
-    .empty-mark::before { left: 0; background: var(--blue-soft); }
-    .empty-mark::after { right: 0; background: color-mix(in srgb, var(--orange) 16%, var(--surface)); }
-    .empty-mark span {
-      position: absolute;
-      z-index: 1;
-      left: 50%;
-      top: 0;
-      width: 54px;
-      height: 92px;
-      transform: translateX(-50%);
-      border: 2px solid var(--orange);
-      background: var(--surface);
-    }
-    .empty-mark span::before {
-      content: "$";
-      display: grid;
-      place-items: center;
-      height: 100%;
-      color: var(--orange);
-      font: 500 1.55rem "DM Mono", monospace;
-    }
-    .empty h2 { margin: 0 0 9px; font-size: 1.5rem; letter-spacing: -.035em; }
-    .empty p { max-width: 44ch; margin: 0 auto; color: var(--muted); }
-
-    .estimate-card {
-      overflow: hidden;
-      border-radius: 6px 22px 22px 22px;
-    }
-    .estimate-top {
-      padding: clamp(25px, 5vw, 42px);
-      border-bottom: 1px solid var(--line);
-      background: var(--surface);
-    }
-    .eyebrow { margin: 0 0 9px; color: var(--muted); font: 500 .7rem "DM Mono", monospace; }
-    .estimate-range {
-      margin: 0;
-      font: 500 clamp(2.7rem, 7.5vw, 6.3rem)/.92 "DM Mono", monospace;
-      letter-spacing: -.075em;
-      font-variant-numeric: tabular-nums;
-      overflow-wrap: anywhere;
-    }
-    .per-month { margin: 12px 0 0; color: var(--muted); font-size: .8rem; font-weight: 700; }
-    .payer-line {
-      margin: 24px 0 0;
-      padding-top: 20px;
-      border-top: 1px solid var(--line);
-      font-size: 1.02rem;
-      font-weight: 800;
-    }
-    .payer-line span { color: var(--orange); }
-
-    .comparison {
-      padding: 24px clamp(22px, 4vw, 34px) 30px;
-      background: var(--blue-soft);
-    }
-    .comparison h2 { margin: 0 0 21px; font-size: 1rem; letter-spacing: -.025em; }
-    .bar-row + .bar-row { margin-top: 20px; }
-    .bar-label {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 7px;
-      font-size: .74rem;
-      font-weight: 800;
-    }
-    .bar-label span:last-child { color: var(--muted); font-family: "DM Mono", monospace; font-weight: 500; }
-    .split-bar {
-      display: flex;
-      height: 12px;
-      overflow: hidden;
-      border-radius: 999px;
-      background: var(--surface-2);
-    }
-    .split-a { background: var(--blue); }
-    .split-b { background: var(--orange); }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 12px;
-      color: var(--muted);
-      font-size: .68rem;
-      font-weight: 700;
-    }
-    .legend span::before {
-      content: "";
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      margin-right: 5px;
-      border-radius: 50%;
-      background: var(--blue);
-    }
-    .legend span:last-child::before { background: var(--orange); }
-
-    .breakdown {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 11px;
-      margin-top: 11px;
-    }
-    .breakdown-card { padding: 22px; border-radius: 14px; }
-    .breakdown-card h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }
-    .breakdown-list { margin: 16px 0 0; }
-    .breakdown-list div {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 12px;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: .76rem;
-    }
-    .breakdown-list div:last-child { border-bottom: 0; }
-    .breakdown-list dt { color: var(--muted); }
-    .breakdown-list dd { margin: 0; font-family: "DM Mono", monospace; font-weight: 500; text-align: right; }
-    .context-card { background: var(--ink); color: var(--bg); border-color: transparent; }
-    html[data-theme="dark"] .context-card { background: #eef3f6; color: #0b1320; }
-    .context-number { margin: 20px 0 8px; font: 500 clamp(2rem, 4vw, 3.35rem)/1 "DM Mono", monospace; letter-spacing: -.055em; }
-    .context-card p { margin: 0; max-width: 35ch; opacity: .72; font-size: .78rem; }
-
-    .result-tools {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 11px;
-    }
-    .tool-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 42px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 13px;
-      cursor: pointer;
-      background: var(--surface);
-      color: var(--ink);
-      font-size: .74rem;
-      font-weight: 800;
-      text-decoration: none;
-    }
-    #emailResults { border-color: var(--orange); background: #FF5D2A; color: var(--orange-ink); }
-    #emailResults:hover { background: var(--orange-hover); }
-    .tool-btn:hover { border-color: var(--blue); }
-    .tool-btn.copied { border-color: var(--green); background: var(--green-soft); color: var(--green); }
-    .copy-status { min-width: 5ch; color: var(--green); font-size: .7rem; font-weight: 800; }
-    details {
-      margin-top: 10px;
-      padding: 18px 21px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--surface);
-    }
-    summary { cursor: pointer; font-size: .78rem; font-weight: 800; }
-    summary::marker { color: var(--orange); }
-    .explanation { padding-top: 13px; }
-    .explanation p { margin: 0 0 11px; color: var(--muted); font-size: .84rem; line-height: 1.65; }
-    .explanation p:last-child { margin-bottom: 0; }
-    .explanation strong { color: var(--ink); }
-
-    .method-note {
-      display: grid;
-      grid-template-columns: .8fr 1.2fr;
-      gap: 28px;
-      margin-top: 34px;
-      padding-top: 26px;
-      border-top: 1px solid var(--line);
-    }
-    .method-note h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.03em; }
-    .method-note p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.65; }
-    .method-note strong { color: var(--ink); }
-    .footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 28px;
-      margin-top: 30px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: .68rem;
-    }
-    .footer p { margin: 0; max-width: 78ch; }
-
-    @media (max-width: 880px) {
-      .page { width: min(100% - 28px, 700px); }
-      .money-home { margin-bottom: 32px; }
-      .intro { grid-template-columns: 1fr; gap: 15px; }
-      .intro-copy { max-width: 54ch; }
-      .workbench { grid-template-columns: 1fr; }
-      .inputs { position: static; border-radius: 22px; }
-      .empty, .estimate-card { border-radius: 22px; }
-    }
-    @media (max-width: 560px) {
-      .page { width: min(100% - 22px, 520px); padding-bottom: 44px; }
-      .money-home { margin-bottom: 27px; }
-      h1 { font-size: clamp(2.45rem, 13vw, 4rem); }
-      .intro-copy { font-size: .94rem; }
-      .inputs, .breakdown-card { padding: 19px; }
-      .field-grid, .breakdown, .method-note { grid-template-columns: 1fr; }
-      .estimate-top { padding: 26px 20px; }
-      .estimate-range { font-size: clamp(2.4rem, 15vw, 4.6rem); }
-      .empty { min-height: 350px; padding: 30px 22px; }
-      .result-tools { align-items: stretch; }
-      .tool-btn { flex: 1 1 calc(50% - 8px); }
-      .copy-status { flex-basis: 100%; }
-      .method-note { gap: 10px; }
-      .footer { flex-direction: column; gap: 10px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      * { transition: none !important; }
-    }
-  </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="Estimate monthly support. Free child support estimator from Honed Money — plain-English results, no signup needed." />
-<link rel="canonical" href="https://honedsignal.com/money/child-support-estimator/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>Child Support Estimator | Honed Money</title><meta name="description" content="Estimate monthly support. Free child support estimator from Honed Money — plain-English results, no signup needed."/><link rel="canonical" href="https://honedsignal.com/money/child-support-estimator/"/><meta property="og:title" content="Child Support Estimator | Honed Money"/><meta property="og:description" content="Estimate monthly support. Free child support estimator from Honed Money — plain-English results, no signup needed."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Child Support Estimator | Honed Money"/><meta name="twitter:description" content="Estimate monthly support. Free child support estimator from Honed Money — plain-English results, no signup needed."/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication",
 "name":"Child Support Estimator","applicationCategory":"FinanceApplication","operatingSystem":"Any",
 "url":"https://honedsignal.com/money/child-support-estimator/","description":"Estimate monthly support. Free child support estimator from Honed Money — plain-English results, no signup needed.",
-"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-</script>
-<!-- honed-seo-end -->
-  <link rel="stylesheet" href="/money/print.css" media="print">
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-3h">
-/* Theme kit (tranche 3H): toggle + print forcing. Light is the original design; the dark variable block above is keyed to html[data-theme="dark"]. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-@media print {
-  html[data-theme="dark"] {
-    --bg: #f3f5f6 !important;
-    --surface: #ffffff !important;
-    --surface-2: #e9eef1 !important;
-    --ink: #0b1320 !important;
-    --muted: #53606c !important;
-    --line: #cbd3d9 !important;
-    --line-strong: #9fabba !important;
-    --blue: #4778ad !important;
-    --blue-soft: #deebf7 !important;
-    --orange: #e47700 !important;
-    --orange-hover: #c96600 !important;
-    --orange-ink: #151006 !important;
-    --green: #147b33 !important;
-    --green-soft: #e1f4e6 !important;
-    --red: #bd363d !important;
-    --red-soft: #fbe3e5 !important;
-    --shadow: 0 22px 60px rgba(11, 19, 32, .09) !important;
-  }
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>@media print {
+.mdp * { background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important; }
+.mdp { background: #fff !important;
+    color: #000 !important; }
+.mdp { font-size: 12pt;
+    line-height: 1.45; }
+.mdp /* Chrome/Safari link URLs are noise on paper. */
+  a { color: #000 !important; text-decoration: none !important; }
+.mdp a[href^="http"]:after { content: ""; }
+.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */
+  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type="submit"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }
+.mdp /* Keep form state readable: show inputs as plain values. */
+  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;
+    color: #000 !important; }
+.mdp /* Avoid splitting result blocks across pages. */
+  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }
+.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }
+.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }
+}</style><style>[data-theme="dark"] .mdp { --bg:#0b1320;--surface:#131922;--surface-2:#1b2430;--ink:#f5f7f8;--muted:#adb8c3;--line:#2e3947;--line-strong:#495767;--blue:#74a5d8;--blue-soft:#132e2a;--orange:#ff5d2a;--orange-hover:#ffad49;--orange-ink:#171006;--green:#39ff14;--green-soft:#17351b;--red:#ff7a80;--red-soft:#3a2024;--shadow:0 24px 72px rgba(0, 0, 0, .38) }
+  .mdp summary { -webkit-tap-highlight-color: transparent; }
+  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }
+  .mdp input:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }
+  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }
+  .mdp a:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }
+  .mdp h1 span { color: var(--orange); }
+  .mdp .workbench { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .mdp .panel { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .mdp .inputs { position: sticky; top: 18px; padding: 25px; border-radius: 22px 6px 22px 22px; }
+  .mdp .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .mdp .section-head h2 { margin: 0; font-size: 1.02rem; letter-spacing: -.02em; }
+  .mdp .step { color: var(--orange); font: 500 .7rem "DM Mono", monospace; }
+  .mdp .field { margin-bottom: 16px; }
+  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mdp label { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 6px; color: var(--ink); font-size: .76rem; font-weight: 800; }
+  .mdp label small { color: var(--muted); font-size: .68rem; font-weight: 500; }
+  .mdp .control { display: flex; align-items: center; min-height: 48px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--bg); transition: border-color .16s, box-shadow .16s; }
+  .mdp .control:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 20%, transparent); }
+  .mdp .control.invalid { border-color: var(--red); }
+  .mdp .prefix { color: var(--muted); font: 500 .76rem "DM Mono", monospace; white-space: nowrap; }
+  .mdp .suffix { color: var(--muted); font: 500 .76rem "DM Mono", monospace; white-space: nowrap; }
+  .mdp .prefix { padding-left: 12px; }
+  .mdp .suffix { padding-right: 11px; }
+  .mdp input[type="number"] { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); padding: 11px; font-family: "DM Mono", monospace; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .mdp .prefix + input { padding-left: 7px; }
+  .mdp input::placeholder { color: color-mix(in srgb, var(--muted) 55%, transparent); font-weight: 400; }
+  .mdp input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .mdp .field-note { margin: 6px 2px 0; color: var(--muted); font-size: .69rem; line-height: 1.45; }
+  .mdp .divider { height: 1px; margin: 21px 0; background: var(--line); }
+  .mdp .calculate { width: 100%; margin-top: 4px; border: 0; border-radius: 10px; padding: 14px 18px; cursor: pointer; background: var(--ink); color: var(--bg); font-weight: 800; box-shadow: 0 7px 0 color-mix(in srgb, var(--ink) 35%, #000); transition: transform .1s, box-shadow .1s, opacity .1s; }
+  .mdp .calculate:hover { opacity: .9; }
+  .mdp .calculate:active { transform: translateY(4px); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 35%, #000); }
+  .mdp .privacy-note { margin: 16px 2px 0; color: var(--muted); font-size: .7rem; }
+  .mdp .error { margin: 0 0 14px; padding: 11px 13px; border-radius: 9px; background: var(--red-soft); color: var(--red); font-size: .79rem; font-weight: 700; }
+  .mdp .hidden { display: none !important; }
+  .mdp .results { min-width: 0; }
+  .mdp .empty { min-height: 586px; display: grid; place-items: center; padding: 44px; border: 1px dashed var(--line-strong); border-radius: 6px 22px 22px 22px; background: color-mix(in srgb, var(--surface) 78%, transparent); text-align: center; }
+  .mdp .empty-mark { position: relative; width: 154px; height: 92px; margin: 0 auto 25px; }
+  .mdp .empty-mark::before { content: ""; position: absolute; top: 9px; width: 72px; height: 72px; border: 2px solid var(--blue); border-radius: 50%; }
+  .mdp .empty-mark::after { content: ""; position: absolute; top: 9px; width: 72px; height: 72px; border: 2px solid var(--blue); border-radius: 50%; }
+  .mdp .empty-mark::before { left: 0; background: var(--blue-soft); }
+  .mdp .empty-mark::after { right: 0; background: color-mix(in srgb, var(--orange) 16%, var(--surface)); }
+  .mdp .empty-mark span { position: absolute; z-index: 1; left: 50%; top: 0; width: 54px; height: 92px; transform: translateX(-50%); border: 2px solid var(--orange); background: var(--surface); }
+  .mdp .empty-mark span::before { content: "$"; display: grid; place-items: center; height: 100%; color: var(--orange); font: 500 1.55rem "DM Mono", monospace; }
+  .mdp .empty h2 { margin: 0 0 9px; font-size: 1.5rem; letter-spacing: -.035em; }
+  .mdp .empty p { max-width: 44ch; margin: 0 auto; color: var(--muted); }
+  .mdp .estimate-card { overflow: hidden; border-radius: 6px 22px 22px 22px; }
+  .mdp .estimate-top { padding: clamp(25px, 5vw, 42px); border-bottom: 1px solid var(--line); background: var(--surface); }
+  .mdp .eyebrow { margin: 0 0 9px; color: var(--muted); font: 500 .7rem "DM Mono", monospace; }
+  .mdp .estimate-range { margin: 0; font: 500 clamp(2.7rem, 7.5vw, 6.3rem)/.92 "DM Mono", monospace; letter-spacing: -.075em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .mdp .per-month { margin: 12px 0 0; color: var(--muted); font-size: .8rem; font-weight: 700; }
+  .mdp .payer-line { margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); font-size: 1.02rem; font-weight: 800; }
+  .mdp .payer-line span { color: var(--orange); }
+  .mdp .comparison { padding: 24px clamp(22px, 4vw, 34px) 30px; background: var(--blue-soft); }
+  .mdp .comparison h2 { margin: 0 0 21px; font-size: 1rem; letter-spacing: -.025em; }
+  .mdp .bar-row + .bar-row { margin-top: 20px; }
+  .mdp .bar-label { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 7px; font-size: .74rem; font-weight: 800; }
+  .mdp .bar-label span:last-child { color: var(--muted); font-family: "DM Mono", monospace; font-weight: 500; }
+  .mdp .split-bar { display: flex; height: 12px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
+  .mdp .split-a { background: var(--blue); }
+  .mdp .split-b { background: var(--orange); }
+  .mdp .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; color: var(--muted); font-size: .68rem; font-weight: 700; }
+  .mdp .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--blue); }
+  .mdp .legend span:last-child::before { background: var(--orange); }
+  .mdp .breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 11px; }
+  .mdp .breakdown-card { padding: 22px; border-radius: 14px; }
+  .mdp .breakdown-card h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }
+  .mdp .breakdown-list { margin: 16px 0 0; }
+  .mdp .breakdown-list div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .76rem; }
+  .mdp .breakdown-list div:last-child { border-bottom: 0; }
+  .mdp .breakdown-list dt { color: var(--muted); }
+  .mdp .breakdown-list dd { margin: 0; font-family: "DM Mono", monospace; font-weight: 500; text-align: right; }
+  .mdp .context-card { background: var(--ink); color: var(--bg); border-color: transparent; }
+  [data-theme="dark"] .mdp .context-card { background: #eef3f6; color: #0b1320; }
+  .mdp .context-number { margin: 20px 0 8px; font: 500 clamp(2rem, 4vw, 3.35rem)/1 "DM Mono", monospace; letter-spacing: -.055em; }
+  .mdp .context-card p { margin: 0; max-width: 35ch; opacity: .72; font-size: .78rem; }
+  .mdp .result-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 11px; }
+  .mdp .tool-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; cursor: pointer; background: var(--surface); color: var(--ink); font-size: .74rem; font-weight: 800; text-decoration: none; }
+  .mdp #emailResults { border-color: var(--orange); background: #FF5D2A; color: var(--orange-ink); }
+  .mdp #emailResults:hover { background: var(--orange-hover); }
+  .mdp .tool-btn:hover { border-color: var(--blue); }
+  .mdp .tool-btn.copied { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .mdp .copy-status { min-width: 5ch; color: var(--green); font-size: .7rem; font-weight: 800; }
+  .mdp details { margin-top: 10px; padding: 18px 21px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .mdp summary { cursor: pointer; font-size: .78rem; font-weight: 800; }
+  .mdp summary::marker { color: var(--orange); }
+  .mdp .explanation { padding-top: 13px; }
+  .mdp .explanation p { margin: 0 0 11px; color: var(--muted); font-size: .84rem; line-height: 1.65; }
+  .mdp .explanation p:last-child { margin-bottom: 0; }
+  .mdp .explanation strong { color: var(--ink); }
+@media (max-width: 880px) {
+  .mdp .workbench { grid-template-columns: 1fr; }
+  .mdp .inputs { position: static; border-radius: 22px; }
+  .mdp .empty { border-radius: 22px; }
+  .mdp .estimate-card { border-radius: 22px; }
 }
-</style>
-</head>
-<body>
-  <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-    <a class="money-home" href="/money/" aria-label="Back to Honed Money">← Honed Money</a>
-
-    <header class="intro">
-      <style data-hs-hero>
-.hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
-.hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
-.hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
-@media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
-</style>
-<div class="hs-hero">
-  <img src="/money/images/divorce.webp" alt="" aria-hidden="true">
-  <div class="shade"></div>
-  <h1 class="hs-hero-title">A planning range for <span>child support.</span></h1>
+@media (max-width: 560px) {
+  .mdp .inputs { padding: 19px; }
+  .mdp .breakdown-card { padding: 19px; }
+  .mdp .field-grid { grid-template-columns: 1fr; }
+  .mdp .breakdown { grid-template-columns: 1fr; }
+  .mdp .estimate-top { padding: 26px 20px; }
+  .mdp .estimate-range { font-size: clamp(2.4rem, 15vw, 4.6rem); }
+  .mdp .empty { min-height: 350px; padding: 30px 22px; }
+  .mdp .result-tools { align-items: stretch; }
+  .mdp .tool-btn { flex: 1 1 calc(50% - 8px); }
+  .mdp .copy-status { flex-basis: 100%; }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div class="hs-raw"><div class="hs-hero">
+<img alt="" aria-hidden="true" src="/money/images/divorce.webp"/>
+<div class="shade"></div>
+<h1 class="hs-hero-title">A planning range for <span>child support.</span></h1>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Compare each parent’s share of income with their share of annual overnights. This gives you a neutral starting point—not a court prediction.</span></div><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a aria-label="Back to Honed Money" class="money-home" href="/money/">← Honed Money</a></p></div><div class="hs-raw"><section aria-label="Child support estimator" class="workbench">
+<form class="panel inputs" id="supportForm" novalidate="">
+<div class="section-head"><h2>Income and children</h2><span class="step">01 / INPUT</span></div>
+<div class="field">
+<label for="incomeA">Parent A gross monthly income <small>required</small></label>
+<div class="control"><span class="prefix">$</span><input autocomplete="off" id="incomeA" inputmode="decimal" max="10000000" min="0" name="incomeA" placeholder="Example: 6,500" step="1" type="number"/></div>
+<p class="field-note">Income before taxes and paycheck deductions.</p>
 </div>
-      <p class="intro-copy">Compare each parent’s share of income with their share of annual overnights. This gives you a neutral starting point—not a court prediction.</p>
-    </header>
-
-    <section class="workbench" aria-label="Child support estimator">
-      <form class="panel inputs" id="supportForm" novalidate>
-        <div class="section-head"><h2>Income and children</h2><span class="step">01 / INPUT</span></div>
-
-        <div class="field">
-          <label for="incomeA">Parent A gross monthly income <small>required</small></label>
-          <div class="control"><span class="prefix">$</span><input id="incomeA" name="incomeA" type="number" min="0" max="10000000" step="1" inputmode="decimal" placeholder="Example: 6,500" autocomplete="off" /></div>
-          <p class="field-note">Income before taxes and paycheck deductions.</p>
-        </div>
-
-        <div class="field">
-          <label for="incomeB">Parent B gross monthly income <small>required</small></label>
-          <div class="control"><span class="prefix">$</span><input id="incomeB" name="incomeB" type="number" min="0" max="10000000" step="1" inputmode="decimal" placeholder="Example: 4,000" autocomplete="off" /></div>
-        </div>
-
-        <div class="field">
-          <label for="children">Children covered by the order <small>1 to 6+</small></label>
-          <div class="control"><input id="children" name="children" type="number" min="1" max="6" step="1" inputmode="numeric" placeholder="Example: 2" autocomplete="off" /><span class="suffix">children</span></div>
-          <p class="field-note">Enter 6 for six or more children.</p>
-        </div>
-
-        <div class="divider"></div>
-        <div class="section-head"><h2>Annual overnights</h2><span class="step">TOTAL = 365</span></div>
-
-        <div class="field-grid">
-          <div class="field">
-            <label for="overnightsA">Parent A</label>
-            <div class="control"><input id="overnightsA" name="overnightsA" type="number" min="0" max="365" step="1" inputmode="numeric" placeholder="Example: 104" autocomplete="off" /><span class="suffix">nights</span></div>
-          </div>
-          <div class="field">
-            <label for="overnightsB">Parent B</label>
-            <div class="control"><input id="overnightsB" name="overnightsB" type="number" min="0" max="365" step="1" inputmode="numeric" placeholder="Example: 261" autocomplete="off" /><span class="suffix">nights</span></div>
-          </div>
-        </div>
-        <p class="field-note">Use the expected schedule for a typical non-leap year. The two entries must add up to 365.</p>
-
-        <p class="error hidden" id="errorBox" role="alert" aria-live="polite"></p>
-        <button class="calculate" type="submit">Estimate monthly support</button>
-        <p class="privacy-note">Your entries stay in this tab and are not saved.</p>
-      </form>
-
-      <div class="results">
-        <div class="empty" id="emptyState">
-          <div>
-            <div class="empty-mark" aria-hidden="true"><span></span></div>
-            <h2>Income share meets parenting time.</h2>
-            <p>Enter both incomes, the number of children, and a full year of overnights to see an estimated monthly transfer.</p>
-          </div>
-        </div>
-
-        <div id="resultState" class="hidden" aria-live="polite">
-          <section class="panel estimate-card" aria-label="Estimated child support range">
-            <div class="estimate-top">
-              <p class="eyebrow">ESTIMATED MONTHLY RANGE</p>
-              <p class="estimate-range" id="rangeOut">—</p>
-              <p class="per-month">per month · rounded to the nearest dollar</p>
-              <p class="payer-line" id="payerLine">—</p>
-            </div>
-            <div class="comparison">
-              <h2>Why the estimate points that way</h2>
-              <div class="bar-row">
-                <div class="bar-label"><span>Share of combined income</span><span id="incomeSharesText">—</span></div>
-                <div class="split-bar" aria-hidden="true"><span class="split-a" id="incomeBarA"></span><span class="split-b" id="incomeBarB"></span></div>
-              </div>
-              <div class="bar-row">
-                <div class="bar-label"><span>Share of overnights</span><span id="overnightSharesText">—</span></div>
-                <div class="split-bar" aria-hidden="true"><span class="split-a" id="overnightBarA"></span><span class="split-b" id="overnightBarB"></span></div>
-              </div>
-              <div class="legend"><span>Parent A</span><span>Parent B</span></div>
-            </div>
-          </section>
-
-          <div class="breakdown">
-            <section class="panel breakdown-card">
-              <h2>Estimate details</h2>
-              <dl class="breakdown-list">
-                <div><dt>Combined monthly income</dt><dd id="combinedOut">—</dd></div>
-                <div><dt>Estimated child budget</dt><dd id="budgetOut">—</dd></div>
-                <div><dt>Midpoint transfer</dt><dd id="midpointOut">—</dd></div>
-                <div><dt>Range used</dt><dd>±15%</dd></div>
-              </dl>
-            </section>
-            <section class="panel breakdown-card context-card">
-              <h2>Parenting-time balance</h2>
-              <p class="context-number" id="overnightGapOut">—</p>
-              <p id="overnightGapCopy">—</p>
-            </section>
-          </div>
-
-          <div class="result-tools">
-            <a class="tool-btn" id="emailResults" href="#" aria-label="Email these child support estimate results">Email my results</a>
-            <button class="tool-btn" type="button" id="copyResults">Copy results</button>
-            <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
-          </div>
-
-          <details id="explanationDetails">
-            <summary>Explain these results</summary>
-            <div class="explanation" id="explanationText"></div>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section class="method-note" aria-label="About this estimate">
-      <h2>One model, not your state’s rulebook</h2>
-      <p><strong>This tool uses a simplified income-shares approach.</strong> It estimates a combined child-rearing budget, assigns that budget by each parent’s share of income, then gives credit for each parent’s share of overnights. Actual guidelines vary by state and may add childcare, health insurance, medical costs, other children, existing support orders, taxes, low-income protections, and court-approved adjustments.</p>
-    </section>
-
-    <footer class="footer">
-      <p><strong>Method:</strong> Estimated child budget equals combined gross monthly income multiplied by 17% for one child, 25% for two, 29% for three, 31% for four, 34% for five, or 36% for six or more. The midpoint transfer compares each parent’s income share with parenting-time share; the displayed range is 15% below to 15% above that midpoint.</p>
-      <p>For informational and educational purposes only. Not legal advice. A family-law attorney or your state’s official worksheet can provide a state-specific estimate.</p>
-    </footer>
-  </main>
-
-  <script>
-    (function () {
-      'use strict';
-
-      var form = document.getElementById('supportForm');
-      var emptyState = document.getElementById('emptyState');
-      var resultState = document.getElementById('resultState');
-      var errorBox = document.getElementById('errorBox');
-      var copyButton = document.getElementById('copyResults');
-      var copyStatus = document.getElementById('copyStatus');
-      var emailLink = document.getElementById('emailResults');
-      var current = null;
-      var ids = ['incomeA', 'incomeB', 'children', 'overnightsA', 'overnightsB'];
-      var rates = { 1: .17, 2: .25, 3: .29, 4: .31, 5: .34, 6: .36 };
-
-      function readNumber(id) {
-        var raw = document.getElementById(id).value.trim();
-        return raw === '' ? NaN : Number(raw);
-      }
-
-      function money(value) {
-        return new Intl.NumberFormat('en-US', {
-          style: 'currency',
-          currency: 'USD',
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 0
-        }).format(Math.round(value));
-      }
-
-      function percent(value) {
-        return new Intl.NumberFormat('en-US', {
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 1
-        }).format(value * 100) + '%';
-      }
-
-      function childLabel(count) {
-        return count === 1 ? '1 child' : (count === 6 ? '6 or more children' : count + ' children');
-      }
-
-      function clearInvalid() {
-        ids.forEach(function (id) {
-          document.getElementById(id).closest('.control').classList.remove('invalid');
-          document.getElementById(id).removeAttribute('aria-invalid');
-        });
-      }
-
-      function showError(message, id) {
-        clearInvalid();
-        errorBox.textContent = message;
-        errorBox.classList.remove('hidden');
-        emptyState.classList.remove('hidden');
-        resultState.classList.add('hidden');
-        if (id) {
-          var input = document.getElementById(id);
-          input.closest('.control').classList.add('invalid');
-          input.setAttribute('aria-invalid', 'true');
-          input.focus();
-        }
-      }
-
-      function summaryText() {
-        if (!current) return '';
-        var r = current;
-        return [
-          'Child Support Estimator results',
-          '',
-          'Estimated monthly range: ' + money(r.low) + '–' + money(r.high),
-          r.payerSentence,
-          '',
-          'Parent A gross monthly income: ' + money(r.incomeA),
-          'Parent B gross monthly income: ' + money(r.incomeB),
-          'Children covered: ' + childLabel(r.children),
-          'Parent A overnights: ' + r.overnightsA,
-          'Parent B overnights: ' + r.overnightsB,
-          'Combined monthly income: ' + money(r.combined),
-          'Estimated combined child budget: ' + money(r.budget),
-          'Midpoint transfer estimate: ' + money(r.midpoint),
-          '',
-          'Method: simplified income-shares model using combined gross income, number of children, and parenting-time shares. The displayed planning range is 15% below to 15% above the midpoint.',
-          '',
-          'Actual child support orders vary by state and household circumstances. For informational and educational purposes only. Not legal advice.'
-        ].join('\n');
-      }
-
-      function updateEmail() {
-        emailLink.href = 'mail'+'to:?subject=' + encodeURIComponent('My child support estimate') + '&body=' + encodeURIComponent(summaryText());
-      }
-
-      function copyResults() {
-        var text = summaryText();
-        if (!text) return;
-
-        function done() {
-          copyButton.textContent = 'Copied';
-          copyButton.classList.add('copied');
-          copyStatus.textContent = 'Results copied.';
-          window.setTimeout(function () {
-            copyButton.textContent = 'Copy results';
-            copyButton.classList.remove('copied');
-            copyStatus.textContent = '';
-          }, 2200);
-        }
-
-        function fallback() {
-          var area = document.createElement('textarea');
-          area.value = text;
-          area.setAttribute('readonly', '');
-          area.style.position = 'fixed';
-          area.style.opacity = '0';
-          document.body.appendChild(area);
-          area.select();
-          var copied = false;
-          try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
-          area.remove();
-          if (copied) done();
-          else copyStatus.textContent = 'Copy unavailable. Use Email my results instead.';
-        }
-
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(text).then(done).catch(fallback);
-        } else {
-          fallback();
-        }
-      }
-
-      function renderExplanation(r) {
-        var incomeDifference = Math.abs(r.incomeShareA - r.overnightShareA);
-        var payer = r.direction === 'balanced' ? 'Neither parent' : r.payer;
-        var receiver = r.direction === 'balanced' ? 'either parent' : r.receiver;
-        document.getElementById('explanationText').innerHTML =
-          '<p><strong>Step 1 — estimate the shared budget.</strong> The model applies a ' + percent(r.rate) + ' planning rate for ' + childLabel(r.children) + ' to the combined monthly income of ' + money(r.combined) + '. That produces an estimated child budget of ' + money(r.budget) + '.</p>' +
-          '<p><strong>Step 2 — compare responsibility with time.</strong> Parent A earns ' + percent(r.incomeShareA) + ' of combined income and has ' + percent(r.overnightShareA) + ' of overnights. Parent B earns ' + percent(r.incomeShareB) + ' and has ' + percent(r.overnightShareB) + ' of overnights. The gap is ' + percent(incomeDifference) + ' of the estimated child budget.</p>' +
-          '<p><strong>Step 3 — create a planning range.</strong> The midpoint is ' + money(r.midpoint) + ' per month. The displayed range runs 15% below to 15% above that amount because real worksheets can treat the same inputs differently. In this simplified model, ' + payer + ' would pay ' + receiver + '.</p>' +
-          '<p><strong>What is missing:</strong> childcare, health insurance, medical costs, taxes, other children, existing support, special needs, and state-specific adjustments. Those items can materially change an order.</p>';
-      }
-
-      function calculate(event) {
-        event.preventDefault();
-        var incomeA = readNumber('incomeA');
-        var incomeB = readNumber('incomeB');
-        var children = readNumber('children');
-        var overnightsA = readNumber('overnightsA');
-        var overnightsB = readNumber('overnightsB');
-
-        if (!Number.isFinite(incomeA) || incomeA < 0 || incomeA > 10000000) {
-          showError('Enter Parent A’s gross monthly income between $0 and $10 million.', 'incomeA');
-          return;
-        }
-        if (!Number.isFinite(incomeB) || incomeB < 0 || incomeB > 10000000) {
-          showError('Enter Parent B’s gross monthly income between $0 and $10 million.', 'incomeB');
-          return;
-        }
-        if (incomeA + incomeB <= 0) {
-          showError('At least one parent must have monthly income greater than $0.', 'incomeA');
-          return;
-        }
-        if (!Number.isInteger(children) || children < 1 || children > 6) {
-          showError('Enter a whole number from 1 to 6. Use 6 for six or more children.', 'children');
-          return;
-        }
-        if (!Number.isInteger(overnightsA) || overnightsA < 0 || overnightsA > 365) {
-          showError('Enter Parent A’s overnights as a whole number from 0 to 365.', 'overnightsA');
-          return;
-        }
-        if (!Number.isInteger(overnightsB) || overnightsB < 0 || overnightsB > 365) {
-          showError('Enter Parent B’s overnights as a whole number from 0 to 365.', 'overnightsB');
-          return;
-        }
-        if (overnightsA + overnightsB !== 365) {
-          showError('The two overnight entries must add up to 365. They currently add up to ' + (overnightsA + overnightsB) + '.', 'overnightsB');
-          return;
-        }
-
-        clearInvalid();
-        errorBox.classList.add('hidden');
-
-        var combined = incomeA + incomeB;
-        var incomeShareA = incomeA / combined;
-        var incomeShareB = incomeB / combined;
-        var overnightShareA = overnightsA / 365;
-        var overnightShareB = overnightsB / 365;
-        var rate = rates[children];
-        var budget = combined * rate;
-        var signedTransfer = budget * (incomeShareA - overnightShareA);
-        var midpoint = Math.abs(signedTransfer);
-        var low = midpoint * .85;
-        var high = midpoint * 1.15;
-        var direction = Math.abs(signedTransfer) < .5 ? 'balanced' : (signedTransfer > 0 ? 'AtoB' : 'BtoA');
-        var payer = direction === 'AtoB' ? 'Parent A' : 'Parent B';
-        var receiver = direction === 'AtoB' ? 'Parent B' : 'Parent A';
-        var payerSentence = direction === 'balanced'
-          ? 'This simplified model produces little or no monthly transfer.'
-          : payer + ' would likely pay ' + receiver + ' in this simplified model.';
-
-        current = {
-          incomeA: incomeA,
-          incomeB: incomeB,
-          children: children,
-          overnightsA: overnightsA,
-          overnightsB: overnightsB,
-          combined: combined,
-          incomeShareA: incomeShareA,
-          incomeShareB: incomeShareB,
-          overnightShareA: overnightShareA,
-          overnightShareB: overnightShareB,
-          rate: rate,
-          budget: budget,
-          midpoint: midpoint,
-          low: low,
-          high: high,
-          direction: direction,
-          payer: payer,
-          receiver: receiver,
-          payerSentence: payerSentence
-        };
-
-        document.getElementById('rangeOut').textContent = money(low) + '–' + money(high);
-        document.getElementById('payerLine').innerHTML = direction === 'balanced'
-          ? 'The income and overnight shares are nearly balanced.'
-          : '<span>' + payer + '</span> would likely pay ' + receiver + '.';
-        document.getElementById('incomeSharesText').textContent = 'A ' + percent(incomeShareA) + ' · B ' + percent(incomeShareB);
-        document.getElementById('overnightSharesText').textContent = 'A ' + percent(overnightShareA) + ' · B ' + percent(overnightShareB);
-        document.getElementById('incomeBarA').style.width = (incomeShareA * 100) + '%';
-        document.getElementById('incomeBarB').style.width = (incomeShareB * 100) + '%';
-        document.getElementById('overnightBarA').style.width = (overnightShareA * 100) + '%';
-        document.getElementById('overnightBarB').style.width = (overnightShareB * 100) + '%';
-        document.getElementById('combinedOut').textContent = money(combined);
-        document.getElementById('budgetOut').textContent = money(budget);
-        document.getElementById('midpointOut').textContent = money(midpoint);
-
-        var gap = Math.abs(overnightsA - overnightsB);
-        document.getElementById('overnightGapOut').textContent = gap + (gap === 1 ? ' night' : ' nights');
-        document.getElementById('overnightGapCopy').textContent = gap === 0
-          ? 'The entered schedule is evenly divided.'
-          : (overnightsA > overnightsB ? 'Parent A' : 'Parent B') + ' has this many more overnights during the year.';
-
-        renderExplanation(current);
-        updateEmail();
-        document.getElementById('explanationDetails').open = false;
-        emptyState.classList.add('hidden');
-        resultState.classList.remove('hidden');
-        resultState.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      }
-
-      form.addEventListener('submit', calculate);
-      copyButton.addEventListener('click', copyResults);
-      ids.forEach(function (id) {
-        document.getElementById(id).addEventListener('input', function () {
-          this.closest('.control').classList.remove('invalid');
-          this.removeAttribute('aria-invalid');
-          if (!errorBox.classList.contains('hidden')) errorBox.classList.add('hidden');
-        });
-      });
-    }());
-  </script>
-<p class="hs-reviewed" style="text-align:center;color:#8a93a3;font-size:.75rem;margin:16px auto 0;max-width:640px;padding:0 16px;">Last reviewed: October 2026.</p>
-<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff5d2a}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff5d2a}.hs-next a span.arr{color:#ff5d2a;margin-right:6px}</style>
-<div class="hs-next"><h3>What's next?</h3><ul><li><a href="/money/divorce/"><span class="arr">→</span>More Divorce calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div>
-<div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-<script src="/money/recent-tools.js" defer></script>
-<script src="/money/share-result.js" defer></script>
-</body>
-</html>
+<div class="field">
+<label for="incomeB">Parent B gross monthly income <small>required</small></label>
+<div class="control"><span class="prefix">$</span><input autocomplete="off" id="incomeB" inputmode="decimal" max="10000000" min="0" name="incomeB" placeholder="Example: 4,000" step="1" type="number"/></div>
+</div>
+<div class="field">
+<label for="children">Children covered by the order <small>1 to 6+</small></label>
+<div class="control"><input autocomplete="off" id="children" inputmode="numeric" max="6" min="1" name="children" placeholder="Example: 2" step="1" type="number"/><span class="suffix">children</span></div>
+<p class="field-note">Enter 6 for six or more children.</p>
+</div>
+<div class="divider"></div>
+<div class="section-head"><h2>Annual overnights</h2><span class="step">TOTAL = 365</span></div>
+<div class="field-grid">
+<div class="field">
+<label for="overnightsA">Parent A</label>
+<div class="control"><input autocomplete="off" id="overnightsA" inputmode="numeric" max="365" min="0" name="overnightsA" placeholder="Example: 104" step="1" type="number"/><span class="suffix">nights</span></div>
+</div>
+<div class="field">
+<label for="overnightsB">Parent B</label>
+<div class="control"><input autocomplete="off" id="overnightsB" inputmode="numeric" max="365" min="0" name="overnightsB" placeholder="Example: 261" step="1" type="number"/><span class="suffix">nights</span></div>
+</div>
+</div>
+<p class="field-note">Use the expected schedule for a typical non-leap year. The two entries must add up to 365.</p>
+<p aria-live="polite" class="error hidden" id="errorBox" role="alert"></p>
+<button class="calculate" type="submit">Estimate monthly support</button>
+<p class="privacy-note">Your entries stay in this tab and are not saved.</p>
+</form>
+<div class="results">
+<div class="empty" id="emptyState">
+<div>
+<div aria-hidden="true" class="empty-mark"><span></span></div>
+<h2>Income share meets parenting time.</h2>
+<p>Enter both incomes, the number of children, and a full year of overnights to see an estimated monthly transfer.</p>
+</div>
+</div>
+<div aria-live="polite" class="hidden" id="resultState">
+<section aria-label="Estimated child support range" class="panel estimate-card">
+<div class="estimate-top">
+<p class="eyebrow">ESTIMATED MONTHLY RANGE</p>
+<p class="estimate-range" id="rangeOut">—</p>
+<p class="per-month">per month · rounded to the nearest dollar</p>
+<p class="payer-line" id="payerLine">—</p>
+</div>
+<div class="comparison">
+<h2>Why the estimate points that way</h2>
+<div class="bar-row">
+<div class="bar-label"><span>Share of combined income</span><span id="incomeSharesText">—</span></div>
+<div aria-hidden="true" class="split-bar"><span class="split-a" id="incomeBarA"></span><span class="split-b" id="incomeBarB"></span></div>
+</div>
+<div class="bar-row">
+<div class="bar-label"><span>Share of overnights</span><span id="overnightSharesText">—</span></div>
+<div aria-hidden="true" class="split-bar"><span class="split-a" id="overnightBarA"></span><span class="split-b" id="overnightBarB"></span></div>
+</div>
+<div class="legend"><span>Parent A</span><span>Parent B</span></div>
+</div>
+</section>
+<div class="breakdown">
+<section class="panel breakdown-card">
+<h2>Estimate details</h2>
+<dl class="breakdown-list">
+<div><dt>Combined monthly income</dt><dd id="combinedOut">—</dd></div>
+<div><dt>Estimated child budget</dt><dd id="budgetOut">—</dd></div>
+<div><dt>Midpoint transfer</dt><dd id="midpointOut">—</dd></div>
+<div><dt>Range used</dt><dd>±15%</dd></div>
+</dl>
+</section>
+<section class="panel breakdown-card context-card">
+<h2>Parenting-time balance</h2>
+<p class="context-number" id="overnightGapOut">—</p>
+<p id="overnightGapCopy">—</p>
+</section>
+</div>
+<div class="result-tools">
+<a aria-label="Email these child support estimate results" class="tool-btn" href="#" id="emailResults">Email my results</a>
+<button class="tool-btn" id="copyResults" type="button">Copy results</button>
+<span aria-live="polite" class="copy-status" id="copyStatus" role="status"></span>
+</div>
+<details id="explanationDetails">
+<summary>Explain these results</summary>
+<div class="explanation" id="explanationText"></div>
+</details>
+</div>
+</div>
+</section></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>One model, not your state’s rulebook</span></h2><div><p class="hs-p"><strong>This tool uses a simplified income-shares approach.</strong> It estimates a combined child-rearing budget, assigns that budget by each parent’s share of income, then gives credit for each parent’s share of overnights. Actual guidelines vary by state and may add childcare, health insurance, medical costs, other children, existing support orders, taxes, low-income protections, and court-approved adjustments.</p></div><div><p class="hs-p"><strong>Method:</strong> Estimated child budget equals combined gross monthly income multiplied by 17% for one child, 25% for two, 29% for three, 31% for four, 34% for five, or 36% for six or more. The midpoint transfer compares each parent’s income share with parenting-time share; the displayed range is 15% below to 15% above that midpoint.</p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">For informational and educational purposes only. Not legal advice. A family-law attorney or your state’s official worksheet can provide a state-specific estimate.</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Last reviewed: October 2026.</span><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>What's next?</span></h3><div class="hs-list"><ul><li><a href="/money/divorce/"><span class="arr">→</span>More Divorce calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n19:\"ViewportBoundary\"\n1a:I[97367,[\"$2\"],\"$19\"]\n1c:\"MetadataBoundary\"\n1d:I[97367,[\"$2\"],\"$1c\"]\n1e:\"$Sreact.suspense\"\n20:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n16:X\n17:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":\"$L18\",\"p\":false,\"v\":null}}]]\n15:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"child-support-estimator\",\"s\":[\"decide\",\"guides\"]},\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$16\"},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"child-support-estimator\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1a\",null,{\"children\":\"$L1b\"}],[\"$\",\"$L1d\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L1f\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$20\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"22:I[97367,[\"$2\"],\"OutletBoundary\"]\n16:C\n18:[\"$\",\"$1\",\"c\",{\"children\":[\"$L21\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L22\",null,{\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@23\"}]}]]}]\n"])</script><script>self.__next_f.push([1,"24:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}25:T283c,"])</script><script>self.__next_f.push([1,"[data-theme=\"dark\"] .mdp { --bg:#0b1320;--surface:#131922;--surface-2:#1b2430;--ink:#f5f7f8;--muted:#adb8c3;--line:#2e3947;--line-strong:#495767;--blue:#74a5d8;--blue-soft:#132e2a;--orange:#ff5d2a;--orange-hover:#ffad49;--orange-ink:#171006;--green:#39ff14;--green-soft:#17351b;--red:#ff7a80;--red-soft:#3a2024;--shadow:0 24px 72px rgba(0, 0, 0, .38) }\n  .mdp summary { -webkit-tap-highlight-color: transparent; }\n  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }\n  .mdp input:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }\n  .mdp a:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }\n  .mdp h1 span { color: var(--orange); }\n  .mdp .workbench { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 22px; align-items: start; }\n  .mdp .panel { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }\n  .mdp .inputs { position: sticky; top: 18px; padding: 25px; border-radius: 22px 6px 22px 22px; }\n  .mdp .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }\n  .mdp .section-head h2 { margin: 0; font-size: 1.02rem; letter-spacing: -.02em; }\n  .mdp .step { color: var(--orange); font: 500 .7rem \"DM Mono\", monospace; }\n  .mdp .field { margin-bottom: 16px; }\n  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }\n  .mdp label { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 6px; color: var(--ink); font-size: .76rem; font-weight: 800; }\n  .mdp label small { color: var(--muted); font-size: .68rem; font-weight: 500; }\n  .mdp .control { display: flex; align-items: center; min-height: 48px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--bg); transition: border-color .16s, box-shadow .16s; }\n  .mdp .control:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 20%, transparent); }\n  .mdp .control.invalid { border-color: var(--red); }\n  .mdp .prefix { color: var(--muted); font: 500 .76rem \"DM Mono\", monospace; white-space: nowrap; }\n  .mdp .suffix { color: var(--muted); font: 500 .76rem \"DM Mono\", monospace; white-space: nowrap; }\n  .mdp .prefix { padding-left: 12px; }\n  .mdp .suffix { padding-right: 11px; }\n  .mdp input[type=\"number\"] { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); padding: 11px; font-family: \"DM Mono\", monospace; font-weight: 500; font-variant-numeric: tabular-nums; }\n  .mdp .prefix + input { padding-left: 7px; }\n  .mdp input::placeholder { color: color-mix(in srgb, var(--muted) 55%, transparent); font-weight: 400; }\n  .mdp input::-webkit-inner-spin-button { -webkit-appearance: none; }\n  .mdp .field-note { margin: 6px 2px 0; color: var(--muted); font-size: .69rem; line-height: 1.45; }\n  .mdp .divider { height: 1px; margin: 21px 0; background: var(--line); }\n  .mdp .calculate { width: 100%; margin-top: 4px; border: 0; border-radius: 10px; padding: 14px 18px; cursor: pointer; background: var(--ink); color: var(--bg); font-weight: 800; box-shadow: 0 7px 0 color-mix(in srgb, var(--ink) 35%, #000); transition: transform .1s, box-shadow .1s, opacity .1s; }\n  .mdp .calculate:hover { opacity: .9; }\n  .mdp .calculate:active { transform: translateY(4px); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 35%, #000); }\n  .mdp .privacy-note { margin: 16px 2px 0; color: var(--muted); font-size: .7rem; }\n  .mdp .error { margin: 0 0 14px; padding: 11px 13px; border-radius: 9px; background: var(--red-soft); color: var(--red); font-size: .79rem; font-weight: 700; }\n  .mdp .hidden { display: none !important; }\n  .mdp .results { min-width: 0; }\n  .mdp .empty { min-height: 586px; display: grid; place-items: center; padding: 44px; border: 1px dashed var(--line-strong); border-radius: 6px 22px 22px 22px; background: color-mix(in srgb, var(--surface) 78%, transparent); text-align: center; }\n  .mdp .empty-mark { position: relative; width: 154px; height: 92px; margin: 0 auto 25px; }\n  .mdp .empty-mark::before { content: \"\"; position: absolute; top: 9px; width: 72px; height: 72px; border: 2px solid var(--blue); border-radius: 50%; }\n  .mdp .empty-mark::after { content: \"\"; position: absolute; top: 9px; width: 72px; height: 72px; border: 2px solid var(--blue); border-radius: 50%; }\n  .mdp .empty-mark::before { left: 0; background: var(--blue-soft); }\n  .mdp .empty-mark::after { right: 0; background: color-mix(in srgb, var(--orange) 16%, var(--surface)); }\n  .mdp .empty-mark span { position: absolute; z-index: 1; left: 50%; top: 0; width: 54px; height: 92px; transform: translateX(-50%); border: 2px solid var(--orange); background: var(--surface); }\n  .mdp .empty-mark span::before { content: \"$\"; display: grid; place-items: center; height: 100%; color: var(--orange); font: 500 1.55rem \"DM Mono\", monospace; }\n  .mdp .empty h2 { margin: 0 0 9px; font-size: 1.5rem; letter-spacing: -.035em; }\n  .mdp .empty p { max-width: 44ch; margin: 0 auto; color: var(--muted); }\n  .mdp .estimate-card { overflow: hidden; border-radius: 6px 22px 22px 22px; }\n  .mdp .estimate-top { padding: clamp(25px, 5vw, 42px); border-bottom: 1px solid var(--line); background: var(--surface); }\n  .mdp .eyebrow { margin: 0 0 9px; color: var(--muted); font: 500 .7rem \"DM Mono\", monospace; }\n  .mdp .estimate-range { margin: 0; font: 500 clamp(2.7rem, 7.5vw, 6.3rem)/.92 \"DM Mono\", monospace; letter-spacing: -.075em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }\n  .mdp .per-month { margin: 12px 0 0; color: var(--muted); font-size: .8rem; font-weight: 700; }\n  .mdp .payer-line { margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); font-size: 1.02rem; font-weight: 800; }\n  .mdp .payer-line span { color: var(--orange); }\n  .mdp .comparison { padding: 24px clamp(22px, 4vw, 34px) 30px; background: var(--blue-soft); }\n  .mdp .comparison h2 { margin: 0 0 21px; font-size: 1rem; letter-spacing: -.025em; }\n  .mdp .bar-row + .bar-row { margin-top: 20px; }\n  .mdp .bar-label { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 7px; font-size: .74rem; font-weight: 800; }\n  .mdp .bar-label span:last-child { color: var(--muted); font-family: \"DM Mono\", monospace; font-weight: 500; }\n  .mdp .split-bar { display: flex; height: 12px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }\n  .mdp .split-a { background: var(--blue); }\n  .mdp .split-b { background: var(--orange); }\n  .mdp .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; color: var(--muted); font-size: .68rem; font-weight: 700; }\n  .mdp .legend span::before { content: \"\"; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--blue); }\n  .mdp .legend span:last-child::before { background: var(--orange); }\n  .mdp .breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 11px; }\n  .mdp .breakdown-card { padding: 22px; border-radius: 14px; }\n  .mdp .breakdown-card h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }\n  .mdp .breakdown-list { margin: 16px 0 0; }\n  .mdp .breakdown-list div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .76rem; }\n  .mdp .breakdown-list div:last-child { border-bottom: 0; }\n  .mdp .breakdown-list dt { color: var(--muted); }\n  .mdp .breakdown-list dd { margin: 0; font-family: \"DM Mono\", monospace; font-weight: 500; text-align: right; }\n  .mdp .context-card { background: var(--ink); color: var(--bg); border-color: transparent; }\n  [data-theme=\"dark\"] .mdp .context-card { background: #eef3f6; color: #0b1320; }\n  .mdp .context-number { margin: 20px 0 8px; font: 500 clamp(2rem, 4vw, 3.35rem)/1 \"DM Mono\", monospace; letter-spacing: -.055em; }\n  .mdp .context-card p { margin: 0; max-width: 35ch; opacity: .72; font-size: .78rem; }\n  .mdp .result-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 11px; }\n  .mdp .tool-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; cursor: pointer; background: var(--surface); color: var(--ink); font-size: .74rem; font-weight: 800; text-decoration: none; }\n  .mdp #emailResults { border-color: var(--orange); background: #FF5D2A; color: var(--orange-ink); }\n  .mdp #emailResults:hover { background: var(--orange-hover); }\n  .mdp .tool-btn:hover { border-color: var(--blue); }\n  .mdp .tool-btn.copied { border-color: var(--green); background: var(--green-soft); color: var(--green); }\n  .mdp .copy-status { min-width: 5ch; color: var(--green); font-size: .7rem; font-weight: 800; }\n  .mdp details { margin-top: 10px; padding: 18px 21px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }\n  .mdp summary { cursor: pointer; font-size: .78rem; font-weight: 800; }\n  .mdp summary::marker { color: var(--orange); }\n  .mdp .explanation { padding-top: 13px; }\n  .mdp .explanation p { margin: 0 0 11px; color: var(--muted); font-size: .84rem; line-height: 1.65; }\n  .mdp .explanation p:last-child { margin-bottom: 0; }\n  .mdp .explanation strong { color: var(--ink); }\n@media (max-width: 880px) {\n  .mdp .workbench { grid-template-columns: 1fr; }\n  .mdp .inputs { position: static; border-radius: 22px; }\n  .mdp .empty { border-radius: 22px; }\n  .mdp .estimate-card { border-radius: 22px; }\n}\n@media (max-width: 560px) {\n  .mdp .inputs { padding: 19px; }\n  .mdp .breakdown-card { padding: 19px; }\n  .mdp .field-grid { grid-template-columns: 1fr; }\n  .mdp .breakdown { grid-template-columns: 1fr; }\n  .mdp .estimate-top { padding: 26px 20px; }\n  .mdp .estimate-range { font-size: clamp(2.4rem, 15vw, 4.6rem); }\n  .mdp .empty { min-height: 350px; padding: 30px 22px; }\n  .mdp .result-tools { align-items: stretch; }\n  .mdp .tool-btn { flex: 1 1 calc(50% - 8px); }\n  .mdp .copy-status { flex-basis: 100%; }\n}"])</script><script>self.__next_f.push([1,"21:[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Child Support Estimator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/child-support-estimator/\\\",\\\"description\\\":\\\"Estimate monthly support. Free child support estimator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$24\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$25\"}}],\"$L26\",\"$L27\"]}]\n"])</script><script>self.__next_f.push([1,"28:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n29:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n34:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n2a:T12d5,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"Child support estimator\" class=\"workbench\"\u003e\n\u003cform class=\"panel inputs\" id=\"supportForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eIncome and children\u003c/h2\u003e\u003cspan class=\"step\"\u003e01 / INPUT\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"incomeA\"\u003eParent A gross monthly income \u003csmall\u003erequired\u003c/small\u003e\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput autocomplete=\"off\" id=\"incomeA\" inputmode=\"decimal\" max=\"10000000\" min=\"0\" name=\"incomeA\" placeholder=\"Example: 6,500\" step=\"1\" type=\"number\"/\u003e\u003c/div\u003e\n\u003cp class=\"field-note\"\u003eIncome before taxes and paycheck deductions.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"incomeB\"\u003eParent B gross monthly income \u003csmall\u003erequired\u003c/small\u003e\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput autocomplete=\"off\" id=\"incomeB\" inputmode=\"decimal\" max=\"10000000\" min=\"0\" name=\"incomeB\" placeholder=\"Example: 4,000\" step=\"1\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"children\"\u003eChildren covered by the order \u003csmall\u003e1 to 6+\u003c/small\u003e\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput autocomplete=\"off\" id=\"children\" inputmode=\"numeric\" max=\"6\" min=\"1\" name=\"children\" placeholder=\"Example: 2\" step=\"1\" type=\"number\"/\u003e\u003cspan class=\"suffix\"\u003echildren\u003c/span\u003e\u003c/div\u003e\n\u003cp class=\"field-note\"\u003eEnter 6 for six or more children.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"divider\"\u003e\u003c/div\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eAnnual overnights\u003c/h2\u003e\u003cspan class=\"step\"\u003eTOTAL = 365\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field-grid\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"overnightsA\"\u003eParent A\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput autocomplete=\"off\" id=\"overnightsA\" inputmode=\"numeric\" max=\"365\" min=\"0\" name=\"overnightsA\" placeholder=\"Example: 104\" step=\"1\" type=\"number\"/\u003e\u003cspan class=\"suffix\"\u003enights\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"overnightsB\"\u003eParent B\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput autocomplete=\"off\" id=\"overnightsB\" inputmode=\"numeric\" max=\"365\" min=\"0\" name=\"overnightsB\" placeholder=\"Example: 261\" step=\"1\" type=\"number\"/\u003e\u003cspan class=\"suffix\"\u003enights\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"field-note\"\u003eUse the expected schedule for a typical non-leap year. The two entries must add up to 365.\u003c/p\u003e\n\u003cp aria-live=\"polite\" class=\"error hidden\" id=\"errorBox\" role=\"alert\"\u003e\u003c/p\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eEstimate monthly support\u003c/button\u003e\n\u003cp class=\"privacy-note\"\u003eYour entries stay in this tab and are not saved.\u003c/p\u003e\n\u003c/form\u003e\n\u003cdiv class=\"results\"\u003e\n\u003cdiv class=\"empty\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003cdiv aria-hidden=\"true\" class=\"empty-mark\"\u003e\u003cspan\u003e\u003c/span\u003e\u003c/div\u003e\n\u003ch2\u003eIncome share meets parenting time.\u003c/h2\u003e\n\u003cp\u003eEnter both incomes, the number of children, and a full year of overnights to see an estimated monthly transfer.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"hidden\" id=\"resultState\"\u003e\n\u003csection aria-label=\"Estimated child support range\" class=\"panel estimate-card\"\u003e\n\u003cdiv class=\"estimate-top\"\u003e\n\u003cp class=\"eyebrow\"\u003eESTIMATED MONTHLY RANGE\u003c/p\u003e\n\u003cp class=\"estimate-range\" id=\"rangeOut\"\u003e—\u003c/p\u003e\n\u003cp class=\"per-month\"\u003eper month · rounded to the nearest dollar\u003c/p\u003e\n\u003cp class=\"payer-line\" id=\"payerLine\"\u003e—\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"comparison\"\u003e\n\u003ch2\u003eWhy the estimate points that way\u003c/h2\u003e\n\u003cdiv class=\"bar-row\"\u003e\n\u003cdiv class=\"bar-label\"\u003e\u003cspan\u003eShare of combined income\u003c/span\u003e\u003cspan id=\"incomeSharesText\"\u003e—\u003c/span\u003e\u003c/div\u003e\n\u003cdiv aria-hidden=\"true\" class=\"split-bar\"\u003e\u003cspan class=\"split-a\" id=\"incomeBarA\"\u003e\u003c/span\u003e\u003cspan class=\"split-b\" id=\"incomeBarB\"\u003e\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"bar-row\"\u003e\n\u003cdiv class=\"bar-label\"\u003e\u003cspan\u003eShare of overnights\u003c/span\u003e\u003cspan id=\"overnightSharesText\"\u003e—\u003c/span\u003e\u003c/div\u003e\n\u003cdiv aria-hidden=\"true\" class=\"split-bar\"\u003e\u003cspan class=\"split-a\" id=\"overnightBarA\"\u003e\u003c/span\u003e\u003cspan class=\"split-b\" id=\"overnightBarB\"\u003e\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"legend\"\u003e\u003cspan\u003eParent A\u003c/span\u003e\u003cspan\u003eParent B\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003cdiv class=\"breakdown\"\u003e\n\u003csection class=\"panel breakdown-card\"\u003e\n\u003ch2\u003eEstimate details\u003c/h2\u003e\n\u003cdl class=\"breakdown-list\"\u003e\n\u003cdiv\u003e\u003cdt\u003eCombined monthly income\u003c/dt\u003e\u003cdd id=\"combinedOut\"\u003e—\u003c/dd\u003e\u003c/div\u003e\n\u003cdiv\u003e\u003cdt\u003eEstimated child budget\u003c/dt\u003e\u003cdd id=\"budgetOut\"\u003e—\u003c/dd\u003e\u003c/div\u003e\n\u003cdiv\u003e\u003cdt\u003eMidpoint transfer\u003c/dt\u003e\u003cdd id=\"midpointOut\"\u003e—\u003c/dd\u003e\u003c/div\u003e\n\u003cdiv\u003e\u003cdt\u003eRange used\u003c/dt\u003e\u003cdd\u003e±15%\u003c/dd\u003e\u003c/div\u003e\n\u003c/dl\u003e\n\u003c/section\u003e\n\u003csection class=\"panel breakdown-card context-card\"\u003e\n\u003ch2\u003eParenting-time balance\u003c/h2\u003e\n\u003cp class=\"context-number\" id=\"overnightGapOut\"\u003e—\u003c/p\u003e\n\u003cp id=\"overnightGapCopy\"\u003e—\u003c/p\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003cdiv class=\"result-tools\"\u003e\n\u003ca aria-label=\"Email these child support estimate results\" class=\"tool-btn\" href=\"#\" id=\"emailResults\"\u003eEmail my results\u003c/a\u003e\n\u003cbutton class=\"tool-btn\" id=\"copyResults\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003cspan aria-live=\"polite\" class=\"copy-status\" id=\"copyStatus\" role=\"status\"\u003e\u003c/span\u003e\n\u003c/div\u003e\n\u003cdetails id=\"explanationDetails\"\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explanation\" id=\"explanationText\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"26:[\"$\",\"$L28\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/divorce.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\"\u003eA planning range for \u003cspan\u003echild support.\u003c/span\u003e\u003c/h1\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L29\",\"1\",{\"children\":\"Compare each parent’s share of income with their share of annual overnights. This gives you a neutral starting point—not a court prediction.\"}]]}],null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Back to Honed Money\\\" class=\\\"money-home\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$2a\"}}],\"$L2b\",\"$L2c\",\"$L2d\",\"$L2e\",\"$L2f\",\"$L30\",\"$L31\",\"$L32\"]}]]}],\"$L33\"]}]\n35:T12d5,"])</script><script>self.__next_f.push([1,"\u003csection aria-label=\"Child support estimator\" class=\"workbench\"\u003e\n\u003cform class=\"panel inputs\" id=\"supportForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eIncome and children\u003c/h2\u003e\u003cspan class=\"step\"\u003e01 / INPUT\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"incomeA\"\u003eParent A gross monthly income \u003csmall\u003erequired\u003c/small\u003e\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput autocomplete=\"off\" id=\"incomeA\" inputmode=\"decimal\" max=\"10000000\" min=\"0\" name=\"incomeA\" placeholder=\"Example: 6,500\" step=\"1\" type=\"number\"/\u003e\u003c/div\u003e\n\u003cp class=\"field-note\"\u003eIncome before taxes and paycheck deductions.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"incomeB\"\u003eParent B gross monthly income \u003csmall\u003erequired\u003c/small\u003e\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput autocomplete=\"off\" id=\"incomeB\" inputmode=\"decimal\" max=\"10000000\" min=\"0\" name=\"incomeB\" placeholder=\"Example: 4,000\" step=\"1\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"children\"\u003eChildren covered by the order \u003csmall\u003e1 to 6+\u003c/small\u003e\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput autocomplete=\"off\" id=\"children\" inputmode=\"numeric\" max=\"6\" min=\"1\" name=\"children\" placeholder=\"Example: 2\" step=\"1\" type=\"number\"/\u003e\u003cspan class=\"suffix\"\u003echildren\u003c/span\u003e\u003c/div\u003e\n\u003cp class=\"field-note\"\u003eEnter 6 for six or more children.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"divider\"\u003e\u003c/div\u003e\n\u003cdiv class=\"section-head\"\u003e\u003ch2\u003eAnnual overnights\u003c/h2\u003e\u003cspan class=\"step\"\u003eTOTAL = 365\u003c/span\u003e\u003c/div\u003e\n\u003cdiv class=\"field-grid\"\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"overnightsA\"\u003eParent A\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput autocomplete=\"off\" id=\"overnightsA\" inputmode=\"numeric\" max=\"365\" min=\"0\" name=\"overnightsA\" placeholder=\"Example: 104\" step=\"1\" type=\"number\"/\u003e\u003cspan class=\"suffix\"\u003enights\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"overnightsB\"\u003eParent B\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput autocomplete=\"off\" id=\"overnightsB\" inputmode=\"numeric\" max=\"365\" min=\"0\" name=\"overnightsB\" placeholder=\"Example: 261\" step=\"1\" type=\"number\"/\u003e\u003cspan class=\"suffix\"\u003enights\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"field-note\"\u003eUse the expected schedule for a typical non-leap year. The two entries must add up to 365.\u003c/p\u003e\n\u003cp aria-live=\"polite\" class=\"error hidden\" id=\"errorBox\" role=\"alert\"\u003e\u003c/p\u003e\n\u003cbutton class=\"calculate\" type=\"submit\"\u003eEstimate monthly support\u003c/button\u003e\n\u003cp class=\"privacy-note\"\u003eYour entries stay in this tab and are not saved.\u003c/p\u003e\n\u003c/form\u003e\n\u003cdiv class=\"results\"\u003e\n\u003cdiv class=\"empty\" id=\"emptyState\"\u003e\n\u003cdiv\u003e\n\u003cdiv aria-hidden=\"true\" class=\"empty-mark\"\u003e\u003cspan\u003e\u003c/span\u003e\u003c/div\u003e\n\u003ch2\u003eIncome share meets parenting time.\u003c/h2\u003e\n\u003cp\u003eEnter both incomes, the number of children, and a full year of overnights to see an estimated monthly transfer.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"hidden\" id=\"resultState\"\u003e\n\u003csection aria-label=\"Estimated child support range\" class=\"panel estimate-card\"\u003e\n\u003cdiv class=\"estimate-top\"\u003e\n\u003cp class=\"eyebrow\"\u003eESTIMATED MONTHLY RANGE\u003c/p\u003e\n\u003cp class=\"estimate-range\" id=\"rangeOut\"\u003e—\u003c/p\u003e\n\u003cp class=\"per-month\"\u003eper month · rounded to the nearest dollar\u003c/p\u003e\n\u003cp class=\"payer-line\" id=\"payerLine\"\u003e—\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"comparison\"\u003e\n\u003ch2\u003eWhy the estimate points that way\u003c/h2\u003e\n\u003cdiv class=\"bar-row\"\u003e\n\u003cdiv class=\"bar-label\"\u003e\u003cspan\u003eShare of combined income\u003c/span\u003e\u003cspan id=\"incomeSharesText\"\u003e—\u003c/span\u003e\u003c/div\u003e\n\u003cdiv aria-hidden=\"true\" class=\"split-bar\"\u003e\u003cspan class=\"split-a\" id=\"incomeBarA\"\u003e\u003c/span\u003e\u003cspan class=\"split-b\" id=\"incomeBarB\"\u003e\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"bar-row\"\u003e\n\u003cdiv class=\"bar-label\"\u003e\u003cspan\u003eShare of overnights\u003c/span\u003e\u003cspan id=\"overnightSharesText\"\u003e—\u003c/span\u003e\u003c/div\u003e\n\u003cdiv aria-hidden=\"true\" class=\"split-bar\"\u003e\u003cspan class=\"split-a\" id=\"overnightBarA\"\u003e\u003c/span\u003e\u003cspan class=\"split-b\" id=\"overnightBarB\"\u003e\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"legend\"\u003e\u003cspan\u003eParent A\u003c/span\u003e\u003cspan\u003eParent B\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003cdiv class=\"breakdown\"\u003e\n\u003csection class=\"panel breakdown-card\"\u003e\n\u003ch2\u003eEstimate details\u003c/h2\u003e\n\u003cdl class=\"breakdown-list\"\u003e\n\u003cdiv\u003e\u003cdt\u003eCombined monthly income\u003c/dt\u003e\u003cdd id=\"combinedOut\"\u003e—\u003c/dd\u003e\u003c/div\u003e\n\u003cdiv\u003e\u003cdt\u003eEstimated child budget\u003c/dt\u003e\u003cdd id=\"budgetOut\"\u003e—\u003c/dd\u003e\u003c/div\u003e\n\u003cdiv\u003e\u003cdt\u003eMidpoint transfer\u003c/dt\u003e\u003cdd id=\"midpointOut\"\u003e—\u003c/dd\u003e\u003c/div\u003e\n\u003cdiv\u003e\u003cdt\u003eRange used\u003c/dt\u003e\u003cdd\u003e±15%\u003c/dd\u003e\u003c/div\u003e\n\u003c/dl\u003e\n\u003c/section\u003e\n\u003csection class=\"panel breakdown-card context-card\"\u003e\n\u003ch2\u003eParenting-time balance\u003c/h2\u003e\n\u003cp class=\"context-number\" id=\"overnightGapOut\"\u003e—\u003c/p\u003e\n\u003cp id=\"overnightGapCopy\"\u003e—\u003c/p\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003cdiv class=\"result-tools\"\u003e\n\u003ca aria-label=\"Email these child support estimate results\" class=\"tool-btn\" href=\"#\" id=\"emailResults\"\u003eEmail my results\u003c/a\u003e\n\u003cbutton class=\"tool-btn\" id=\"copyResults\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003cspan aria-live=\"polite\" class=\"copy-status\" id=\"copyStatus\" role=\"status\"\u003e\u003c/span\u003e\n\u003c/div\u003e\n\u003cdetails id=\"explanationDetails\"\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explanation\" id=\"explanationText\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e"])</script><script>self.__next_f.push([1,"36:T2f63,"])</script><script>self.__next_f.push([1,"\n    (function () {\n      'use strict';\n\n      var form = document.getElementById('supportForm');\n      var emptyState = document.getElementById('emptyState');\n      var resultState = document.getElementById('resultState');\n      var errorBox = document.getElementById('errorBox');\n      var copyButton = document.getElementById('copyResults');\n      var copyStatus = document.getElementById('copyStatus');\n      var emailLink = document.getElementById('emailResults');\n      var current = null;\n      var ids = ['incomeA', 'incomeB', 'children', 'overnightsA', 'overnightsB'];\n      var rates = { 1: .17, 2: .25, 3: .29, 4: .31, 5: .34, 6: .36 };\n\n      function readNumber(id) {\n        var raw = document.getElementById(id).value.trim();\n        return raw === '' ? NaN : Number(raw);\n      }\n\n      function money(value) {\n        return new Intl.NumberFormat('en-US', {\n          style: 'currency',\n          currency: 'USD',\n          minimumFractionDigits: 0,\n          maximumFractionDigits: 0\n        }).format(Math.round(value));\n      }\n\n      function percent(value) {\n        return new Intl.NumberFormat('en-US', {\n          minimumFractionDigits: 0,\n          maximumFractionDigits: 1\n        }).format(value * 100) + '%';\n      }\n\n      function childLabel(count) {\n        return count === 1 ? '1 child' : (count === 6 ? '6 or more children' : count + ' children');\n      }\n\n      function clearInvalid() {\n        ids.forEach(function (id) {\n          document.getElementById(id).closest('.control').classList.remove('invalid');\n          document.getElementById(id).removeAttribute('aria-invalid');\n        });\n      }\n\n      function showError(message, id) {\n        clearInvalid();\n        errorBox.textContent = message;\n        errorBox.classList.remove('hidden');\n        emptyState.classList.remove('hidden');\n        resultState.classList.add('hidden');\n        if (id) {\n          var input = document.getElementById(id);\n          input.closest('.control').classList.add('invalid');\n          input.setAttribute('aria-invalid', 'true');\n          input.focus();\n        }\n      }\n\n      function summaryText() {\n        if (!current) return '';\n        var r = current;\n        return [\n          'Child Support Estimator results',\n          '',\n          'Estimated monthly range: ' + money(r.low) + '–' + money(r.high),\n          r.payerSentence,\n          '',\n          'Parent A gross monthly income: ' + money(r.incomeA),\n          'Parent B gross monthly income: ' + money(r.incomeB),\n          'Children covered: ' + childLabel(r.children),\n          'Parent A overnights: ' + r.overnightsA,\n          'Parent B overnights: ' + r.overnightsB,\n          'Combined monthly income: ' + money(r.combined),\n          'Estimated combined child budget: ' + money(r.budget),\n          'Midpoint transfer estimate: ' + money(r.midpoint),\n          '',\n          'Method: simplified income-shares model using combined gross income, number of children, and parenting-time shares. The displayed planning range is 15% below to 15% above the midpoint.',\n          '',\n          'Actual child support orders vary by state and household circumstances. For informational and educational purposes only. Not legal advice.'\n        ].join('\\n');\n      }\n\n      function updateEmail() {\n        emailLink.href = 'mail'+'to:?subject=' + encodeURIComponent('My child support estimate') + '\u0026body=' + encodeURIComponent(summaryText());\n      }\n\n      function copyResults() {\n        var text = summaryText();\n        if (!text) return;\n\n        function done() {\n          copyButton.textContent = 'Copied';\n          copyButton.classList.add('copied');\n          copyStatus.textContent = 'Results copied.';\n          window.setTimeout(function () {\n            copyButton.textContent = 'Copy results';\n            copyButton.classList.remove('copied');\n            copyStatus.textContent = '';\n          }, 2200);\n        }\n\n        function fallback() {\n          var area = document.createElement('textarea');\n          area.value = text;\n          area.setAttribute('readonly', '');\n          area.style.position = 'fixed';\n          area.style.opacity = '0';\n          document.body.appendChild(area);\n          area.select();\n          var copied = false;\n          try { copied = document.execCommand('copy'); } catch (error) { copied = false; }\n          area.remove();\n          if (copied) done();\n          else copyStatus.textContent = 'Copy unavailable. Use Email my results instead.';\n        }\n\n        if (navigator.clipboard \u0026\u0026 window.isSecureContext) {\n          navigator.clipboard.writeText(text).then(done).catch(fallback);\n        } else {\n          fallback();\n        }\n      }\n\n      function renderExplanation(r) {\n        var incomeDifference = Math.abs(r.incomeShareA - r.overnightShareA);\n        var payer = r.direction === 'balanced' ? 'Neither parent' : r.payer;\n        var receiver = r.direction === 'balanced' ? 'either parent' : r.receiver;\n        document.getElementById('explanationText').innerHTML =\n          '\u003cp\u003e\u003cstrong\u003eStep 1 — estimate the shared budget.\u003c/strong\u003e The model applies a ' + percent(r.rate) + ' planning rate for ' + childLabel(r.children) + ' to the combined monthly income of ' + money(r.combined) + '. That produces an estimated child budget of ' + money(r.budget) + '.\u003c/p\u003e' +\n          '\u003cp\u003e\u003cstrong\u003eStep 2 — compare responsibility with time.\u003c/strong\u003e Parent A earns ' + percent(r.incomeShareA) + ' of combined income and has ' + percent(r.overnightShareA) + ' of overnights. Parent B earns ' + percent(r.incomeShareB) + ' and has ' + percent(r.overnightShareB) + ' of overnights. The gap is ' + percent(incomeDifference) + ' of the estimated child budget.\u003c/p\u003e' +\n          '\u003cp\u003e\u003cstrong\u003eStep 3 — create a planning range.\u003c/strong\u003e The midpoint is ' + money(r.midpoint) + ' per month. The displayed range runs 15% below to 15% above that amount because real worksheets can treat the same inputs differently. In this simplified model, ' + payer + ' would pay ' + receiver + '.\u003c/p\u003e' +\n          '\u003cp\u003e\u003cstrong\u003eWhat is missing:\u003c/strong\u003e childcare, health insurance, medical costs, taxes, other children, existing support, special needs, and state-specific adjustments. Those items can materially change an order.\u003c/p\u003e';\n      }\n\n      function calculate(event) {\n        event.preventDefault();\n        var incomeA = readNumber('incomeA');\n        var incomeB = readNumber('incomeB');\n        var children = readNumber('children');\n        var overnightsA = readNumber('overnightsA');\n        var overnightsB = readNumber('overnightsB');\n\n        if (!Number.isFinite(incomeA) || incomeA \u003c 0 || incomeA \u003e 10000000) {\n          showError('Enter Parent A’s gross monthly income between $0 and $10 million.', 'incomeA');\n          return;\n        }\n        if (!Number.isFinite(incomeB) || incomeB \u003c 0 || incomeB \u003e 10000000) {\n          showError('Enter Parent B’s gross monthly income between $0 and $10 million.', 'incomeB');\n          return;\n        }\n        if (incomeA + incomeB \u003c= 0) {\n          showError('At least one parent must have monthly income greater than $0.', 'incomeA');\n          return;\n        }\n        if (!Number.isInteger(children) || children \u003c 1 || children \u003e 6) {\n          showError('Enter a whole number from 1 to 6. Use 6 for six or more children.', 'children');\n          return;\n        }\n        if (!Number.isInteger(overnightsA) || overnightsA \u003c 0 || overnightsA \u003e 365) {\n          showError('Enter Parent A’s overnights as a whole number from 0 to 365.', 'overnightsA');\n          return;\n        }\n        if (!Number.isInteger(overnightsB) || overnightsB \u003c 0 || overnightsB \u003e 365) {\n          showError('Enter Parent B’s overnights as a whole number from 0 to 365.', 'overnightsB');\n          return;\n        }\n        if (overnightsA + overnightsB !== 365) {\n          showError('The two overnight entries must add up to 365. They currently add up to ' + (overnightsA + overnightsB) + '.', 'overnightsB');\n          return;\n        }\n\n        clearInvalid();\n        errorBox.classList.add('hidden');\n\n        var combined = incomeA + incomeB;\n        var incomeShareA = incomeA / combined;\n        var incomeShareB = incomeB / combined;\n        var overnightShareA = overnightsA / 365;\n        var overnightShareB = overnightsB / 365;\n        var rate = rates[children];\n        var budget = combined * rate;\n        var signedTransfer = budget * (incomeShareA - overnightShareA);\n        var midpoint = Math.abs(signedTransfer);\n        var low = midpoint * .85;\n        var high = midpoint * 1.15;\n        var direction = Math.abs(signedTransfer) \u003c .5 ? 'balanced' : (signedTransfer \u003e 0 ? 'AtoB' : 'BtoA');\n        var payer = direction === 'AtoB' ? 'Parent A' : 'Parent B';\n        var receiver = direction === 'AtoB' ? 'Parent B' : 'Parent A';\n        var payerSentence = direction === 'balanced'\n          ? 'This simplified model produces little or no monthly transfer.'\n          : payer + ' would likely pay ' + receiver + ' in this simplified model.';\n\n        current = {\n          incomeA: incomeA,\n          incomeB: incomeB,\n          children: children,\n          overnightsA: overnightsA,\n          overnightsB: overnightsB,\n          combined: combined,\n          incomeShareA: incomeShareA,\n          incomeShareB: incomeShareB,\n          overnightShareA: overnightShareA,\n          overnightShareB: overnightShareB,\n          rate: rate,\n          budget: budget,\n          midpoint: midpoint,\n          low: low,\n          high: high,\n          direction: direction,\n          payer: payer,\n          receiver: receiver,\n          payerSentence: payerSentence\n        };\n\n        document.getElementById('rangeOut').textContent = money(low) + '–' + money(high);\n        document.getElementById('payerLine').innerHTML = direction === 'balanced'\n          ? 'The income and overnight shares are nearly balanced.'\n          : '\u003cspan\u003e' + payer + '\u003c/span\u003e would likely pay ' + receiver + '.';\n        document.getElementById('incomeSharesText').textContent = 'A ' + percent(incomeShareA) + ' · B ' + percent(incomeShareB);\n        document.getElementById('overnightSharesText').textContent = 'A ' + percent(overnightShareA) + ' · B ' + percent(overnightShareB);\n        document.getElementById('incomeBarA').style.width = (incomeShareA * 100) + '%';\n        document.getElementById('incomeBarB').style.width = (incomeShareB * 100) + '%';\n        document.getElementById('overnightBarA').style.width = (overnightShareA * 100) + '%';\n        document.getElementById('overnightBarB').style.width = (overnightShareB * 100) + '%';\n        document.getElementById('combinedOut').textContent = money(combined);\n        document.getElementById('budgetOut').textContent = money(budget);\n        document.getElementById('midpointOut').textContent = money(midpoint);\n\n        var gap = Math.abs(overnightsA - overnightsB);\n        document.getElementById('overnightGapOut').textContent = gap + (gap === 1 ? ' night' : ' nights');\n        document.getElementById('overnightGapCopy').textContent = gap === 0\n          ? 'The entered schedule is evenly divided.'\n          : (overnightsA \u003e overnightsB ? 'Parent A' : 'Parent B') + ' has this many more overnights during the year.';\n\n        renderExplanation(current);\n        updateEmail();\n        document.getElementById('explanationDetails').open = false;\n        emptyState.classList.add('hidden');\n        resultState.classList.remove('hidden');\n        resultState.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });\n      }\n\n      form.addEventListener('submit', calculate);\n      copyButton.addEventListener('click', copyResults);\n      ids.forEach(function (id) {\n        document.getElementById(id).addEventListener('input', function () {\n          this.closest('.control').classList.remove('invalid');\n          this.removeAttribute('aria-invalid');\n          if (!errorBox.classList.contains('hidden')) errorBox.classList.add('hidden');\n        });\n      });\n    }());\n  "])</script><script>self.__next_f.push([1,"37:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}38:T283c,"])</script><script>self.__next_f.push([1,"[data-theme=\"dark\"] .mdp { --bg:#0b1320;--surface:#131922;--surface-2:#1b2430;--ink:#f5f7f8;--muted:#adb8c3;--line:#2e3947;--line-strong:#495767;--blue:#74a5d8;--blue-soft:#132e2a;--orange:#ff5d2a;--orange-hover:#ffad49;--orange-ink:#171006;--green:#39ff14;--green-soft:#17351b;--red:#ff7a80;--red-soft:#3a2024;--shadow:0 24px 72px rgba(0, 0, 0, .38) }\n  .mdp summary { -webkit-tap-highlight-color: transparent; }\n  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }\n  .mdp input:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }\n  .mdp a:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 3px; }\n  .mdp h1 span { color: var(--orange); }\n  .mdp .workbench { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 22px; align-items: start; }\n  .mdp .panel { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }\n  .mdp .inputs { position: sticky; top: 18px; padding: 25px; border-radius: 22px 6px 22px 22px; }\n  .mdp .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }\n  .mdp .section-head h2 { margin: 0; font-size: 1.02rem; letter-spacing: -.02em; }\n  .mdp .step { color: var(--orange); font: 500 .7rem \"DM Mono\", monospace; }\n  .mdp .field { margin-bottom: 16px; }\n  .mdp .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }\n  .mdp label { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 6px; color: var(--ink); font-size: .76rem; font-weight: 800; }\n  .mdp label small { color: var(--muted); font-size: .68rem; font-weight: 500; }\n  .mdp .control { display: flex; align-items: center; min-height: 48px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--bg); transition: border-color .16s, box-shadow .16s; }\n  .mdp .control:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 20%, transparent); }\n  .mdp .control.invalid { border-color: var(--red); }\n  .mdp .prefix { color: var(--muted); font: 500 .76rem \"DM Mono\", monospace; white-space: nowrap; }\n  .mdp .suffix { color: var(--muted); font: 500 .76rem \"DM Mono\", monospace; white-space: nowrap; }\n  .mdp .prefix { padding-left: 12px; }\n  .mdp .suffix { padding-right: 11px; }\n  .mdp input[type=\"number\"] { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); padding: 11px; font-family: \"DM Mono\", monospace; font-weight: 500; font-variant-numeric: tabular-nums; }\n  .mdp .prefix + input { padding-left: 7px; }\n  .mdp input::placeholder { color: color-mix(in srgb, var(--muted) 55%, transparent); font-weight: 400; }\n  .mdp input::-webkit-inner-spin-button { -webkit-appearance: none; }\n  .mdp .field-note { margin: 6px 2px 0; color: var(--muted); font-size: .69rem; line-height: 1.45; }\n  .mdp .divider { height: 1px; margin: 21px 0; background: var(--line); }\n  .mdp .calculate { width: 100%; margin-top: 4px; border: 0; border-radius: 10px; padding: 14px 18px; cursor: pointer; background: var(--ink); color: var(--bg); font-weight: 800; box-shadow: 0 7px 0 color-mix(in srgb, var(--ink) 35%, #000); transition: transform .1s, box-shadow .1s, opacity .1s; }\n  .mdp .calculate:hover { opacity: .9; }\n  .mdp .calculate:active { transform: translateY(4px); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 35%, #000); }\n  .mdp .privacy-note { margin: 16px 2px 0; color: var(--muted); font-size: .7rem; }\n  .mdp .error { margin: 0 0 14px; padding: 11px 13px; border-radius: 9px; background: var(--red-soft); color: var(--red); font-size: .79rem; font-weight: 700; }\n  .mdp .hidden { display: none !important; }\n  .mdp .results { min-width: 0; }\n  .mdp .empty { min-height: 586px; display: grid; place-items: center; padding: 44px; border: 1px dashed var(--line-strong); border-radius: 6px 22px 22px 22px; background: color-mix(in srgb, var(--surface) 78%, transparent); text-align: center; }\n  .mdp .empty-mark { position: relative; width: 154px; height: 92px; margin: 0 auto 25px; }\n  .mdp .empty-mark::before { content: \"\"; position: absolute; top: 9px; width: 72px; height: 72px; border: 2px solid var(--blue); border-radius: 50%; }\n  .mdp .empty-mark::after { content: \"\"; position: absolute; top: 9px; width: 72px; height: 72px; border: 2px solid var(--blue); border-radius: 50%; }\n  .mdp .empty-mark::before { left: 0; background: var(--blue-soft); }\n  .mdp .empty-mark::after { right: 0; background: color-mix(in srgb, var(--orange) 16%, var(--surface)); }\n  .mdp .empty-mark span { position: absolute; z-index: 1; left: 50%; top: 0; width: 54px; height: 92px; transform: translateX(-50%); border: 2px solid var(--orange); background: var(--surface); }\n  .mdp .empty-mark span::before { content: \"$\"; display: grid; place-items: center; height: 100%; color: var(--orange); font: 500 1.55rem \"DM Mono\", monospace; }\n  .mdp .empty h2 { margin: 0 0 9px; font-size: 1.5rem; letter-spacing: -.035em; }\n  .mdp .empty p { max-width: 44ch; margin: 0 auto; color: var(--muted); }\n  .mdp .estimate-card { overflow: hidden; border-radius: 6px 22px 22px 22px; }\n  .mdp .estimate-top { padding: clamp(25px, 5vw, 42px); border-bottom: 1px solid var(--line); background: var(--surface); }\n  .mdp .eyebrow { margin: 0 0 9px; color: var(--muted); font: 500 .7rem \"DM Mono\", monospace; }\n  .mdp .estimate-range { margin: 0; font: 500 clamp(2.7rem, 7.5vw, 6.3rem)/.92 \"DM Mono\", monospace; letter-spacing: -.075em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }\n  .mdp .per-month { margin: 12px 0 0; color: var(--muted); font-size: .8rem; font-weight: 700; }\n  .mdp .payer-line { margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); font-size: 1.02rem; font-weight: 800; }\n  .mdp .payer-line span { color: var(--orange); }\n  .mdp .comparison { padding: 24px clamp(22px, 4vw, 34px) 30px; background: var(--blue-soft); }\n  .mdp .comparison h2 { margin: 0 0 21px; font-size: 1rem; letter-spacing: -.025em; }\n  .mdp .bar-row + .bar-row { margin-top: 20px; }\n  .mdp .bar-label { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 7px; font-size: .74rem; font-weight: 800; }\n  .mdp .bar-label span:last-child { color: var(--muted); font-family: \"DM Mono\", monospace; font-weight: 500; }\n  .mdp .split-bar { display: flex; height: 12px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }\n  .mdp .split-a { background: var(--blue); }\n  .mdp .split-b { background: var(--orange); }\n  .mdp .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; color: var(--muted); font-size: .68rem; font-weight: 700; }\n  .mdp .legend span::before { content: \"\"; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--blue); }\n  .mdp .legend span:last-child::before { background: var(--orange); }\n  .mdp .breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 11px; }\n  .mdp .breakdown-card { padding: 22px; border-radius: 14px; }\n  .mdp .breakdown-card h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }\n  .mdp .breakdown-list { margin: 16px 0 0; }\n  .mdp .breakdown-list div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .76rem; }\n  .mdp .breakdown-list div:last-child { border-bottom: 0; }\n  .mdp .breakdown-list dt { color: var(--muted); }\n  .mdp .breakdown-list dd { margin: 0; font-family: \"DM Mono\", monospace; font-weight: 500; text-align: right; }\n  .mdp .context-card { background: var(--ink); color: var(--bg); border-color: transparent; }\n  [data-theme=\"dark\"] .mdp .context-card { background: #eef3f6; color: #0b1320; }\n  .mdp .context-number { margin: 20px 0 8px; font: 500 clamp(2rem, 4vw, 3.35rem)/1 \"DM Mono\", monospace; letter-spacing: -.055em; }\n  .mdp .context-card p { margin: 0; max-width: 35ch; opacity: .72; font-size: .78rem; }\n  .mdp .result-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 11px; }\n  .mdp .tool-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; cursor: pointer; background: var(--surface); color: var(--ink); font-size: .74rem; font-weight: 800; text-decoration: none; }\n  .mdp #emailResults { border-color: var(--orange); background: #FF5D2A; color: var(--orange-ink); }\n  .mdp #emailResults:hover { background: var(--orange-hover); }\n  .mdp .tool-btn:hover { border-color: var(--blue); }\n  .mdp .tool-btn.copied { border-color: var(--green); background: var(--green-soft); color: var(--green); }\n  .mdp .copy-status { min-width: 5ch; color: var(--green); font-size: .7rem; font-weight: 800; }\n  .mdp details { margin-top: 10px; padding: 18px 21px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }\n  .mdp summary { cursor: pointer; font-size: .78rem; font-weight: 800; }\n  .mdp summary::marker { color: var(--orange); }\n  .mdp .explanation { padding-top: 13px; }\n  .mdp .explanation p { margin: 0 0 11px; color: var(--muted); font-size: .84rem; line-height: 1.65; }\n  .mdp .explanation p:last-child { margin-bottom: 0; }\n  .mdp .explanation strong { color: var(--ink); }\n@media (max-width: 880px) {\n  .mdp .workbench { grid-template-columns: 1fr; }\n  .mdp .inputs { position: static; border-radius: 22px; }\n  .mdp .empty { border-radius: 22px; }\n  .mdp .estimate-card { border-radius: 22px; }\n}\n@media (max-width: 560px) {\n  .mdp .inputs { padding: 19px; }\n  .mdp .breakdown-card { padding: 19px; }\n  .mdp .field-grid { grid-template-columns: 1fr; }\n  .mdp .breakdown { grid-template-columns: 1fr; }\n  .mdp .estimate-top { padding: 26px 20px; }\n  .mdp .estimate-range { font-size: clamp(2.4rem, 15vw, 4.6rem); }\n  .mdp .empty { min-height: 350px; padding: 30px 22px; }\n  .mdp .result-tools { align-items: stretch; }\n  .mdp .tool-btn { flex: 1 1 calc(50% - 8px); }\n  .mdp .copy-status { flex-basis: 100%; }\n}"])</script><script>self.__next_f.push([1,"27:[\"$\",\"$L34\",null,{\"page\":{\"url\":\"/money/child-support-estimator/\",\"title\":\"Child Support Estimator | Honed Money\",\"description\":\"Estimate monthly support. Free child support estimator from Honed Money — plain-English results, no signup needed.\",\"og\":{},\"twitter\":{},\"canonical\":\"https://honedsignal.com/money/child-support-estimator/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[{\"type\":\"raw\",\"html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/divorce.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\"\u003eA planning range for \u003cspan\u003echild support.\u003c/span\u003e\u003c/h1\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Compare each parent’s share of income with their share of annual overnights. This gives you a neutral starting point—not a court prediction.\"}],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Back to Honed Money\\\" class=\\\"money-home\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"$35\"},{\"type\":\"heading\",\"level\":2,\"html\":\"One model, not your state’s rulebook\"},{\"type\":\"para\",\"html\":\"\u003cstrong\u003eThis tool uses a simplified income-shares approach.\u003c/strong\u003e It estimates a combined child-rearing budget, assigns that budget by each parent’s share of income, then gives credit for each parent’s share of overnights. Actual guidelines vary by state and may add childcare, health insurance, medical costs, other children, existing support orders, taxes, low-income protections, and court-approved adjustments.\"},{\"type\":\"para\",\"html\":\"\u003cstrong\u003eMethod:\u003c/strong\u003e Estimated child budget equals combined gross monthly income multiplied by 17% for one child, 25% for two, 29% for three, 31% for four, 34% for five, or 36% for six or more. The midpoint transfer compares each parent’s income share with parenting-time share; the displayed range is 15% below to 15% above that midpoint.\"},{\"type\":\"para\",\"html\":\"For informational and educational purposes only. Not legal advice. A family-law attorney or your state’s official worksheet can provide a state-specific estimate.\"},{\"type\":\"para\",\"html\":\"Last reviewed: October 2026.\"},{\"type\":\"heading\",\"level\":3,\"html\":\"What's next?\"},{\"type\":\"list\",\"ordered\":false,\"items\":[\"\u003ca href=\\\"/money/divorce/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Divorce calculators\u003c/a\u003e\",\"\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\"]},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/money/images/divorce.webp\"],\"scripts\":[\"$36\",\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Child Support Estimator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/child-support-estimator/\\\",\\\"description\\\":\\\"Estimate monthly support. Free child support estimator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\",\"printCss\":\"$37\",\"printCssDropped\":2,\"pageCss\":\"$38\",\"pageCssDropped\":50,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\",\"/money/recent-tools.js\",\"/money/share-result.js\"],\"sharedOrder\":[\"recentTools\",\"shareResult\"],\"recentTools\":true,\"inputHints\":false,\"shareResult\":true,\"fuzzy\":false,\"searchAutocomplete\":false,\"homeAutocomplete\":false}}]\n"])</script><script>self.__next_f.push([1,"39:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n3a:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n2b:[\"$\",\"$L39\",\"2\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"One model, not your state’s rulebook\"}}]}]\n2c:[\"$\",\"div\",\"3\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003cstrong\u003eThis tool uses a simplified income-shares approach.\u003c/strong\u003e It estimates a combined child-rearing budget, assigns that budget by each parent’s share of income, then gives credit for each parent’s share of overnights. Actual guidelines vary by state and may add childcare, health insurance, medical costs, other children, existing support orders, taxes, low-income protections, and court-approved adjustments.\u003c/p\u003e\"}}]\n2d:[\"$\",\"div\",\"4\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003cstrong\u003eMethod:\u003c/strong\u003e Estimated child budget equals combined gross monthly income multiplied by 17% for one child, 25% for two, 29% for three, 31% for four, 34% for five, or 36% for six or more. The midpoint transfer compares each parent’s income share with parenting-time share; the displayed range is 15% below to 15% above that midpoint.\u003c/p\u003e\"}}]\n2e:[\"$\",\"$L29\",\"5\",{\"children\":\"For informational and educational purposes only. Not legal advice. A family-law attorney or your state’s official worksheet can provide a state-specific estimate.\"}]\n2f:[\"$\",\"$L29\",\"6\",{\"children\":\"Last reviewed: October 2026.\"}]\n30:[\"$\",\"$L39\",\"7\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"What's next?\"}}]}]\n31:[\"$\",\"div\",\"8\",{\"className\":\"hs-list\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cul\u003e\u003cli\u003e\u003ca href=\\\"/money/divorce/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Divorce calculators\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\u003c/li\u003e\u003c/ul\u003e\"}}]\n32:[\"$\",\"div\",\"9\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n33:[\"$\",\"$L3a\",null,{}]\n"])</script><script>self.__next_f.push([1,"1b:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"1f:[[\"$\",\"title\",\"0\",{\"children\":\"Child Support Estimator | Honed Money\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Estimate monthly support. Free child support estimator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/child-support-estimator/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Child Support Estimator | Honed Money\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Estimate monthly support. Free child support estimator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"Child Support Estimator | Honed Money\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"Estimate monthly support. Free child support estimator from Honed Money — plain-English results, no signup needed.\"}]]\n23:null\n"])</script></body></html>

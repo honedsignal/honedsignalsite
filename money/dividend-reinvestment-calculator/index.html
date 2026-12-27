@@ -1,813 +1,231 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#0b1320" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <title>Dividend Reinvestment Calculator | Honed Money</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      color-scheme: light dark;
-      --ink: #f5f5f5;
-      --muted: #aab4c3;
-      --paper: #0b1320;
-      --surface: #141a23;
-      --surface-2: #1c2430;
-      --line: #2d3949;
-      --blue: #2ec4b6;
-      --orange: #ff5d2a;
-      --orange-ink: #160f05;
-      --green: #39ff14;
-      --red: #e5484d;
-      --shadow: 0 24px 70px rgba(0, 0, 0, .30);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --ink: #fbfbfc;
-        --muted: #b4bfcd;
-        --paper: #07090d;
-        --surface: #101620;
-        --surface-2: #19222e;
-        --line: #334153;
-        --blue: #78a4d4;
-        --orange: #ff9b20;
-        --orange-ink: #160f05;
-        --green: #39ff14;
-        --red: #f05a60;
-        --shadow: 0 24px 70px rgba(0, 0, 0, .42);
-      }
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-width: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-    button, input { font: inherit; }
-    button { color: inherit; -webkit-tap-highlight-color: transparent; }
-    a { color: inherit; }
-    .money-home-wrap {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      border-bottom: 1px solid var(--line);
-      background: color-mix(in srgb, var(--paper) 96%, transparent);
-    }
-    .money-home {
-      display: block;
-      width: min(1180px, 100%);
-      margin: 0 auto;
-      padding: 10px clamp(16px, 3.5vw, 42px);
-      color: var(--muted);
-      font-size: .84rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .money-home:hover, .money-home:focus-visible { color: var(--orange); }
-    .page {
-      width: min(1180px, 100%);
-      margin: 0 auto;
-      padding: clamp(24px, 4vw, 52px) clamp(16px, 3.5vw, 42px) max(52px, env(safe-area-inset-bottom));
-    }
-    .intro {
-      display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(260px, .7fr);
-      gap: 30px;
-      align-items: end;
-      padding: 10px 0 34px;
-      border-bottom: 1px solid var(--line);
-    }
-    h1 {
-      max-width: 820px;
-      margin: 0;
-      font-size: clamp(2.35rem, 6.5vw, 5rem);
-      line-height: .97;
-      letter-spacing: -.055em;
-    }
-    .intro-copy {
-      margin: 0 0 4px;
-      color: var(--muted);
-      font-size: 1.06rem;
-    }
-    .intro-copy strong { color: var(--ink); }
-    .calculator-shell {
-      display: grid;
-      grid-template-columns: minmax(300px, .78fr) minmax(0, 1.22fr);
-      gap: 22px;
-      align-items: start;
-      margin-top: 30px;
-    }
-    .panel {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      box-shadow: var(--shadow);
-    }
-    .input-panel {
-      position: sticky;
-      top: 56px;
-      padding: clamp(22px, 3vw, 32px);
-      border-radius: 22px 10px 10px 22px;
-    }
-    .results-panel {
-      min-height: 650px;
-      padding: clamp(22px, 3vw, 36px);
-      border-radius: 10px 22px 22px 10px;
-    }
-    .section-label {
-      display: block;
-      margin: 0 0 18px;
-      color: var(--orange);
-      font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: .78rem;
-      font-weight: 600;
-      letter-spacing: .06em;
-    }
-    .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      margin-bottom: 22px;
-      padding: 4px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--paper);
-    }
-    .segment {
-      min-height: 42px;
-      border: 0;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      font-weight: 700;
-    }
-    .segment[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); }
-    .field { margin-bottom: 19px; }
-    label {
-      display: block;
-      margin-bottom: 7px;
-      color: var(--ink);
-      font-size: .92rem;
-      font-weight: 700;
-    }
-    .hint {
-      display: block;
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: .79rem;
-      line-height: 1.4;
-    }
-    .control { position: relative; }
-    .prefix, .suffix {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: .9rem;
-      pointer-events: none;
-    }
-    .prefix { left: 14px; }
-    .suffix { right: 14px; }
-    input[type="number"] {
-      width: 100%;
-      min-height: 50px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      outline: none;
-      background: var(--surface-2);
-      color: var(--ink);
-      padding: 11px 14px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-    input.has-prefix { padding-left: 31px; }
-    input.has-suffix { padding-right: 38px; }
-    input::placeholder { color: var(--muted); opacity: .72; }
-    input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 24%, transparent); }
-    input[aria-invalid="true"] { border-color: var(--red); }
-    .error {
-      min-height: 18px;
-      margin: -9px 0 9px;
-      color: var(--red);
-      font-size: .82rem;
-      font-weight: 600;
-    }
-    .primary-button, .action-button, .explain-toggle {
-      border: 0;
-      cursor: pointer;
-      font-weight: 700;
-    }
-    .primary-button {
-      width: 100%;
-      min-height: 52px;
-      border-radius: 8px;
-      background: #FF5D2A;
-      color: var(--orange-ink);
-      padding: 13px 18px;
-    }
-    .primary-button:hover, .email-button:hover { filter: brightness(1.07); }
-    button:focus-visible, a:focus-visible, summary:focus-visible {
-      outline: 3px solid color-mix(in srgb, var(--orange) 52%, transparent);
-      outline-offset: 3px;
-    }
-    .assumption {
-      margin: 16px 0 0;
-      color: var(--muted);
-      font-size: .79rem;
-    }
-    .empty-state {
-      min-height: 570px;
-      display: grid;
-      align-content: center;
-      max-width: 540px;
-    }
-    .empty-mark {
-      width: 68px;
-      height: 9px;
-      margin-bottom: 22px;
-      border-radius: 2px;
-      background: var(--orange);
-    }
-    .empty-state h2, .results-header h2 {
-      margin: 0 0 10px;
-      font-size: clamp(1.65rem, 3vw, 2.35rem);
-      line-height: 1.1;
-      letter-spacing: -.03em;
-    }
-    .empty-state p, .results-header p { margin: 0; color: var(--muted); }
-    .results { display: none; }
-    .results.visible { display: block; }
-    .results-header {
-      display: flex;
-      justify-content: space-between;
-      gap: 24px;
-      align-items: start;
-      padding-bottom: 25px;
-      border-bottom: 1px solid var(--line);
-    }
-    .uplift {
-      flex: 0 0 auto;
-      text-align: right;
-    }
-    .uplift span {
-      display: block;
-      color: var(--muted);
-      font-size: .76rem;
-      font-weight: 700;
-      letter-spacing: .05em;
-      text-transform: uppercase;
-    }
-    .uplift strong {
-      color: var(--green);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: clamp(1.45rem, 3vw, 2rem);
-    }
-    .comparison {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin: 24px 0 18px;
-    }
-    .path {
-      padding: 21px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--paper);
-    }
-    .path.drip { border-top: 4px solid var(--green); }
-    .path.cash { border-top: 4px solid var(--blue); }
-    .path h3 { margin: 0 0 16px; font-size: 1rem; }
-    .primary-number {
-      display: block;
-      margin-bottom: 3px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: clamp(1.7rem, 4vw, 2.5rem);
-      line-height: 1.05;
-      letter-spacing: -.045em;
-      word-break: break-word;
-    }
-    .primary-caption { color: var(--muted); font-size: .82rem; }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 20px;
-    }
-    .metric { padding-top: 13px; border-top: 1px solid var(--line); }
-    .metric span { display: block; color: var(--muted); font-size: .76rem; }
-    .metric strong { font-family: "IBM Plex Mono", monospace; font-size: .95rem; }
-    .visual-compare {
-      margin: 22px 0;
-      padding: 18px 20px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--surface-2);
-    }
-    .bar-row { display: grid; grid-template-columns: 105px 1fr; gap: 12px; align-items: center; margin: 10px 0; }
-    .bar-label { color: var(--muted); font-size: .8rem; font-weight: 700; }
-    .track { height: 13px; overflow: hidden; border-radius: 3px; background: var(--paper); }
-    .bar { height: 100%; min-width: 2px; border-radius: 3px; }
-    .bar.drip { background: var(--green); }
-    .bar.cash { background: var(--blue); }
-    .plain-note {
-      margin: 18px 0 0;
-      padding: 17px 19px;
-      border-left: 3px solid var(--orange);
-      background: color-mix(in srgb, var(--orange) 7%, var(--surface));
-      color: var(--muted);
-    }
-    .plain-note strong { color: var(--ink); }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 21px;
-    }
-    .action-button {
-      min-height: 45px;
-      padding: 10px 15px;
-      border-radius: 7px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--ink);
-    }
-    .email-button { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }
-    .status { min-height: 20px; margin-top: 7px; color: var(--green); font-size: .82rem; font-weight: 600; }
-    .explain {
-      margin-top: 15px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--paper);
-    }
-    .explain summary {
-      cursor: pointer;
-      padding: 15px 18px;
-      font-weight: 700;
-      list-style: none;
-    }
-    .explain summary::-webkit-details-marker { display: none; }
-    .explain summary::after { content: "+"; float: right; color: var(--orange); font-size: 1.2rem; }
-    .explain[open] summary::after { content: "–"; }
-    .explain-body { padding: 0 18px 18px; color: var(--muted); }
-    .explain-body p { margin: 0 0 12px; }
-    .explain-body p:last-child { margin-bottom: 0; }
-    .method {
-      margin-top: 18px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-    }
-    .method summary { cursor: pointer; color: var(--muted); font-size: .84rem; font-weight: 700; }
-    .method p { margin: 10px 0 0; color: var(--muted); font-size: .8rem; }
-    .disclaimer {
-      margin: 28px 0 0;
-      color: var(--muted);
-      font-size: .75rem;
-      line-height: 1.5;
-    }
-    @media (max-width: 860px) {
-      .intro { grid-template-columns: 1fr; gap: 15px; }
-      .intro-copy { max-width: 60ch; }
-      .calculator-shell { grid-template-columns: 1fr; }
-      .input-panel { position: static; border-radius: 18px 18px 8px 8px; }
-      .results-panel { min-height: auto; border-radius: 8px 8px 18px 18px; }
-      .empty-state { min-height: 300px; }
-    }
-    @media (max-width: 580px) {
-      .page { padding-top: 22px; }
-      .intro { padding-bottom: 25px; }
-      h1 { font-size: clamp(2.15rem, 13vw, 3.6rem); }
-      .comparison { grid-template-columns: 1fr; }
-      .results-header { display: block; }
-      .uplift { margin-top: 18px; text-align: left; }
-      .actions { display: grid; grid-template-columns: 1fr; }
-      .action-button { width: 100%; }
-      .bar-row { grid-template-columns: 90px 1fr; }
-    }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="DRIP vs. cash dividends. Free dividend reinvestment calculator from Honed Money — plain-English results, no signup needed." />
-<link rel="canonical" href="https://honedsignal.com/money/dividend-reinvestment-calculator/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>Dividend Reinvestment Calculator | Honed Money</title><meta name="description" content="DRIP vs. cash dividends. Free dividend reinvestment calculator from Honed Money — plain-English results, no signup needed."/><link rel="canonical" href="https://honedsignal.com/money/dividend-reinvestment-calculator/"/><meta property="og:title" content="Dividend Reinvestment Calculator | Honed Money"/><meta property="og:description" content="DRIP vs. cash dividends. Free dividend reinvestment calculator from Honed Money — plain-English results, no signup needed."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Dividend Reinvestment Calculator | Honed Money"/><meta name="twitter:description" content="DRIP vs. cash dividends. Free dividend reinvestment calculator from Honed Money — plain-English results, no signup needed."/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication",
 "name":"Dividend Reinvestment Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any",
 "url":"https://honedsignal.com/money/dividend-reinvestment-calculator/","description":"DRIP vs. cash dividends. Free dividend reinvestment calculator from Honed Money — plain-English results, no signup needed.",
-"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-</script>
-<!-- honed-seo-end -->
-  <link rel="stylesheet" href="/money/print.css" media="print">
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-3d">
-/* Theme kit (tranche 3D): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --paper: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-2: #EFEDE8;
-  --line: #D9D5CC;
-  --blue: #0D7A6E;
-  --orange: #C44820;
-  --orange-ink: #171009;
-  --green: #147C36;
-  --red: #BD343B;
-  --shadow: 0 22px 60px rgba(11, 19, 32,.12);
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>@media print {
+.mdp * { background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important; }
+.mdp { background: #fff !important;
+    color: #000 !important; }
+.mdp { font-size: 12pt;
+    line-height: 1.45; }
+.mdp /* Chrome/Safari link URLs are noise on paper. */
+  a { color: #000 !important; text-decoration: none !important; }
+.mdp a[href^="http"]:after { content: ""; }
+.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */
+  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type="submit"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }
+.mdp /* Keep form state readable: show inputs as plain values. */
+  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;
+    color: #000 !important; }
+.mdp /* Avoid splitting result blocks across pages. */
+  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }
+.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }
+.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }
+}</style><style>[data-theme="light"] .mdp { --ink:#0B1320;--muted:#5F636A;--paper:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--line:#D9D5CC;--blue:#0D7A6E;--orange:#C44820;--orange-ink:#171009;--green:#147C36;--red:#BD343B;--shadow:0 22px 60px rgba(11, 19, 32,.12) }
+[data-theme="dark"] .mdp { --ink:#f5f5f5;--muted:#aab4c3;--paper:#0b1320;--surface:#141a23;--surface-2:#1c2430;--line:#2d3949;--blue:#2ec4b6;--orange:#ff5d2a;--orange-ink:#160f05;--green:#39ff14;--red:#e5484d;--shadow:0 24px 70px rgba(0, 0, 0, .30) }
+  .mdp .calculator-shell { display: grid; grid-template-columns: minmax(300px, .78fr) minmax(0, 1.22fr); gap: 22px; align-items: start; margin-top: 30px; }
+  .mdp .panel { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+  .mdp .input-panel { position: sticky; top: 56px; padding: clamp(22px, 3vw, 32px); border-radius: 22px 10px 10px 22px; }
+  .mdp .results-panel { min-height: 650px; padding: clamp(22px, 3vw, 36px); border-radius: 10px 22px 22px 10px; }
+  .mdp .section-label { display: block; margin: 0 0 18px; color: var(--orange); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .78rem; font-weight: 600; letter-spacing: .06em; }
+  .mdp .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 22px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+  .mdp .segment { min-height: 42px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; font-weight: 700; }
+  .mdp .segment[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); }
+  .mdp .field { margin-bottom: 19px; }
+  .mdp label { display: block; margin-bottom: 7px; color: var(--ink); font-size: .92rem; font-weight: 700; }
+  .mdp .hint { display: block; margin-top: 6px; color: var(--muted); font-size: .79rem; line-height: 1.4; }
+  .mdp .control { position: relative; }
+  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: "IBM Plex Mono", monospace; font-size: .9rem; pointer-events: none; }
+  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: "IBM Plex Mono", monospace; font-size: .9rem; pointer-events: none; }
+  .mdp .prefix { left: 14px; }
+  .mdp .suffix { right: 14px; }
+  .mdp input[type="number"] { width: 100%; min-height: 50px; border: 1px solid var(--line); border-radius: 8px; outline: none; background: var(--surface-2); color: var(--ink); padding: 11px 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mdp input.has-prefix { padding-left: 31px; }
+  .mdp input.has-suffix { padding-right: 38px; }
+  .mdp input::placeholder { color: var(--muted); opacity: .72; }
+  .mdp input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 24%, transparent); }
+  .mdp input[aria-invalid="true"] { border-color: var(--red); }
+  .mdp .error { min-height: 18px; margin: -9px 0 9px; color: var(--red); font-size: .82rem; font-weight: 600; }
+  .mdp .primary-button { border: 0; cursor: pointer; font-weight: 700; }
+  .mdp .action-button { border: 0; cursor: pointer; font-weight: 700; }
+  .mdp .primary-button { width: 100%; min-height: 52px; border-radius: 8px; background: #FF5D2A; color: var(--orange-ink); padding: 13px 18px; }
+  .mdp .primary-button:hover { filter: brightness(1.07); }
+  .mdp .email-button:hover { filter: brightness(1.07); }
+  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 52%, transparent); outline-offset: 3px; }
+  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 52%, transparent); outline-offset: 3px; }
+  .mdp .assumption { margin: 16px 0 0; color: var(--muted); font-size: .79rem; }
+  .mdp .empty-state { min-height: 570px; display: grid; align-content: center; max-width: 540px; }
+  .mdp .empty-mark { width: 68px; height: 9px; margin-bottom: 22px; border-radius: 2px; background: var(--orange); }
+  .mdp .empty-state h2 { margin: 0 0 10px; font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.1; letter-spacing: -.03em; }
+  .mdp .results-header h2 { margin: 0 0 10px; font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.1; letter-spacing: -.03em; }
+  .mdp .empty-state p { margin: 0; color: var(--muted); }
+  .mdp .results-header p { margin: 0; color: var(--muted); }
+  .mdp .results { display: none; }
+  .mdp .results.visible { display: block; }
+  .mdp .results-header { display: flex; justify-content: space-between; gap: 24px; align-items: start; padding-bottom: 25px; border-bottom: 1px solid var(--line); }
+  .mdp .uplift { flex: 0 0 auto; text-align: right; }
+  .mdp .uplift span { display: block; color: var(--muted); font-size: .76rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .mdp .uplift strong { color: var(--green); font-family: "IBM Plex Mono", monospace; font-size: clamp(1.45rem, 3vw, 2rem); }
+  .mdp .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0 18px; }
+  .mdp .path { padding: 21px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+  .mdp .path.drip { border-top: 4px solid var(--green); }
+  .mdp .path.cash { border-top: 4px solid var(--blue); }
+  .mdp .path h3 { margin: 0 0 16px; font-size: 1rem; }
+  .mdp .primary-number { display: block; margin-bottom: 3px; font-family: "IBM Plex Mono", monospace; font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.05; letter-spacing: -.045em; word-break: break-word; }
+  .mdp .primary-caption { color: var(--muted); font-size: .82rem; }
+  .mdp .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+  .mdp .metric { padding-top: 13px; border-top: 1px solid var(--line); }
+  .mdp .metric span { display: block; color: var(--muted); font-size: .76rem; }
+  .mdp .metric strong { font-family: "IBM Plex Mono", monospace; font-size: .95rem; }
+  .mdp .visual-compare { margin: 22px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+  .mdp .bar-row { display: grid; grid-template-columns: 105px 1fr; gap: 12px; align-items: center; margin: 10px 0; }
+  .mdp .bar-label { color: var(--muted); font-size: .8rem; font-weight: 700; }
+  .mdp .track { height: 13px; overflow: hidden; border-radius: 3px; background: var(--paper); }
+  .mdp .bar { height: 100%; min-width: 2px; border-radius: 3px; }
+  .mdp .bar.drip { background: var(--green); }
+  .mdp .bar.cash { background: var(--blue); }
+  .mdp .plain-note { margin: 18px 0 0; padding: 17px 19px; border-left: 3px solid var(--orange); background: color-mix(in srgb, var(--orange) 7%, var(--surface)); color: var(--muted); }
+  .mdp .plain-note strong { color: var(--ink); }
+  .mdp .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }
+  .mdp .action-button { min-height: 45px; padding: 10px 15px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
+  .mdp .email-button { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }
+  .mdp .status { min-height: 20px; margin-top: 7px; color: var(--green); font-size: .82rem; font-weight: 600; }
+  .mdp .explain { margin-top: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+  .mdp .explain summary { cursor: pointer; padding: 15px 18px; font-weight: 700; list-style: none; }
+  .mdp .explain summary::-webkit-details-marker { display: none; }
+  .mdp .explain summary::after { content: "+"; float: right; color: var(--orange); font-size: 1.2rem; }
+  .mdp .explain[open] summary::after { content: "–"; }
+  .mdp .explain-body { padding: 0 18px 18px; color: var(--muted); }
+  .mdp .explain-body p { margin: 0 0 12px; }
+  .mdp .explain-body p:last-child { margin-bottom: 0; }
+  .mdp .method { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .mdp .method summary { cursor: pointer; color: var(--muted); font-size: .84rem; font-weight: 700; }
+  .mdp .method p { margin: 10px 0 0; color: var(--muted); font-size: .8rem; }
+  .mdp .disclaimer { margin: 28px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+@media (max-width: 860px) {
+  .mdp .calculator-shell { grid-template-columns: 1fr; }
+  .mdp .input-panel { position: static; border-radius: 18px 18px 8px 8px; }
+  .mdp .results-panel { min-height: auto; border-radius: 8px 8px 18px 18px; }
+  .mdp .empty-state { min-height: 300px; }
 }
-html[data-theme="light"] .hs-next { background: #FFFFFF; border-color: #D9D5CC; }
-html[data-theme="light"] .hs-next h3 { color: #9E3A1A; }
-html[data-theme="light"] .hs-next a { color: #0B1320; }
-html[data-theme="light"] .hs-next a:hover { color: #C44820; }
-html[data-theme="light"] .hs-next a span.arr { color: #C44820; }
-html[data-theme="light"] .hs-reviewed { color: #5F636A !important; }
-html[data-theme="light"] .hs-legal { color: #5F636A !important; border-top-color: #D9D5CC !important; }
-html[data-theme="light"] .hs-legal a { color: #0D7A6E !important; }
-html[data-theme="light"] .hm-hint { color: #5F636A; background: rgba(196, 72, 32,.08); border-left-color: #C44820; }
-html[data-theme="light"] .hm-hint-btn { background: #FFFFFF; border-color: #C44820; color: #9E3A1A; }
-html[data-theme="light"] .hm-hint-btn:hover, html[data-theme="light"] .hm-hint-btn:focus-visible { background: #C44820; color: #FFFFFF; outline-color: #C44820; }
-@media print {
-  html[data-theme="dark"] {
-    --ink: #0B1320 !important;
-    --muted: #5F636A !important;
-    --paper: #FAF8F4 !important;
-    --surface: #FFFFFF !important;
-    --surface-2: #EFEDE8 !important;
-    --line: #D9D5CC !important;
-    --blue: #0D7A6E !important;
-    --orange: #C44820 !important;
-    --orange-ink: #171009 !important;
-    --green: #147C36 !important;
-    --red: #BD343B !important;
-    --shadow: 0 22px 60px rgba(11, 19, 32,.12) !important;
-  }
-}
-</style>
-</head>
-<body>
-  <div class="money-home-wrap"><a class="money-home" href="/money/">← Honed Money</a></div>
-  <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-    <section class="intro" aria-labelledby="page-title">
-      <style data-hs-hero>
-.hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
-.hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
-.hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
-@media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
-</style>
-<div class="hs-hero">
-  <img src="/money/images/investing.webp" alt="" aria-hidden="true">
-  <div class="shade"></div>
-  <h1 id="page-title" class="hs-hero-title">Put your dividends back to work.</h1>
+@media (max-width: 580px) {
+  .mdp .comparison { grid-template-columns: 1fr; }
+  .mdp .results-header { display: block; }
+  .mdp .uplift { margin-top: 18px; text-align: left; }
+  .mdp .actions { display: grid; grid-template-columns: 1fr; }
+  .mdp .action-button { width: 100%; }
+  .mdp .bar-row { grid-template-columns: 90px 1fr; }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a class="money-home" href="/money/">← Honed Money</a></p></div><div class="hs-raw"><div class="hs-hero">
+<img alt="" aria-hidden="true" src="/money/images/investing.webp"/>
+<div class="shade"></div>
+<h1 class="hs-hero-title" id="page-title">Put your dividends back to work.</h1>
+</div></div><div><p class="hs-p">Compare <strong>reinvesting every dividend</strong> with taking those payments as cash. See how new shares can create their own dividends over time.</p></div><div class="hs-raw"><div class="calculator-shell">
+<section aria-labelledby="inputs-title" class="panel input-panel">
+<span class="section-label" id="inputs-title">Your assumptions</span>
+<div aria-label="Choose starting input" class="segmented">
+<button aria-pressed="true" class="segment" id="sharesMode" type="button">Start with shares</button>
+<button aria-pressed="false" class="segment" id="dollarsMode" type="button">Start with dollars</button>
 </div>
-      <p class="intro-copy">Compare <strong>reinvesting every dividend</strong> with taking those payments as cash. See how new shares can create their own dividends over time.</p>
-    </section>
-
-    <div class="calculator-shell">
-      <section class="panel input-panel" aria-labelledby="inputs-title">
-        <span class="section-label" id="inputs-title">Your assumptions</span>
-        <div class="segmented" aria-label="Choose starting input">
-          <button type="button" class="segment" id="sharesMode" aria-pressed="true">Start with shares</button>
-          <button type="button" class="segment" id="dollarsMode" aria-pressed="false">Start with dollars</button>
-        </div>
-
-        <form id="dripForm" novalidate>
-          <div class="field" id="startField">
-            <label for="startAmount" id="startLabel">Starting shares</label>
-            <div class="control">
-              <span class="prefix" id="startPrefix" hidden>$</span>
-              <input id="startAmount" type="number" min="0.0001" step="any" placeholder="100" inputmode="decimal" />
-            </div>
-            <span class="hint" id="startHint">Fractional shares are okay.</span>
-          </div>
-
-          <div class="field">
-            <label for="sharePrice">Current share price</label>
-            <div class="control"><span class="prefix">$</span><input class="has-prefix" id="sharePrice" type="number" min="0.01" step="0.01" placeholder="50" inputmode="decimal" /></div>
-            <span class="hint">Used to value the investment and buy reinvested shares.</span>
-          </div>
-
-          <div class="field">
-            <label for="yieldRate">Starting annual dividend yield</label>
-            <div class="control"><input class="has-suffix" id="yieldRate" type="number" min="0" max="100" step="0.01" placeholder="4" inputmode="decimal" /><span class="suffix">%</span></div>
-          </div>
-
-          <div class="field">
-            <label for="growthRate">Annual dividend growth</label>
-            <div class="control"><input class="has-suffix" id="growthRate" type="number" min="-100" max="100" step="0.01" placeholder="5" inputmode="decimal" /><span class="suffix">%</span></div>
-            <span class="hint">How much the dividend per share changes each year.</span>
-          </div>
-
-          <div class="field">
-            <label for="years">Years held</label>
-            <div class="control"><input id="years" type="number" min="1" max="60" step="1" placeholder="20" inputmode="numeric" /></div>
-          </div>
-
-          <div class="error" id="formError" role="alert" aria-live="polite"></div>
-          <button class="primary-button" type="submit">Compare the two paths</button>
-          <p class="assumption">For a clean comparison, the share price stays constant and dividends are paid and reinvested once per year. Taxes and fees are not included.</p>
-          <p class="disclaimer">For informational purposes only, not investment advice.</p>
-        </form>
-      </section>
-
-      <section class="panel results-panel" aria-live="polite">
-        <div class="empty-state" id="emptyState">
-          <div class="empty-mark" aria-hidden="true"></div>
-          <h2>Two paths, one starting point.</h2>
-          <p>Enter your assumptions to compare ending shares, investment value, and cash dividends.</p>
-        </div>
-
-        <div class="results" id="results">
-          <div class="results-header">
-            <div>
-              <span class="section-label">Comparison</span>
-              <h2 id="resultTitle">After 20 years</h2>
-              <p id="resultSubtitle">Starting with 100 shares worth $5,000.</p>
-            </div>
-            <div class="uplift"><span>Reinvesting advantage</span><strong id="advantage">$0</strong></div>
-          </div>
-
-          <div class="comparison">
-            <article class="path drip">
-              <h3>Reinvest dividends</h3>
-              <strong class="primary-number" id="dripValue">$0</strong>
-              <span class="primary-caption">ending investment value</span>
-              <div class="metrics">
-                <div class="metric"><span>Ending shares</span><strong id="dripShares">0</strong></div>
-                <div class="metric"><span>New shares</span><strong id="newShares">0</strong></div>
-                <div class="metric"><span>Final-year dividend</span><strong id="dripFinalDividend">$0</strong></div>
-                <div class="metric"><span>Cash taken out</span><strong>$0</strong></div>
-              </div>
-            </article>
-
-            <article class="path cash">
-              <h3>Take dividends as cash</h3>
-              <strong class="primary-number" id="cashTotalValue">$0</strong>
-              <span class="primary-caption">shares plus accumulated cash</span>
-              <div class="metrics">
-                <div class="metric"><span>Ending shares</span><strong id="cashShares">0</strong></div>
-                <div class="metric"><span>Share value</span><strong id="cashShareValue">$0</strong></div>
-                <div class="metric"><span>Final-year dividend</span><strong id="cashFinalDividend">$0</strong></div>
-                <div class="metric"><span>Cash collected</span><strong id="cashCollected">$0</strong></div>
-              </div>
-            </article>
-          </div>
-
-          <div class="visual-compare" aria-label="Ending value comparison">
-            <div class="bar-row"><span class="bar-label">Reinvest</span><div class="track"><div class="bar drip" id="dripBar"></div></div></div>
-            <div class="bar-row"><span class="bar-label">Take cash</span><div class="track"><div class="bar cash" id="cashBar"></div></div></div>
-          </div>
-
-          <p class="plain-note" id="plainNote"></p>
-
-          <div class="actions">
-            <button class="action-button email-button" id="emailButton" type="button">Email my results</button>
-            <button class="action-button" id="copyButton" type="button">Copy results</button>
-          </div>
-          <div class="status" id="copyStatus" aria-live="polite"></div>
-
-          <details class="explain">
-            <summary>Explain these results</summary>
-            <div class="explain-body" id="explanation"></div>
-          </details>
-
-          <details class="method">
-            <summary>How this estimate works</summary>
-            <p>The starting dividend per share equals the entered share price multiplied by the starting yield. Once each year, the dividend per share changes by your growth rate. In the reinvest path, that year's dividend buys fractional shares at the entered share price; those new shares earn dividends in later years. In the cash path, the starting share count does not change and each year's dividend is added to cash. The share price itself does not grow in this estimate.</p>
-          </details>
-          <p class="disclaimer">For informational and educational purposes only. This estimate does not include taxes, trading fees, dividend cuts, changing share prices, or market risk, and is not investment advice.</p>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <script>
-    (function () {
-      var mode = 'shares';
-      var lastResultText = '';
-      var form = document.getElementById('dripForm');
-      var startAmount = document.getElementById('startAmount');
-      var sharePrice = document.getElementById('sharePrice');
-      var yieldRate = document.getElementById('yieldRate');
-      var growthRate = document.getElementById('growthRate');
-      var years = document.getElementById('years');
-      var sharesMode = document.getElementById('sharesMode');
-      var dollarsMode = document.getElementById('dollarsMode');
-      var error = document.getElementById('formError');
-      var money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-      var moneyPrecise = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      var number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });
-
-      function setMode(nextMode) {
-        mode = nextMode;
-        var dollars = mode === 'dollars';
-        sharesMode.setAttribute('aria-pressed', String(!dollars));
-        dollarsMode.setAttribute('aria-pressed', String(dollars));
-        document.getElementById('startLabel').textContent = dollars ? 'Starting investment' : 'Starting shares';
-        document.getElementById('startHint').textContent = dollars ? 'Your starting dollars are converted to fractional shares.' : 'Fractional shares are okay.';
-        document.getElementById('startPrefix').hidden = !dollars;
-        startAmount.classList.toggle('has-prefix', dollars);
-        startAmount.value = '';
-        startAmount.placeholder = dollars ? '5000' : '100';
-        document.getElementById('emptyState').style.display = '';
-        document.getElementById('results').classList.remove('visible');
-        document.getElementById('copyStatus').textContent = '';
-        lastResultText = '';
-        error.textContent = '';
-      }
-
-      function valueOf(el) { return el.value.trim() === '' ? NaN : Number(el.value); }
-      function invalid(el, bad) { el.setAttribute('aria-invalid', bad ? 'true' : 'false'); }
-
-      function calculate(event) {
-        if (event) event.preventDefault();
-        var start = valueOf(startAmount);
-        var price = valueOf(sharePrice);
-        var y = valueOf(yieldRate);
-        var g = valueOf(growthRate);
-        var n = valueOf(years);
-        var badStart = !isFinite(start) || start <= 0;
-        var badPrice = !isFinite(price) || price <= 0;
-        var badYield = !isFinite(y) || y < 0 || y > 100;
-        var badGrowth = !isFinite(g) || g < -100 || g > 100;
-        var badYears = !Number.isInteger(n) || n < 1 || n > 60;
-        invalid(startAmount, badStart); invalid(sharePrice, badPrice); invalid(yieldRate, badYield); invalid(growthRate, badGrowth); invalid(years, badYears);
-        if (badStart || badPrice || badYield || badGrowth || badYears) {
-          error.textContent = 'Check each entry: use positive amounts, 0–100% yield, −100–100% growth, and 1–60 whole years.';
-          return;
-        }
-        error.textContent = '';
-
-        var startingShares = mode === 'shares' ? start : start / price;
-        var startingValue = startingShares * price;
-        var dividendPerShare = price * (y / 100);
-        var growth = 1 + (g / 100);
-        var dripShares = startingShares;
-        var cashCollected = 0;
-        var dripFinalDividend = 0;
-        var cashFinalDividend = 0;
-
-        for (var year = 1; year <= n; year += 1) {
-          var dripDividend = dripShares * dividendPerShare;
-          var cashDividend = startingShares * dividendPerShare;
-          dripFinalDividend = dripDividend;
-          cashFinalDividend = cashDividend;
-          dripShares += dripDividend / price;
-          cashCollected += cashDividend;
-          dividendPerShare *= growth;
-        }
-
-        var dripValue = dripShares * price;
-        var cashShareValue = startingShares * price;
-        var cashTotalValue = cashShareValue + cashCollected;
-        var advantage = dripValue - cashTotalValue;
-        var newShares = dripShares - startingShares;
-        var maxValue = Math.max(dripValue, cashTotalValue, 1);
-
-        document.getElementById('resultTitle').textContent = 'After ' + n + (n === 1 ? ' year' : ' years');
-        document.getElementById('resultSubtitle').textContent = 'Starting with ' + number.format(startingShares) + ' shares worth ' + moneyPrecise.format(startingValue) + '.';
-        document.getElementById('advantage').textContent = (advantage >= 0 ? '+' : '−') + money.format(Math.abs(advantage));
-        document.getElementById('dripValue').textContent = money.format(dripValue);
-        document.getElementById('dripShares').textContent = number.format(dripShares);
-        document.getElementById('newShares').textContent = number.format(newShares);
-        document.getElementById('dripFinalDividend').textContent = money.format(dripFinalDividend);
-        document.getElementById('cashTotalValue').textContent = money.format(cashTotalValue);
-        document.getElementById('cashShares').textContent = number.format(startingShares);
-        document.getElementById('cashShareValue').textContent = money.format(cashShareValue);
-        document.getElementById('cashFinalDividend').textContent = money.format(cashFinalDividend);
-        document.getElementById('cashCollected').textContent = money.format(cashCollected);
-        document.getElementById('dripBar').style.width = (dripValue / maxValue * 100).toFixed(1) + '%';
-        document.getElementById('cashBar').style.width = (cashTotalValue / maxValue * 100).toFixed(1) + '%';
-
-        var advantageSentence = advantage > 0.5
-          ? 'Reinvesting ends about ' + money.format(advantage) + ' ahead under these assumptions.'
-          : 'The two paths finish at nearly the same total value under these assumptions.';
-        document.getElementById('plainNote').innerHTML = '<strong>' + advantageSentence + '</strong> Reinvesting grows the share count from ' + number.format(startingShares) + ' to ' + number.format(dripShares) + ', while taking cash keeps it at ' + number.format(startingShares) + '.';
-
-        document.getElementById('explanation').innerHTML =
-          '<p>You begin with <strong>' + number.format(startingShares) + ' shares</strong>. If you take dividends as cash, you still own that same number of shares after ' + n + (n === 1 ? ' year' : ' years') + ' and you collect about <strong>' + money.format(cashCollected) + '</strong> along the way.</p>' +
-          '<p>If you reinvest instead, each dividend buys more shares. Those added shares receive their own dividends later, so the process builds on itself. That grows the holding to about <strong>' + number.format(dripShares) + ' shares</strong>, worth <strong>' + money.format(dripValue) + '</strong> at the unchanged share price.</p>' +
-          '<p>' + advantageSentence + ' Real results can be very different because dividends and share prices can rise or fall, and taxes can reduce what gets reinvested.</p>';
-
-        lastResultText = [
-          'Dividend Reinvestment Calculator',
-          'Assumptions: ' + number.format(startingShares) + ' starting shares, ' + moneyPrecise.format(price) + ' share price, ' + y + '% starting yield, ' + g + '% annual dividend growth, ' + n + (n === 1 ? ' year' : ' years') + '.',
-          '',
-          'REINVEST DIVIDENDS',
-          'Ending value: ' + money.format(dripValue),
-          'Ending shares: ' + number.format(dripShares),
-          'New shares: ' + number.format(newShares),
-          'Final-year dividend: ' + money.format(dripFinalDividend),
-          '',
-          'TAKE DIVIDENDS AS CASH',
-          'Shares plus cash: ' + money.format(cashTotalValue),
-          'Ending shares: ' + number.format(startingShares),
-          'Cash collected: ' + money.format(cashCollected),
-          'Final-year dividend: ' + money.format(cashFinalDividend),
-          '',
-          'Reinvesting advantage: ' + (advantage >= 0 ? '+' : '-') + money.format(Math.abs(advantage)),
-          '',
-          'Assumes a constant share price and annual dividend payments/reinvestment. Taxes and fees are not included. For informational and educational purposes only; not investment advice.'
-        ].join('\n');
-
-        document.getElementById('emptyState').style.display = 'none';
-        document.getElementById('results').classList.add('visible');
-        document.getElementById('copyStatus').textContent = '';
-        if (window.innerWidth < 861) document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-
-      function fallbackCopy(text) {
-        var area = document.createElement('textarea');
-        area.value = text;
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.opacity = '0';
-        document.body.appendChild(area);
-        area.select();
-        var ok = false;
-        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-        document.body.removeChild(area);
-        return ok;
-      }
-
-      sharesMode.addEventListener('click', function () { setMode('shares'); });
-      dollarsMode.addEventListener('click', function () { setMode('dollars'); });
-      form.addEventListener('submit', calculate);
-      document.getElementById('copyButton').addEventListener('click', function () {
-        var status = document.getElementById('copyStatus');
-        if (!lastResultText) return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(lastResultText).then(function () { status.textContent = 'Results copied.'; }).catch(function () {
-            status.textContent = fallbackCopy(lastResultText) ? 'Results copied.' : 'Copy was unavailable. Select the results above to copy them.';
-          });
-        } else {
-          status.textContent = fallbackCopy(lastResultText) ? 'Results copied.' : 'Copy was unavailable. Select the results above to copy them.';
-        }
-      });
-      document.getElementById('emailButton').addEventListener('click', function () {
-        if (!lastResultText) return;
-        var emailLink = document.createElement('a');
-        emailLink.href = 'mail'+'to:?subject=' + encodeURIComponent('My dividend reinvestment estimate') + '&body=' + encodeURIComponent(lastResultText);
-        emailLink.click();
-      });
-    }());
-  </script>
-<p class="hs-reviewed" style="text-align:center;color:#8a93a3;font-size:.75rem;margin:16px auto 0;max-width:640px;padding:0 16px;">Last reviewed: October 2026.</p>
-<style>.hs-next{max-width:680px;margin:28px auto 0;padding:18px 20px;border:1px solid #2a3448;border-radius:12px;background:#121826}.hs-next h3{margin:0 0 10px;font-size:1rem;color:#ff5d2a}.hs-next ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.hs-next a{color:#e8eaf0;text-decoration:none}.hs-next a:hover{color:#ff5d2a}.hs-next a span.arr{color:#ff5d2a;margin-right:6px}</style>
-<div class="hs-next"><h3>What's next?</h3><ul><li><a href="/money/investing/"><span class="arr">→</span>More Investing calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div>
-<div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-<script src="/money/recent-tools.js" defer></script>
-  <script src="/money/input-hints.js" defer></script>
-<script src="/money/share-result.js" defer></script>
-</body>
-</html>
+<form id="dripForm" novalidate="">
+<div class="field" id="startField">
+<label for="startAmount" id="startLabel">Starting shares</label>
+<div class="control">
+<span class="prefix" hidden="" id="startPrefix">$</span>
+<input id="startAmount" inputmode="decimal" min="0.0001" placeholder="100" step="any" type="number"/>
+</div>
+<span class="hint" id="startHint">Fractional shares are okay.</span>
+</div>
+<div class="field">
+<label for="sharePrice">Current share price</label>
+<div class="control"><span class="prefix">$</span><input class="has-prefix" id="sharePrice" inputmode="decimal" min="0.01" placeholder="50" step="0.01" type="number"/></div>
+<span class="hint">Used to value the investment and buy reinvested shares.</span>
+</div>
+<div class="field">
+<label for="yieldRate">Starting annual dividend yield</label>
+<div class="control"><input class="has-suffix" id="yieldRate" inputmode="decimal" max="100" min="0" placeholder="4" step="0.01" type="number"/><span class="suffix">%</span></div>
+</div>
+<div class="field">
+<label for="growthRate">Annual dividend growth</label>
+<div class="control"><input class="has-suffix" id="growthRate" inputmode="decimal" max="100" min="-100" placeholder="5" step="0.01" type="number"/><span class="suffix">%</span></div>
+<span class="hint">How much the dividend per share changes each year.</span>
+</div>
+<div class="field">
+<label for="years">Years held</label>
+<div class="control"><input id="years" inputmode="numeric" max="60" min="1" placeholder="20" step="1" type="number"/></div>
+</div>
+<div aria-live="polite" class="error" id="formError" role="alert"></div>
+<button class="primary-button" type="submit">Compare the two paths</button>
+<p class="assumption">For a clean comparison, the share price stays constant and dividends are paid and reinvested once per year. Taxes and fees are not included.</p>
+<p class="disclaimer">For informational purposes only, not investment advice.</p>
+</form>
+</section>
+<section aria-live="polite" class="panel results-panel">
+<div class="empty-state" id="emptyState">
+<div aria-hidden="true" class="empty-mark"></div>
+<h2>Two paths, one starting point.</h2>
+<p>Enter your assumptions to compare ending shares, investment value, and cash dividends.</p>
+</div>
+<div class="results" id="results">
+<div class="results-header">
+<div>
+<span class="section-label">Comparison</span>
+<h2 id="resultTitle">After 20 years</h2>
+<p id="resultSubtitle">Starting with 100 shares worth $5,000.</p>
+</div>
+<div class="uplift"><span>Reinvesting advantage</span><strong id="advantage">$0</strong></div>
+</div>
+<div class="comparison">
+<article class="path drip">
+<h3>Reinvest dividends</h3>
+<strong class="primary-number" id="dripValue">$0</strong>
+<span class="primary-caption">ending investment value</span>
+<div class="metrics">
+<div class="metric"><span>Ending shares</span><strong id="dripShares">0</strong></div>
+<div class="metric"><span>New shares</span><strong id="newShares">0</strong></div>
+<div class="metric"><span>Final-year dividend</span><strong id="dripFinalDividend">$0</strong></div>
+<div class="metric"><span>Cash taken out</span><strong>$0</strong></div>
+</div>
+</article>
+<article class="path cash">
+<h3>Take dividends as cash</h3>
+<strong class="primary-number" id="cashTotalValue">$0</strong>
+<span class="primary-caption">shares plus accumulated cash</span>
+<div class="metrics">
+<div class="metric"><span>Ending shares</span><strong id="cashShares">0</strong></div>
+<div class="metric"><span>Share value</span><strong id="cashShareValue">$0</strong></div>
+<div class="metric"><span>Final-year dividend</span><strong id="cashFinalDividend">$0</strong></div>
+<div class="metric"><span>Cash collected</span><strong id="cashCollected">$0</strong></div>
+</div>
+</article>
+</div>
+<div aria-label="Ending value comparison" class="visual-compare">
+<div class="bar-row"><span class="bar-label">Reinvest</span><div class="track"><div class="bar drip" id="dripBar"></div></div></div>
+<div class="bar-row"><span class="bar-label">Take cash</span><div class="track"><div class="bar cash" id="cashBar"></div></div></div>
+</div>
+<p class="plain-note" id="plainNote"></p>
+<div class="actions">
+<button class="action-button email-button" id="emailButton" type="button">Email my results</button>
+<button class="action-button" id="copyButton" type="button">Copy results</button>
+</div>
+<div aria-live="polite" class="status" id="copyStatus"></div>
+<details class="explain">
+<summary>Explain these results</summary>
+<div class="explain-body" id="explanation"></div>
+</details>
+<details class="method">
+<summary>How this estimate works</summary>
+<p>The starting dividend per share equals the entered share price multiplied by the starting yield. Once each year, the dividend per share changes by your growth rate. In the reinvest path, that year's dividend buys fractional shares at the entered share price; those new shares earn dividends in later years. In the cash path, the starting share count does not change and each year's dividend is added to cash. The share price itself does not grow in this estimate.</p>
+</details>
+<p class="disclaimer">For informational and educational purposes only. This estimate does not include taxes, trading fees, dividend cuts, changing share prices, or market risk, and is not investment advice.</p>
+</div>
+</section>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Last reviewed: October 2026.</span><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>What's next?</span></h3><div class="hs-list"><ul><li><a href="/money/investing/"><span class="arr">→</span>More Investing calculators</a></li><li><a href="/money/decide/"><span class="arr">→</span>Guided decision paths</a></li></ul></div><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n19:\"ViewportBoundary\"\n1a:I[97367,[\"$2\"],\"$19\"]\n1c:\"MetadataBoundary\"\n1d:I[97367,[\"$2\"],\"$1c\"]\n1e:\"$Sreact.suspense\"\n20:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n16:X\n17:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":\"$L18\",\"p\":false,\"v\":null}}]]\n15:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"dividend-reinvestment-calculator\",\"s\":[\"decide\",\"guides\"]},\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$16\"},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"dividend-reinvestment-calculator\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1a\",null,{\"children\":\"$L1b\"}],[\"$\",\"$L1d\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L1f\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$20\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"22:I[97367,[\"$2\"],\"OutletBoundary\"]\n16:C\n18:[\"$\",\"$1\",\"c\",{\"children\":[\"$L21\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L22\",null,{\"children\":[\"$\",\"$1e\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@23\"}]}]]}]\n"])</script><script>self.__next_f.push([1,"24:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}25:T22a7,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#0B1320;--muted:#5F636A;--paper:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--line:#D9D5CC;--blue:#0D7A6E;--orange:#C44820;--orange-ink:#171009;--green:#147C36;--red:#BD343B;--shadow:0 22px 60px rgba(11, 19, 32,.12) }\n[data-theme=\"dark\"] .mdp { --ink:#f5f5f5;--muted:#aab4c3;--paper:#0b1320;--surface:#141a23;--surface-2:#1c2430;--line:#2d3949;--blue:#2ec4b6;--orange:#ff5d2a;--orange-ink:#160f05;--green:#39ff14;--red:#e5484d;--shadow:0 24px 70px rgba(0, 0, 0, .30) }\n  .mdp .calculator-shell { display: grid; grid-template-columns: minmax(300px, .78fr) minmax(0, 1.22fr); gap: 22px; align-items: start; margin-top: 30px; }\n  .mdp .panel { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }\n  .mdp .input-panel { position: sticky; top: 56px; padding: clamp(22px, 3vw, 32px); border-radius: 22px 10px 10px 22px; }\n  .mdp .results-panel { min-height: 650px; padding: clamp(22px, 3vw, 36px); border-radius: 10px 22px 22px 10px; }\n  .mdp .section-label { display: block; margin: 0 0 18px; color: var(--orange); font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: .78rem; font-weight: 600; letter-spacing: .06em; }\n  .mdp .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 22px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }\n  .mdp .segment { min-height: 42px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; font-weight: 700; }\n  .mdp .segment[aria-pressed=\"true\"] { background: var(--surface-2); color: var(--ink); }\n  .mdp .field { margin-bottom: 19px; }\n  .mdp label { display: block; margin-bottom: 7px; color: var(--ink); font-size: .92rem; font-weight: 700; }\n  .mdp .hint { display: block; margin-top: 6px; color: var(--muted); font-size: .79rem; line-height: 1.4; }\n  .mdp .control { position: relative; }\n  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-size: .9rem; pointer-events: none; }\n  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-size: .9rem; pointer-events: none; }\n  .mdp .prefix { left: 14px; }\n  .mdp .suffix { right: 14px; }\n  .mdp input[type=\"number\"] { width: 100%; min-height: 50px; border: 1px solid var(--line); border-radius: 8px; outline: none; background: var(--surface-2); color: var(--ink); padding: 11px 14px; font-weight: 600; font-variant-numeric: tabular-nums; }\n  .mdp input.has-prefix { padding-left: 31px; }\n  .mdp input.has-suffix { padding-right: 38px; }\n  .mdp input::placeholder { color: var(--muted); opacity: .72; }\n  .mdp input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 24%, transparent); }\n  .mdp input[aria-invalid=\"true\"] { border-color: var(--red); }\n  .mdp .error { min-height: 18px; margin: -9px 0 9px; color: var(--red); font-size: .82rem; font-weight: 600; }\n  .mdp .primary-button { border: 0; cursor: pointer; font-weight: 700; }\n  .mdp .action-button { border: 0; cursor: pointer; font-weight: 700; }\n  .mdp .primary-button { width: 100%; min-height: 52px; border-radius: 8px; background: #FF5D2A; color: var(--orange-ink); padding: 13px 18px; }\n  .mdp .primary-button:hover { filter: brightness(1.07); }\n  .mdp .email-button:hover { filter: brightness(1.07); }\n  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 52%, transparent); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 52%, transparent); outline-offset: 3px; }\n  .mdp .assumption { margin: 16px 0 0; color: var(--muted); font-size: .79rem; }\n  .mdp .empty-state { min-height: 570px; display: grid; align-content: center; max-width: 540px; }\n  .mdp .empty-mark { width: 68px; height: 9px; margin-bottom: 22px; border-radius: 2px; background: var(--orange); }\n  .mdp .empty-state h2 { margin: 0 0 10px; font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.1; letter-spacing: -.03em; }\n  .mdp .results-header h2 { margin: 0 0 10px; font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.1; letter-spacing: -.03em; }\n  .mdp .empty-state p { margin: 0; color: var(--muted); }\n  .mdp .results-header p { margin: 0; color: var(--muted); }\n  .mdp .results { display: none; }\n  .mdp .results.visible { display: block; }\n  .mdp .results-header { display: flex; justify-content: space-between; gap: 24px; align-items: start; padding-bottom: 25px; border-bottom: 1px solid var(--line); }\n  .mdp .uplift { flex: 0 0 auto; text-align: right; }\n  .mdp .uplift span { display: block; color: var(--muted); font-size: .76rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }\n  .mdp .uplift strong { color: var(--green); font-family: \"IBM Plex Mono\", monospace; font-size: clamp(1.45rem, 3vw, 2rem); }\n  .mdp .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0 18px; }\n  .mdp .path { padding: 21px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }\n  .mdp .path.drip { border-top: 4px solid var(--green); }\n  .mdp .path.cash { border-top: 4px solid var(--blue); }\n  .mdp .path h3 { margin: 0 0 16px; font-size: 1rem; }\n  .mdp .primary-number { display: block; margin-bottom: 3px; font-family: \"IBM Plex Mono\", monospace; font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.05; letter-spacing: -.045em; word-break: break-word; }\n  .mdp .primary-caption { color: var(--muted); font-size: .82rem; }\n  .mdp .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }\n  .mdp .metric { padding-top: 13px; border-top: 1px solid var(--line); }\n  .mdp .metric span { display: block; color: var(--muted); font-size: .76rem; }\n  .mdp .metric strong { font-family: \"IBM Plex Mono\", monospace; font-size: .95rem; }\n  .mdp .visual-compare { margin: 22px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }\n  .mdp .bar-row { display: grid; grid-template-columns: 105px 1fr; gap: 12px; align-items: center; margin: 10px 0; }\n  .mdp .bar-label { color: var(--muted); font-size: .8rem; font-weight: 700; }\n  .mdp .track { height: 13px; overflow: hidden; border-radius: 3px; background: var(--paper); }\n  .mdp .bar { height: 100%; min-width: 2px; border-radius: 3px; }\n  .mdp .bar.drip { background: var(--green); }\n  .mdp .bar.cash { background: var(--blue); }\n  .mdp .plain-note { margin: 18px 0 0; padding: 17px 19px; border-left: 3px solid var(--orange); background: color-mix(in srgb, var(--orange) 7%, var(--surface)); color: var(--muted); }\n  .mdp .plain-note strong { color: var(--ink); }\n  .mdp .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }\n  .mdp .action-button { min-height: 45px; padding: 10px 15px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }\n  .mdp .email-button { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }\n  .mdp .status { min-height: 20px; margin-top: 7px; color: var(--green); font-size: .82rem; font-weight: 600; }\n  .mdp .explain { margin-top: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }\n  .mdp .explain summary { cursor: pointer; padding: 15px 18px; font-weight: 700; list-style: none; }\n  .mdp .explain summary::-webkit-details-marker { display: none; }\n  .mdp .explain summary::after { content: \"+\"; float: right; color: var(--orange); font-size: 1.2rem; }\n  .mdp .explain[open] summary::after { content: \"–\"; }\n  .mdp .explain-body { padding: 0 18px 18px; color: var(--muted); }\n  .mdp .explain-body p { margin: 0 0 12px; }\n  .mdp .explain-body p:last-child { margin-bottom: 0; }\n  .mdp .method { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }\n  .mdp .method summary { cursor: pointer; color: var(--muted); font-size: .84rem; font-weight: 700; }\n  .mdp .method p { margin: 10px 0 0; color: var(--muted); font-size: .8rem; }\n  .mdp .disclaimer { margin: 28px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.5; }\n@media (max-width: 860px) {\n  .mdp .calculator-shell { grid-template-columns: 1fr; }\n  .mdp .input-panel { position: static; border-radius: 18px 18px 8px 8px; }\n  .mdp .results-panel { min-height: auto; border-radius: 8px 8px 18px 18px; }\n  .mdp .empty-state { min-height: 300px; }\n}\n@media (max-width: 580px) {\n  .mdp .comparison { grid-template-columns: 1fr; }\n  .mdp .results-header { display: block; }\n  .mdp .uplift { margin-top: 18px; text-align: left; }\n  .mdp .actions { display: grid; grid-template-columns: 1fr; }\n  .mdp .action-button { width: 100%; }\n  .mdp .bar-row { grid-template-columns: 90px 1fr; }\n}"])</script><script>self.__next_f.push([1,"21:[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Dividend Reinvestment Calculator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/dividend-reinvestment-calculator/\\\",\\\"description\\\":\\\"DRIP vs. cash dividends. Free dividend reinvestment calculator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$24\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$25\"}}],\"$L26\",\"$L27\"]}]\n"])</script><script>self.__next_f.push([1,"28:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n2f:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n29:T168a,"])</script><script>self.__next_f.push([1,"\u003cdiv class=\"calculator-shell\"\u003e\n\u003csection aria-labelledby=\"inputs-title\" class=\"panel input-panel\"\u003e\n\u003cspan class=\"section-label\" id=\"inputs-title\"\u003eYour assumptions\u003c/span\u003e\n\u003cdiv aria-label=\"Choose starting input\" class=\"segmented\"\u003e\n\u003cbutton aria-pressed=\"true\" class=\"segment\" id=\"sharesMode\" type=\"button\"\u003eStart with shares\u003c/button\u003e\n\u003cbutton aria-pressed=\"false\" class=\"segment\" id=\"dollarsMode\" type=\"button\"\u003eStart with dollars\u003c/button\u003e\n\u003c/div\u003e\n\u003cform id=\"dripForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"field\" id=\"startField\"\u003e\n\u003clabel for=\"startAmount\" id=\"startLabel\"\u003eStarting shares\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\n\u003cspan class=\"prefix\" hidden=\"\" id=\"startPrefix\"\u003e$\u003c/span\u003e\n\u003cinput id=\"startAmount\" inputmode=\"decimal\" min=\"0.0001\" placeholder=\"100\" step=\"any\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\" id=\"startHint\"\u003eFractional shares are okay.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"sharePrice\"\u003eCurrent share price\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput class=\"has-prefix\" id=\"sharePrice\" inputmode=\"decimal\" min=\"0.01\" placeholder=\"50\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eUsed to value the investment and buy reinvested shares.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"yieldRate\"\u003eStarting annual dividend yield\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput class=\"has-suffix\" id=\"yieldRate\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"4\" step=\"0.01\" type=\"number\"/\u003e\u003cspan class=\"suffix\"\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"growthRate\"\u003eAnnual dividend growth\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput class=\"has-suffix\" id=\"growthRate\" inputmode=\"decimal\" max=\"100\" min=\"-100\" placeholder=\"5\" step=\"0.01\" type=\"number\"/\u003e\u003cspan class=\"suffix\"\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eHow much the dividend per share changes each year.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"years\"\u003eYears held\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput id=\"years\" inputmode=\"numeric\" max=\"60\" min=\"1\" placeholder=\"20\" step=\"1\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"error\" id=\"formError\" role=\"alert\"\u003e\u003c/div\u003e\n\u003cbutton class=\"primary-button\" type=\"submit\"\u003eCompare the two paths\u003c/button\u003e\n\u003cp class=\"assumption\"\u003eFor a clean comparison, the share price stays constant and dividends are paid and reinvested once per year. Taxes and fees are not included.\u003c/p\u003e\n\u003cp class=\"disclaimer\"\u003eFor informational purposes only, not investment advice.\u003c/p\u003e\n\u003c/form\u003e\n\u003c/section\u003e\n\u003csection aria-live=\"polite\" class=\"panel results-panel\"\u003e\n\u003cdiv class=\"empty-state\" id=\"emptyState\"\u003e\n\u003cdiv aria-hidden=\"true\" class=\"empty-mark\"\u003e\u003c/div\u003e\n\u003ch2\u003eTwo paths, one starting point.\u003c/h2\u003e\n\u003cp\u003eEnter your assumptions to compare ending shares, investment value, and cash dividends.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"results\" id=\"results\"\u003e\n\u003cdiv class=\"results-header\"\u003e\n\u003cdiv\u003e\n\u003cspan class=\"section-label\"\u003eComparison\u003c/span\u003e\n\u003ch2 id=\"resultTitle\"\u003eAfter 20 years\u003c/h2\u003e\n\u003cp id=\"resultSubtitle\"\u003eStarting with 100 shares worth $5,000.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"uplift\"\u003e\u003cspan\u003eReinvesting advantage\u003c/span\u003e\u003cstrong id=\"advantage\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"comparison\"\u003e\n\u003carticle class=\"path drip\"\u003e\n\u003ch3\u003eReinvest dividends\u003c/h3\u003e\n\u003cstrong class=\"primary-number\" id=\"dripValue\"\u003e$0\u003c/strong\u003e\n\u003cspan class=\"primary-caption\"\u003eending investment value\u003c/span\u003e\n\u003cdiv class=\"metrics\"\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eEnding shares\u003c/span\u003e\u003cstrong id=\"dripShares\"\u003e0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eNew shares\u003c/span\u003e\u003cstrong id=\"newShares\"\u003e0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eFinal-year dividend\u003c/span\u003e\u003cstrong id=\"dripFinalDividend\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eCash taken out\u003c/span\u003e\u003cstrong\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/article\u003e\n\u003carticle class=\"path cash\"\u003e\n\u003ch3\u003eTake dividends as cash\u003c/h3\u003e\n\u003cstrong class=\"primary-number\" id=\"cashTotalValue\"\u003e$0\u003c/strong\u003e\n\u003cspan class=\"primary-caption\"\u003eshares plus accumulated cash\u003c/span\u003e\n\u003cdiv class=\"metrics\"\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eEnding shares\u003c/span\u003e\u003cstrong id=\"cashShares\"\u003e0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eShare value\u003c/span\u003e\u003cstrong id=\"cashShareValue\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eFinal-year dividend\u003c/span\u003e\u003cstrong id=\"cashFinalDividend\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eCash collected\u003c/span\u003e\u003cstrong id=\"cashCollected\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/article\u003e\n\u003c/div\u003e\n\u003cdiv aria-label=\"Ending value comparison\" class=\"visual-compare\"\u003e\n\u003cdiv class=\"bar-row\"\u003e\u003cspan class=\"bar-label\"\u003eReinvest\u003c/span\u003e\u003cdiv class=\"track\"\u003e\u003cdiv class=\"bar drip\" id=\"dripBar\"\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"bar-row\"\u003e\u003cspan class=\"bar-label\"\u003eTake cash\u003c/span\u003e\u003cdiv class=\"track\"\u003e\u003cdiv class=\"bar cash\" id=\"cashBar\"\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"plain-note\" id=\"plainNote\"\u003e\u003c/p\u003e\n\u003cdiv class=\"actions\"\u003e\n\u003cbutton class=\"action-button email-button\" id=\"emailButton\" type=\"button\"\u003eEmail my results\u003c/button\u003e\n\u003cbutton class=\"action-button\" id=\"copyButton\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"status\" id=\"copyStatus\"\u003e\u003c/div\u003e\n\u003cdetails class=\"explain\"\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explain-body\" id=\"explanation\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003cdetails class=\"method\"\u003e\n\u003csummary\u003eHow this estimate works\u003c/summary\u003e\n\u003cp\u003eThe starting dividend per share equals the entered share price multiplied by the starting yield. Once each year, the dividend per share changes by your growth rate. In the reinvest path, that year's dividend buys fractional shares at the entered share price; those new shares earn dividends in later years. In the cash path, the starting share count does not change and each year's dividend is added to cash. The share price itself does not grow in this estimate.\u003c/p\u003e\n\u003c/details\u003e\n\u003cp class=\"disclaimer\"\u003eFor informational and educational purposes only. This estimate does not include taxes, trading fees, dividend cuts, changing share prices, or market risk, and is not investment advice.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e"])</script><script>self.__next_f.push([1,"26:[\"$\",\"$L28\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,null,null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"money-home\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"1\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/investing.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003ePut your dividends back to work.\u003c/h1\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"div\",\"2\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eCompare \u003cstrong\u003ereinvesting every dividend\u003c/strong\u003e with taking those payments as cash. See how new shares can create their own dividends over time.\u003c/p\u003e\"}}],[\"$\",\"div\",\"3\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"$29\"}}],\"$L2a\",\"$L2b\",\"$L2c\",\"$L2d\"]}]]}],\"$L2e\"]}]\n30:T168a,"])</script><script>self.__next_f.push([1,"\u003cdiv class=\"calculator-shell\"\u003e\n\u003csection aria-labelledby=\"inputs-title\" class=\"panel input-panel\"\u003e\n\u003cspan class=\"section-label\" id=\"inputs-title\"\u003eYour assumptions\u003c/span\u003e\n\u003cdiv aria-label=\"Choose starting input\" class=\"segmented\"\u003e\n\u003cbutton aria-pressed=\"true\" class=\"segment\" id=\"sharesMode\" type=\"button\"\u003eStart with shares\u003c/button\u003e\n\u003cbutton aria-pressed=\"false\" class=\"segment\" id=\"dollarsMode\" type=\"button\"\u003eStart with dollars\u003c/button\u003e\n\u003c/div\u003e\n\u003cform id=\"dripForm\" novalidate=\"\"\u003e\n\u003cdiv class=\"field\" id=\"startField\"\u003e\n\u003clabel for=\"startAmount\" id=\"startLabel\"\u003eStarting shares\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\n\u003cspan class=\"prefix\" hidden=\"\" id=\"startPrefix\"\u003e$\u003c/span\u003e\n\u003cinput id=\"startAmount\" inputmode=\"decimal\" min=\"0.0001\" placeholder=\"100\" step=\"any\" type=\"number\"/\u003e\n\u003c/div\u003e\n\u003cspan class=\"hint\" id=\"startHint\"\u003eFractional shares are okay.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"sharePrice\"\u003eCurrent share price\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cspan class=\"prefix\"\u003e$\u003c/span\u003e\u003cinput class=\"has-prefix\" id=\"sharePrice\" inputmode=\"decimal\" min=\"0.01\" placeholder=\"50\" step=\"0.01\" type=\"number\"/\u003e\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eUsed to value the investment and buy reinvested shares.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"yieldRate\"\u003eStarting annual dividend yield\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput class=\"has-suffix\" id=\"yieldRate\" inputmode=\"decimal\" max=\"100\" min=\"0\" placeholder=\"4\" step=\"0.01\" type=\"number\"/\u003e\u003cspan class=\"suffix\"\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"growthRate\"\u003eAnnual dividend growth\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput class=\"has-suffix\" id=\"growthRate\" inputmode=\"decimal\" max=\"100\" min=\"-100\" placeholder=\"5\" step=\"0.01\" type=\"number\"/\u003e\u003cspan class=\"suffix\"\u003e%\u003c/span\u003e\u003c/div\u003e\n\u003cspan class=\"hint\"\u003eHow much the dividend per share changes each year.\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"field\"\u003e\n\u003clabel for=\"years\"\u003eYears held\u003c/label\u003e\n\u003cdiv class=\"control\"\u003e\u003cinput id=\"years\" inputmode=\"numeric\" max=\"60\" min=\"1\" placeholder=\"20\" step=\"1\" type=\"number\"/\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"error\" id=\"formError\" role=\"alert\"\u003e\u003c/div\u003e\n\u003cbutton class=\"primary-button\" type=\"submit\"\u003eCompare the two paths\u003c/button\u003e\n\u003cp class=\"assumption\"\u003eFor a clean comparison, the share price stays constant and dividends are paid and reinvested once per year. Taxes and fees are not included.\u003c/p\u003e\n\u003cp class=\"disclaimer\"\u003eFor informational purposes only, not investment advice.\u003c/p\u003e\n\u003c/form\u003e\n\u003c/section\u003e\n\u003csection aria-live=\"polite\" class=\"panel results-panel\"\u003e\n\u003cdiv class=\"empty-state\" id=\"emptyState\"\u003e\n\u003cdiv aria-hidden=\"true\" class=\"empty-mark\"\u003e\u003c/div\u003e\n\u003ch2\u003eTwo paths, one starting point.\u003c/h2\u003e\n\u003cp\u003eEnter your assumptions to compare ending shares, investment value, and cash dividends.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"results\" id=\"results\"\u003e\n\u003cdiv class=\"results-header\"\u003e\n\u003cdiv\u003e\n\u003cspan class=\"section-label\"\u003eComparison\u003c/span\u003e\n\u003ch2 id=\"resultTitle\"\u003eAfter 20 years\u003c/h2\u003e\n\u003cp id=\"resultSubtitle\"\u003eStarting with 100 shares worth $5,000.\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv class=\"uplift\"\u003e\u003cspan\u003eReinvesting advantage\u003c/span\u003e\u003cstrong id=\"advantage\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"comparison\"\u003e\n\u003carticle class=\"path drip\"\u003e\n\u003ch3\u003eReinvest dividends\u003c/h3\u003e\n\u003cstrong class=\"primary-number\" id=\"dripValue\"\u003e$0\u003c/strong\u003e\n\u003cspan class=\"primary-caption\"\u003eending investment value\u003c/span\u003e\n\u003cdiv class=\"metrics\"\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eEnding shares\u003c/span\u003e\u003cstrong id=\"dripShares\"\u003e0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eNew shares\u003c/span\u003e\u003cstrong id=\"newShares\"\u003e0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eFinal-year dividend\u003c/span\u003e\u003cstrong id=\"dripFinalDividend\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eCash taken out\u003c/span\u003e\u003cstrong\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/article\u003e\n\u003carticle class=\"path cash\"\u003e\n\u003ch3\u003eTake dividends as cash\u003c/h3\u003e\n\u003cstrong class=\"primary-number\" id=\"cashTotalValue\"\u003e$0\u003c/strong\u003e\n\u003cspan class=\"primary-caption\"\u003eshares plus accumulated cash\u003c/span\u003e\n\u003cdiv class=\"metrics\"\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eEnding shares\u003c/span\u003e\u003cstrong id=\"cashShares\"\u003e0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eShare value\u003c/span\u003e\u003cstrong id=\"cashShareValue\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eFinal-year dividend\u003c/span\u003e\u003cstrong id=\"cashFinalDividend\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003cdiv class=\"metric\"\u003e\u003cspan\u003eCash collected\u003c/span\u003e\u003cstrong id=\"cashCollected\"\u003e$0\u003c/strong\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003c/article\u003e\n\u003c/div\u003e\n\u003cdiv aria-label=\"Ending value comparison\" class=\"visual-compare\"\u003e\n\u003cdiv class=\"bar-row\"\u003e\u003cspan class=\"bar-label\"\u003eReinvest\u003c/span\u003e\u003cdiv class=\"track\"\u003e\u003cdiv class=\"bar drip\" id=\"dripBar\"\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"bar-row\"\u003e\u003cspan class=\"bar-label\"\u003eTake cash\u003c/span\u003e\u003cdiv class=\"track\"\u003e\u003cdiv class=\"bar cash\" id=\"cashBar\"\u003e\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cp class=\"plain-note\" id=\"plainNote\"\u003e\u003c/p\u003e\n\u003cdiv class=\"actions\"\u003e\n\u003cbutton class=\"action-button email-button\" id=\"emailButton\" type=\"button\"\u003eEmail my results\u003c/button\u003e\n\u003cbutton class=\"action-button\" id=\"copyButton\" type=\"button\"\u003eCopy results\u003c/button\u003e\n\u003c/div\u003e\n\u003cdiv aria-live=\"polite\" class=\"status\" id=\"copyStatus\"\u003e\u003c/div\u003e\n\u003cdetails class=\"explain\"\u003e\n\u003csummary\u003eExplain these results\u003c/summary\u003e\n\u003cdiv class=\"explain-body\" id=\"explanation\"\u003e\u003c/div\u003e\n\u003c/details\u003e\n\u003cdetails class=\"method\"\u003e\n\u003csummary\u003eHow this estimate works\u003c/summary\u003e\n\u003cp\u003eThe starting dividend per share equals the entered share price multiplied by the starting yield. Once each year, the dividend per share changes by your growth rate. In the reinvest path, that year's dividend buys fractional shares at the entered share price; those new shares earn dividends in later years. In the cash path, the starting share count does not change and each year's dividend is added to cash. The share price itself does not grow in this estimate.\u003c/p\u003e\n\u003c/details\u003e\n\u003cp class=\"disclaimer\"\u003eFor informational and educational purposes only. This estimate does not include taxes, trading fees, dividend cuts, changing share prices, or market risk, and is not investment advice.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e"])</script><script>self.__next_f.push([1,"31:T28ca,"])</script><script>self.__next_f.push([1,"\n    (function () {\n      var mode = 'shares';\n      var lastResultText = '';\n      var form = document.getElementById('dripForm');\n      var startAmount = document.getElementById('startAmount');\n      var sharePrice = document.getElementById('sharePrice');\n      var yieldRate = document.getElementById('yieldRate');\n      var growthRate = document.getElementById('growthRate');\n      var years = document.getElementById('years');\n      var sharesMode = document.getElementById('sharesMode');\n      var dollarsMode = document.getElementById('dollarsMode');\n      var error = document.getElementById('formError');\n      var money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });\n      var moneyPrecise = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });\n      var number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });\n\n      function setMode(nextMode) {\n        mode = nextMode;\n        var dollars = mode === 'dollars';\n        sharesMode.setAttribute('aria-pressed', String(!dollars));\n        dollarsMode.setAttribute('aria-pressed', String(dollars));\n        document.getElementById('startLabel').textContent = dollars ? 'Starting investment' : 'Starting shares';\n        document.getElementById('startHint').textContent = dollars ? 'Your starting dollars are converted to fractional shares.' : 'Fractional shares are okay.';\n        document.getElementById('startPrefix').hidden = !dollars;\n        startAmount.classList.toggle('has-prefix', dollars);\n        startAmount.value = '';\n        startAmount.placeholder = dollars ? '5000' : '100';\n        document.getElementById('emptyState').style.display = '';\n        document.getElementById('results').classList.remove('visible');\n        document.getElementById('copyStatus').textContent = '';\n        lastResultText = '';\n        error.textContent = '';\n      }\n\n      function valueOf(el) { return el.value.trim() === '' ? NaN : Number(el.value); }\n      function invalid(el, bad) { el.setAttribute('aria-invalid', bad ? 'true' : 'false'); }\n\n      function calculate(event) {\n        if (event) event.preventDefault();\n        var start = valueOf(startAmount);\n        var price = valueOf(sharePrice);\n        var y = valueOf(yieldRate);\n        var g = valueOf(growthRate);\n        var n = valueOf(years);\n        var badStart = !isFinite(start) || start \u003c= 0;\n        var badPrice = !isFinite(price) || price \u003c= 0;\n        var badYield = !isFinite(y) || y \u003c 0 || y \u003e 100;\n        var badGrowth = !isFinite(g) || g \u003c -100 || g \u003e 100;\n        var badYears = !Number.isInteger(n) || n \u003c 1 || n \u003e 60;\n        invalid(startAmount, badStart); invalid(sharePrice, badPrice); invalid(yieldRate, badYield); invalid(growthRate, badGrowth); invalid(years, badYears);\n        if (badStart || badPrice || badYield || badGrowth || badYears) {\n          error.textContent = 'Check each entry: use positive amounts, 0–100% yield, −100–100% growth, and 1–60 whole years.';\n          return;\n        }\n        error.textContent = '';\n\n        var startingShares = mode === 'shares' ? start : start / price;\n        var startingValue = startingShares * price;\n        var dividendPerShare = price * (y / 100);\n        var growth = 1 + (g / 100);\n        var dripShares = startingShares;\n        var cashCollected = 0;\n        var dripFinalDividend = 0;\n        var cashFinalDividend = 0;\n\n        for (var year = 1; year \u003c= n; year += 1) {\n          var dripDividend = dripShares * dividendPerShare;\n          var cashDividend = startingShares * dividendPerShare;\n          dripFinalDividend = dripDividend;\n          cashFinalDividend = cashDividend;\n          dripShares += dripDividend / price;\n          cashCollected += cashDividend;\n          dividendPerShare *= growth;\n        }\n\n        var dripValue = dripShares * price;\n        var cashShareValue = startingShares * price;\n        var cashTotalValue = cashShareValue + cashCollected;\n        var advantage = dripValue - cashTotalValue;\n        var newShares = dripShares - startingShares;\n        var maxValue = Math.max(dripValue, cashTotalValue, 1);\n\n        document.getElementById('resultTitle').textContent = 'After ' + n + (n === 1 ? ' year' : ' years');\n        document.getElementById('resultSubtitle').textContent = 'Starting with ' + number.format(startingShares) + ' shares worth ' + moneyPrecise.format(startingValue) + '.';\n        document.getElementById('advantage').textContent = (advantage \u003e= 0 ? '+' : '−') + money.format(Math.abs(advantage));\n        document.getElementById('dripValue').textContent = money.format(dripValue);\n        document.getElementById('dripShares').textContent = number.format(dripShares);\n        document.getElementById('newShares').textContent = number.format(newShares);\n        document.getElementById('dripFinalDividend').textContent = money.format(dripFinalDividend);\n        document.getElementById('cashTotalValue').textContent = money.format(cashTotalValue);\n        document.getElementById('cashShares').textContent = number.format(startingShares);\n        document.getElementById('cashShareValue').textContent = money.format(cashShareValue);\n        document.getElementById('cashFinalDividend').textContent = money.format(cashFinalDividend);\n        document.getElementById('cashCollected').textContent = money.format(cashCollected);\n        document.getElementById('dripBar').style.width = (dripValue / maxValue * 100).toFixed(1) + '%';\n        document.getElementById('cashBar').style.width = (cashTotalValue / maxValue * 100).toFixed(1) + '%';\n\n        var advantageSentence = advantage \u003e 0.5\n          ? 'Reinvesting ends about ' + money.format(advantage) + ' ahead under these assumptions.'\n          : 'The two paths finish at nearly the same total value under these assumptions.';\n        document.getElementById('plainNote').innerHTML = '\u003cstrong\u003e' + advantageSentence + '\u003c/strong\u003e Reinvesting grows the share count from ' + number.format(startingShares) + ' to ' + number.format(dripShares) + ', while taking cash keeps it at ' + number.format(startingShares) + '.';\n\n        document.getElementById('explanation').innerHTML =\n          '\u003cp\u003eYou begin with \u003cstrong\u003e' + number.format(startingShares) + ' shares\u003c/strong\u003e. If you take dividends as cash, you still own that same number of shares after ' + n + (n === 1 ? ' year' : ' years') + ' and you collect about \u003cstrong\u003e' + money.format(cashCollected) + '\u003c/strong\u003e along the way.\u003c/p\u003e' +\n          '\u003cp\u003eIf you reinvest instead, each dividend buys more shares. Those added shares receive their own dividends later, so the process builds on itself. That grows the holding to about \u003cstrong\u003e' + number.format(dripShares) + ' shares\u003c/strong\u003e, worth \u003cstrong\u003e' + money.format(dripValue) + '\u003c/strong\u003e at the unchanged share price.\u003c/p\u003e' +\n          '\u003cp\u003e' + advantageSentence + ' Real results can be very different because dividends and share prices can rise or fall, and taxes can reduce what gets reinvested.\u003c/p\u003e';\n\n        lastResultText = [\n          'Dividend Reinvestment Calculator',\n          'Assumptions: ' + number.format(startingShares) + ' starting shares, ' + moneyPrecise.format(price) + ' share price, ' + y + '% starting yield, ' + g + '% annual dividend growth, ' + n + (n === 1 ? ' year' : ' years') + '.',\n          '',\n          'REINVEST DIVIDENDS',\n          'Ending value: ' + money.format(dripValue),\n          'Ending shares: ' + number.format(dripShares),\n          'New shares: ' + number.format(newShares),\n          'Final-year dividend: ' + money.format(dripFinalDividend),\n          '',\n          'TAKE DIVIDENDS AS CASH',\n          'Shares plus cash: ' + money.format(cashTotalValue),\n          'Ending shares: ' + number.format(startingShares),\n          'Cash collected: ' + money.format(cashCollected),\n          'Final-year dividend: ' + money.format(cashFinalDividend),\n          '',\n          'Reinvesting advantage: ' + (advantage \u003e= 0 ? '+' : '-') + money.format(Math.abs(advantage)),\n          '',\n          'Assumes a constant share price and annual dividend payments/reinvestment. Taxes and fees are not included. For informational and educational purposes only; not investment advice.'\n        ].join('\\n');\n\n        document.getElementById('emptyState').style.display = 'none';\n        document.getElementById('results').classList.add('visible');\n        document.getElementById('copyStatus').textContent = '';\n        if (window.innerWidth \u003c 861) document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });\n      }\n\n      function fallbackCopy(text) {\n        var area = document.createElement('textarea');\n        area.value = text;\n        area.setAttribute('readonly', '');\n        area.style.position = 'fixed';\n        area.style.opacity = '0';\n        document.body.appendChild(area);\n        area.select();\n        var ok = false;\n        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }\n        document.body.removeChild(area);\n        return ok;\n      }\n\n      sharesMode.addEventListener('click', function () { setMode('shares'); });\n      dollarsMode.addEventListener('click', function () { setMode('dollars'); });\n      form.addEventListener('submit', calculate);\n      document.getElementById('copyButton').addEventListener('click', function () {\n        var status = document.getElementById('copyStatus');\n        if (!lastResultText) return;\n        if (navigator.clipboard \u0026\u0026 navigator.clipboard.writeText) {\n          navigator.clipboard.writeText(lastResultText).then(function () { status.textContent = 'Results copied.'; }).catch(function () {\n            status.textContent = fallbackCopy(lastResultText) ? 'Results copied.' : 'Copy was unavailable. Select the results above to copy them.';\n          });\n        } else {\n          status.textContent = fallbackCopy(lastResultText) ? 'Results copied.' : 'Copy was unavailable. Select the results above to copy them.';\n        }\n      });\n      document.getElementById('emailButton').addEventListener('click', function () {\n        if (!lastResultText) return;\n        var emailLink = document.createElement('a');\n        emailLink.href = 'mail'+'to:?subject=' + encodeURIComponent('My dividend reinvestment estimate') + '\u0026body=' + encodeURIComponent(lastResultText);\n        emailLink.click();\n      });\n    }());\n  "])</script><script>self.__next_f.push([1,"32:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}33:T22a7,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#0B1320;--muted:#5F636A;--paper:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--line:#D9D5CC;--blue:#0D7A6E;--orange:#C44820;--orange-ink:#171009;--green:#147C36;--red:#BD343B;--shadow:0 22px 60px rgba(11, 19, 32,.12) }\n[data-theme=\"dark\"] .mdp { --ink:#f5f5f5;--muted:#aab4c3;--paper:#0b1320;--surface:#141a23;--surface-2:#1c2430;--line:#2d3949;--blue:#2ec4b6;--orange:#ff5d2a;--orange-ink:#160f05;--green:#39ff14;--red:#e5484d;--shadow:0 24px 70px rgba(0, 0, 0, .30) }\n  .mdp .calculator-shell { display: grid; grid-template-columns: minmax(300px, .78fr) minmax(0, 1.22fr); gap: 22px; align-items: start; margin-top: 30px; }\n  .mdp .panel { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }\n  .mdp .input-panel { position: sticky; top: 56px; padding: clamp(22px, 3vw, 32px); border-radius: 22px 10px 10px 22px; }\n  .mdp .results-panel { min-height: 650px; padding: clamp(22px, 3vw, 36px); border-radius: 10px 22px 22px 10px; }\n  .mdp .section-label { display: block; margin: 0 0 18px; color: var(--orange); font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: .78rem; font-weight: 600; letter-spacing: .06em; }\n  .mdp .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 22px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }\n  .mdp .segment { min-height: 42px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; font-weight: 700; }\n  .mdp .segment[aria-pressed=\"true\"] { background: var(--surface-2); color: var(--ink); }\n  .mdp .field { margin-bottom: 19px; }\n  .mdp label { display: block; margin-bottom: 7px; color: var(--ink); font-size: .92rem; font-weight: 700; }\n  .mdp .hint { display: block; margin-top: 6px; color: var(--muted); font-size: .79rem; line-height: 1.4; }\n  .mdp .control { position: relative; }\n  .mdp .prefix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-size: .9rem; pointer-events: none; }\n  .mdp .suffix { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: \"IBM Plex Mono\", monospace; font-size: .9rem; pointer-events: none; }\n  .mdp .prefix { left: 14px; }\n  .mdp .suffix { right: 14px; }\n  .mdp input[type=\"number\"] { width: 100%; min-height: 50px; border: 1px solid var(--line); border-radius: 8px; outline: none; background: var(--surface-2); color: var(--ink); padding: 11px 14px; font-weight: 600; font-variant-numeric: tabular-nums; }\n  .mdp input.has-prefix { padding-left: 31px; }\n  .mdp input.has-suffix { padding-right: 38px; }\n  .mdp input::placeholder { color: var(--muted); opacity: .72; }\n  .mdp input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 24%, transparent); }\n  .mdp input[aria-invalid=\"true\"] { border-color: var(--red); }\n  .mdp .error { min-height: 18px; margin: -9px 0 9px; color: var(--red); font-size: .82rem; font-weight: 600; }\n  .mdp .primary-button { border: 0; cursor: pointer; font-weight: 700; }\n  .mdp .action-button { border: 0; cursor: pointer; font-weight: 700; }\n  .mdp .primary-button { width: 100%; min-height: 52px; border-radius: 8px; background: #FF5D2A; color: var(--orange-ink); padding: 13px 18px; }\n  .mdp .primary-button:hover { filter: brightness(1.07); }\n  .mdp .email-button:hover { filter: brightness(1.07); }\n  .mdp button:focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 52%, transparent); outline-offset: 3px; }\n  .mdp summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 52%, transparent); outline-offset: 3px; }\n  .mdp .assumption { margin: 16px 0 0; color: var(--muted); font-size: .79rem; }\n  .mdp .empty-state { min-height: 570px; display: grid; align-content: center; max-width: 540px; }\n  .mdp .empty-mark { width: 68px; height: 9px; margin-bottom: 22px; border-radius: 2px; background: var(--orange); }\n  .mdp .empty-state h2 { margin: 0 0 10px; font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.1; letter-spacing: -.03em; }\n  .mdp .results-header h2 { margin: 0 0 10px; font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.1; letter-spacing: -.03em; }\n  .mdp .empty-state p { margin: 0; color: var(--muted); }\n  .mdp .results-header p { margin: 0; color: var(--muted); }\n  .mdp .results { display: none; }\n  .mdp .results.visible { display: block; }\n  .mdp .results-header { display: flex; justify-content: space-between; gap: 24px; align-items: start; padding-bottom: 25px; border-bottom: 1px solid var(--line); }\n  .mdp .uplift { flex: 0 0 auto; text-align: right; }\n  .mdp .uplift span { display: block; color: var(--muted); font-size: .76rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }\n  .mdp .uplift strong { color: var(--green); font-family: \"IBM Plex Mono\", monospace; font-size: clamp(1.45rem, 3vw, 2rem); }\n  .mdp .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0 18px; }\n  .mdp .path { padding: 21px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }\n  .mdp .path.drip { border-top: 4px solid var(--green); }\n  .mdp .path.cash { border-top: 4px solid var(--blue); }\n  .mdp .path h3 { margin: 0 0 16px; font-size: 1rem; }\n  .mdp .primary-number { display: block; margin-bottom: 3px; font-family: \"IBM Plex Mono\", monospace; font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.05; letter-spacing: -.045em; word-break: break-word; }\n  .mdp .primary-caption { color: var(--muted); font-size: .82rem; }\n  .mdp .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }\n  .mdp .metric { padding-top: 13px; border-top: 1px solid var(--line); }\n  .mdp .metric span { display: block; color: var(--muted); font-size: .76rem; }\n  .mdp .metric strong { font-family: \"IBM Plex Mono\", monospace; font-size: .95rem; }\n  .mdp .visual-compare { margin: 22px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }\n  .mdp .bar-row { display: grid; grid-template-columns: 105px 1fr; gap: 12px; align-items: center; margin: 10px 0; }\n  .mdp .bar-label { color: var(--muted); font-size: .8rem; font-weight: 700; }\n  .mdp .track { height: 13px; overflow: hidden; border-radius: 3px; background: var(--paper); }\n  .mdp .bar { height: 100%; min-width: 2px; border-radius: 3px; }\n  .mdp .bar.drip { background: var(--green); }\n  .mdp .bar.cash { background: var(--blue); }\n  .mdp .plain-note { margin: 18px 0 0; padding: 17px 19px; border-left: 3px solid var(--orange); background: color-mix(in srgb, var(--orange) 7%, var(--surface)); color: var(--muted); }\n  .mdp .plain-note strong { color: var(--ink); }\n  .mdp .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }\n  .mdp .action-button { min-height: 45px; padding: 10px 15px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }\n  .mdp .email-button { background: #FF5D2A; color: var(--orange-ink); border-color: var(--orange); }\n  .mdp .status { min-height: 20px; margin-top: 7px; color: var(--green); font-size: .82rem; font-weight: 600; }\n  .mdp .explain { margin-top: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }\n  .mdp .explain summary { cursor: pointer; padding: 15px 18px; font-weight: 700; list-style: none; }\n  .mdp .explain summary::-webkit-details-marker { display: none; }\n  .mdp .explain summary::after { content: \"+\"; float: right; color: var(--orange); font-size: 1.2rem; }\n  .mdp .explain[open] summary::after { content: \"–\"; }\n  .mdp .explain-body { padding: 0 18px 18px; color: var(--muted); }\n  .mdp .explain-body p { margin: 0 0 12px; }\n  .mdp .explain-body p:last-child { margin-bottom: 0; }\n  .mdp .method { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }\n  .mdp .method summary { cursor: pointer; color: var(--muted); font-size: .84rem; font-weight: 700; }\n  .mdp .method p { margin: 10px 0 0; color: var(--muted); font-size: .8rem; }\n  .mdp .disclaimer { margin: 28px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.5; }\n@media (max-width: 860px) {\n  .mdp .calculator-shell { grid-template-columns: 1fr; }\n  .mdp .input-panel { position: static; border-radius: 18px 18px 8px 8px; }\n  .mdp .results-panel { min-height: auto; border-radius: 8px 8px 18px 18px; }\n  .mdp .empty-state { min-height: 300px; }\n}\n@media (max-width: 580px) {\n  .mdp .comparison { grid-template-columns: 1fr; }\n  .mdp .results-header { display: block; }\n  .mdp .uplift { margin-top: 18px; text-align: left; }\n  .mdp .actions { display: grid; grid-template-columns: 1fr; }\n  .mdp .action-button { width: 100%; }\n  .mdp .bar-row { grid-template-columns: 90px 1fr; }\n}"])</script><script>self.__next_f.push([1,"27:[\"$\",\"$L2f\",null,{\"page\":{\"url\":\"/money/dividend-reinvestment-calculator/\",\"title\":\"Dividend Reinvestment Calculator | Honed Money\",\"description\":\"DRIP vs. cash dividends. Free dividend reinvestment calculator from Honed Money — plain-English results, no signup needed.\",\"og\":{},\"twitter\":{},\"canonical\":\"https://honedsignal.com/money/dividend-reinvestment-calculator/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca class=\\\"money-home\\\" href=\\\"/money/\\\"\u003e← Honed Money\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/investing.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003ePut your dividends back to work.\u003c/h1\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Compare \u003cstrong\u003ereinvesting every dividend\u003c/strong\u003e with taking those payments as cash. See how new shares can create their own dividends over time.\"},{\"type\":\"raw\",\"html\":\"$30\"},{\"type\":\"para\",\"html\":\"Last reviewed: October 2026.\"},{\"type\":\"heading\",\"level\":3,\"html\":\"What's next?\"},{\"type\":\"list\",\"ordered\":false,\"items\":[\"\u003ca href=\\\"/money/investing/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Investing calculators\u003c/a\u003e\",\"\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\"]},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/money/images/investing.webp\"],\"scripts\":[\"$31\",\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"WebApplication\\\",\\n\\\"name\\\":\\\"Dividend Reinvestment Calculator\\\",\\\"applicationCategory\\\":\\\"FinanceApplication\\\",\\\"operatingSystem\\\":\\\"Any\\\",\\n\\\"url\\\":\\\"https://honedsignal.com/money/dividend-reinvestment-calculator/\\\",\\\"description\\\":\\\"DRIP vs. cash dividends. Free dividend reinvestment calculator from Honed Money — plain-English results, no signup needed.\\\",\\n\\\"offers\\\":{\\\"@type\\\":\\\"Offer\\\",\\\"price\\\":\\\"0\\\",\\\"priceCurrency\\\":\\\"USD\\\"}}\",\"printCss\":\"$32\",\"printCssDropped\":2,\"pageCss\":\"$33\",\"pageCssDropped\":53,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\",\"/money/recent-tools.js\",\"/money/input-hints.js\",\"/money/share-result.js\"],\"sharedOrder\":[\"recentTools\",\"inputHints\",\"shareResult\"],\"recentTools\":true,\"inputHints\":true,\"shareResult\":true,\"fuzzy\":false,\"searchAutocomplete\":false,\"homeAutocomplete\":false}}]\n"])</script><script>self.__next_f.push([1,"34:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n35:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n36:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n2a:[\"$\",\"$L34\",\"4\",{\"children\":\"Last reviewed: October 2026.\"}]\n2b:[\"$\",\"$L35\",\"5\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"What's next?\"}}]}]\n2c:[\"$\",\"div\",\"6\",{\"className\":\"hs-list\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cul\u003e\u003cli\u003e\u003ca href=\\\"/money/investing/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eMore Investing calculators\u003c/a\u003e\u003c/li\u003e\u003cli\u003e\u003ca href=\\\"/money/decide/\\\"\u003e\u003cspan class=\\\"arr\\\"\u003e→\u003c/span\u003eGuided decision paths\u003c/a\u003e\u003c/li\u003e\u003c/ul\u003e\"}}]\n2d:[\"$\",\"div\",\"7\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n2e:[\"$\",\"$L36\",null,{}]\n"])</script><script>self.__next_f.push([1,"1b:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"1f:[[\"$\",\"title\",\"0\",{\"children\":\"Dividend Reinvestment Calculator | Honed Money\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"DRIP vs. cash dividends. Free dividend reinvestment calculator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/dividend-reinvestment-calculator/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Dividend Reinvestment Calculator | Honed Money\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"DRIP vs. cash dividends. Free dividend reinvestment calculator from Honed Money — plain-English results, no signup needed.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"Dividend Reinvestment Calculator | Honed Money\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"DRIP vs. cash dividends. Free dividend reinvestment calculator from Honed Money — plain-English results, no signup needed.\"}]]\n23:null\n"])</script></body></html>

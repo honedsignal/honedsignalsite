@@ -1,607 +1,84 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-  <head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#0b1320" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Military Money Calculators | Honed Money</title>
-    <style>
-      :root {
-        color-scheme: light dark;
-        --ink: #f5f5f5;
-        --muted: #b7c0cc;
-        --canvas: #11151d;
-        --surface: #191f29;
-        --surface-hover: #1e2631;
-        --line: #343e4c;
-        --line-strong: #596779;
-        --orange: #ff5d2a;
-        --orange-soft: #302315;
-        --blue: #81addd;
-        --green: #68dd56;
-        --button: #f5f5f5;
-        --button-text: #0b1320;
-        --focus: #93bee9;
-        --shadow: 0 13px 30px rgba(0, 0, 0, 0.24);
-      }
-
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --ink: #f5f5f5;
-          --muted: #acb5c2;
-          --canvas: #0b1320;
-          --surface: #141922;
-          --surface-hover: #191f2a;
-          --line: #2e3744;
-          --line-strong: #465363;
-          --orange: #ff5d2a;
-          --orange-soft: #2b2116;
-          --blue: #78a8dc;
-          --green: #65dc54;
-          --button: #f5f5f5;
-          --button-text: #0b1320;
-          --focus: #8bb8e8;
-          --shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
-        }
-      }
-
-      * { box-sizing: border-box; }
-
-      html { scroll-behavior: smooth; }
-
-      body {
-        margin: 0;
-        min-width: 320px;
-        min-height: 100vh;
-        background:
-          linear-gradient(90deg, transparent 0, transparent calc(50% - .5px), color-mix(in srgb, var(--line) 34%, transparent) 50%, transparent calc(50% + .5px)),
-          var(--canvas);
-        color: var(--ink);
-        font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-        line-height: 1.5;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      a { color: inherit; }
-
-      .page {
-        width: min(1120px, calc(100% - 40px));
-        margin: 0 auto;
-        padding: max(22px, env(safe-area-inset-top)) 0 max(52px, env(safe-area-inset-bottom));
-      }
-
-      .back-link {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        gap: 9px;
-        color: var(--muted);
-        font-size: 0.95rem;
-        font-weight: 600;
-        text-decoration: none;
-        border-bottom: 1px solid transparent;
-      }
-
-      .back-link svg { width: 18px; height: 18px; flex: 0 0 auto; transition: transform 160ms ease; }
-      .back-link:hover { color: var(--ink); border-color: var(--line-strong); }
-      .back-link:hover svg { transform: translateX(-3px); }
-
-      .intro {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 32px;
-        align-items: end;
-        padding: 58px 0 34px;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .eyebrow {
-        margin: 0 0 12px;
-        color: var(--orange);
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 0.78rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-
-      h1 {
-        max-width: 720px;
-        margin: 0;
-        font-size: clamp(2.35rem, 6vw, 4.9rem);
-        line-height: 0.98;
-        letter-spacing: -0.055em;
-        text-wrap: balance;
-      }
-
-      .intro-copy {
-        max-width: 650px;
-        margin: 20px 0 0;
-        color: var(--muted);
-        font-size: clamp(1.05rem, 2vw, 1.22rem);
-        line-height: 1.6;
-      }
-
-      .unit-mark {
-        display: grid;
-        place-items: center;
-        width: 96px;
-        height: 96px;
-        color: var(--orange);
-        border: 1px solid var(--line-strong);
-        border-radius: 50%;
-        background: var(--surface);
-        box-shadow: var(--shadow);
-      }
-
-      .unit-mark svg { width: 46px; height: 46px; }
-
-      .tools {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-        padding-top: 34px;
-      }
-
-      .tool-card {
-        position: relative;
-        display: flex;
-        min-height: 278px;
-        flex-direction: column;
-        padding: 28px;
-        overflow: hidden;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        box-shadow: 0 1px 0 rgba(255,255,255,.04);
-        transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
-      }
-
-      .tool-card:hover,
-      .tool-card:focus-within {
-        background: var(--surface-hover);
-        border-color: var(--line-strong);
-        box-shadow: var(--shadow);
-      }
-
-      .tool-card:last-child {
-        grid-column: 1 / -1;
-        min-height: 238px;
-      }
-
-      .card-number {
-        position: absolute;
-        top: 18px;
-        right: 22px;
-        color: color-mix(in srgb, var(--muted) 60%, transparent);
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 0.72rem;
-      }
-
-      .icon {
-        display: grid;
-        place-items: center;
-        width: 48px;
-        height: 48px;
-        margin-bottom: 28px;
-        color: var(--orange);
-        background: var(--orange-soft);
-        border-radius: 10px;
-      }
-
-      .icon svg { width: 25px; height: 25px; }
-
-      h2 {
-        max-width: 500px;
-        margin: 0;
-        font-size: clamp(1.32rem, 2.6vw, 1.65rem);
-        line-height: 1.18;
-        letter-spacing: -0.025em;
-      }
-
-      .tool-card p {
-        max-width: 530px;
-        margin: 10px 0 24px;
-        color: var(--muted);
-        font-size: 1rem;
-      }
-
-      .open-tool {
-        display: inline-flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        min-height: 46px;
-        margin-top: auto;
-        padding: 0 16px;
-        color: var(--button-text);
-        background: var(--button);
-        border-radius: 7px;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 0.84rem;
-        font-weight: 600;
-        text-decoration: none;
-      }
-
-      .open-tool::before {
-        position: absolute;
-        inset: 0;
-        content: "";
-      }
-
-      .open-tool svg { width: 18px; height: 18px; transition: transform 160ms ease; }
-      .tool-card:hover .open-tool svg { transform: translateX(3px); }
-
-      .open-tool:focus-visible,
-      .back-link:focus-visible {
-        outline: 3px solid var(--focus);
-        outline-offset: 4px;
-      }
-
-      .footer-note {
-        display: flex;
-        justify-content: space-between;
-        gap: 24px;
-        margin-top: 34px;
-        padding-top: 24px;
-        color: var(--muted);
-        border-top: 1px solid var(--line);
-        font-size: 0.88rem;
-      }
-
-      .footer-note strong { color: var(--ink); font-weight: 600; }
-
-      @media (max-width: 700px) {
-        .page { width: min(100% - 28px, 1120px); }
-        .intro { grid-template-columns: 1fr; padding: 38px 0 28px; }
-        .unit-mark { display: none; }
-        .tools { grid-template-columns: 1fr; gap: 12px; padding-top: 22px; }
-        .tool-card,
-        .tool-card:last-child { grid-column: auto; min-height: 245px; padding: 23px; }
-        .icon { margin-bottom: 23px; }
-        .footer-note { flex-direction: column; gap: 8px; }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        html { scroll-behavior: auto; }
-        *, *::before, *::after { transition-duration: 0.01ms !important; }
-      }
-    
-    /* Hero tool treatment */
-    .hs-hero-tool {
-      border: 2px solid var(--orange);
-      border-radius: 18px;
-      padding: 28px clamp(20px, 4vw, 36px);
-      margin: 0 0 32px;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--orange) 8%, var(--surface)), var(--surface));
-      position: relative;
-    }
-    .hs-hero-tool .hero-badge {
-      display: inline-block;
-      background: #FF5D2A;
-      color: var(--orange-on);
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 4px 12px;
-      border-radius: 20px;
-      margin-bottom: 12px;
-    }
-    .hs-hero-tool h2 { margin: 0 0 8px; font-size: 1.5rem; }
-    .hs-hero-tool p { color: var(--muted); margin: 0 0 16px; }
-    .hs-hero-tool .tool-link {
-      display: inline-block;
-      background: #FF5D2A;
-      color: var(--orange-on);
-      padding: 12px 28px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .hs-hero-tool .tool-link:hover { filter: brightness(1.08); }
-    .hs-next-steps { margin: 0 0 8px; }
-    .hs-next-steps h3 {
-      font-size: 1.05rem;
-      margin: 0 0 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .hs-next-steps .step-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 28px;
-    }
-    .hs-next-steps .step-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      text-decoration: none;
-      font-size: 0.92rem;
-      background: var(--surface);
-    }
-    .hs-next-steps .step-link:hover { border-color: var(--orange); }
-    .hs-next-steps .step-link .cue {
-      color: var(--orange);
-      font-weight: 600;
-    }
-    .hs-all-tools-label {
-      font-size: 0.95rem;
-      color: var(--muted);
-      margin: 0 0 12px;
-      font-weight: 600;
-    }
-
-    </style>
-  
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed." />
-<link rel="canonical" href="https://honedsignal.com/money/military/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"CollectionPage",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>Military Money Calculators | Honed Money</title><meta name="description" content="Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><link rel="canonical" href="https://honedsignal.com/money/military/"/><meta property="og:title" content="Military Money Calculators | Honed Money"/><meta property="og:description" content="Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Military Money Calculators | Honed Money"/><meta name="twitter:description" content="Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage",
 "name":"Military Money Calculators | Honed Money","url":"https://honedsignal.com/money/military/",
-"description":"Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed."}
-</script>
-<!-- honed-seo-end -->
-  <link rel="stylesheet" href="/money/print.css" media="print">
-
-<style data-icon-fix>
-.card .symbol svg{width:23px;height:23px}
-.card .open svg{width:18px;height:18px;flex:0 0 auto}
-</style>
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-2">
-/* Theme kit (tranche 2): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --canvas: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-hover: #EFEDE8;
-  --line: #D9D5CC;
-  --line-strong: #C9C2AE;
-  --orange: #C44820;
-  --orange-soft: #FBEADD;
-  --blue: #0D7A6E;
-  --green: #167D1B;
-  --button: #0B1320;
-  --button-text: #F5F5F5;
-  --focus: #0D7A6E;
-}
-@media print {
-  html[data-theme="dark"] {
-  --ink: #0B1320 !important;
-  --muted: #5F636A !important;
-  --canvas: #FAF8F4 !important;
-  --surface: #FFFFFF !important;
-  --surface-hover: #EFEDE8 !important;
-  --line: #D9D5CC !important;
-  --line-strong: #C9C2AE !important;
-  --orange: #C44820 !important;
-  --orange-soft: #FBEADD !important;
-  --blue: #0D7A6E !important;
-  --green: #167D1B !important;
-  --button: #0B1320 !important;
-  --button-text: #F5F5F5 !important;
-  --focus: #0D7A6E !important;
-  }
-}
-</style>
-</head>
-  <body>
-    <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-      <a class="back-link" href="/money/" aria-label="Back to Honed Money">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+"description":"Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed."}</script><style>@media print {
+.mdp * { background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important; }
+.mdp { background: #fff !important;
+    color: #000 !important; }
+.mdp { font-size: 12pt;
+    line-height: 1.45; }
+.mdp /* Chrome/Safari link URLs are noise on paper. */
+  a { color: #000 !important; text-decoration: none !important; }
+.mdp a[href^="http"]:after { content: ""; }
+.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */
+  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type="submit"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }
+.mdp /* Keep form state readable: show inputs as plain values. */
+  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;
+    color: #000 !important; }
+.mdp /* Avoid splitting result blocks across pages. */
+  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }
+.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }
+.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }
+}</style><style>[data-theme="light"] .mdp { --ink:#0B1320;--muted:#5F636A;--canvas:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--line:#D9D5CC;--line-strong:#C9C2AE;--orange:#C44820;--orange-soft:#FBEADD;--blue:#0D7A6E;--green:#167D1B;--button:#0B1320;--button-text:#F5F5F5;--focus:#0D7A6E;--shadow:0 13px 30px rgba(0, 0, 0, 0.24) }
+[data-theme="dark"] .mdp { --ink:#f5f5f5;--muted:#b7c0cc;--canvas:#11151d;--surface:#191f29;--surface-hover:#1e2631;--line:#343e4c;--line-strong:#596779;--orange:#ff5d2a;--orange-soft:#302315;--blue:#81addd;--green:#68dd56;--button:#f5f5f5;--button-text:#0b1320;--focus:#93bee9;--shadow:0 13px 30px rgba(0, 0, 0, 0.24) }
+  .mdp .back-link svg { width: 18px; height: 18px; flex: 0 0 auto; transition: transform 160ms ease; }
+  .mdp .back-link:hover svg { transform: translateX(-3px); }
+  .mdp .unit-mark { display: grid; place-items: center; width: 96px; height: 96px; color: var(--orange); border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); }
+  .mdp .unit-mark svg { width: 46px; height: 46px; }
+  .mdp .icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 28px; color: var(--orange); background: var(--orange-soft); border-radius: 10px; }
+  .mdp .icon svg { width: 25px; height: 25px; }
+  .mdp .open-tool { display: inline-flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; margin-top: auto; padding: 0 16px; color: var(--button-text); background: var(--button); border-radius: 7px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.84rem; font-weight: 600; text-decoration: none; }
+  .mdp .open-tool::before { position: absolute; inset: 0; content: ""; }
+  .mdp .open-tool svg { width: 18px; height: 18px; transition: transform 160ms ease; }
+  .mdp .open-tool:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+@media (max-width: 700px) {
+  .mdp .unit-mark { display: none; }
+  .mdp .icon { margin-bottom: 23px; }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div class="hs-raw"><a aria-label="Back to Honed Money" class="back-link" href="/money/">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg>
         Honed Money
-      </a>
-
-      <section class="intro" aria-labelledby="page-title">
-        <div>
-          <p class="eyebrow">Financial tools for service</p>
-          <style data-hs-hero>
-.hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
-.hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
-.hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
-@media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
-</style>
-<div class="hs-hero">
-  <img src="/money/images/military.webp" alt="" aria-hidden="true">
-  <div class="shade"></div>
-  <h1 id="page-title" class="hs-hero-title">Military &amp;<br />first responders</h1>
-</div>
-          <p class="intro-copy">Purpose-built calculators for benefits, housing, retirement, relocation, and overtime.</p>
-        </div>
-        <div class="unit-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M24 5 39 11v11c0 10-6.3 17.6-15 21-8.7-3.4-15-11-15-21V11L24 5Z"/>
-            <path d="m17 24 5 5 10-11"/>
-          </svg>
-        </div>
-      </section>
-
-      <section class="hs-hero-tool" aria-label="Start here">
-      <span class="hero-badge">Start here</span>
-      <h2>VA Disability Pay Calculator</h2>
-      <p>VA Disability Pay Calculator
-          Monthly tax-free VA compensation by rating.</p>
-      <a class="tool-link" href="/money/va-disability-pay-calculator/">Open tool →</a>
-    </section>
-
-    <div class="hs-next-steps">
-      <h3>Next steps</h3>
-      <div class="step-links">
-      <a class="step-link" href="/money/military-retirement-estimator/"><span class="cue">Estimate retirement →</span> Military Retirement Estimator</a>
-      <a class="step-link" href="/money/va-home-loan-calculator/"><span class="cue">VA home loan math →</span> VA Home Loan Calculator</a>
-      </div>
-    </div>
-
-    <p class="hs-all-tools-label">All calculators in this section:</p>
-    <section class="tools" aria-label="Military and first responder calculators">
-        <article class="tool-card">
-          <span class="card-number">01 / 11</span>
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7.5c0-1.7 1.8-3 4-3s4 1.3 4 3-1.8 3-4 3-4 1.3-4 3 1.8 3 4 3 4-1.3 4-3"/><path d="M5 3h14M5 21h14"/></svg>
-          </div>
-          <h2>VA Disability Pay Calculator</h2>
-          <p>Monthly tax-free VA compensation by rating.</p>
-          <a class="open-tool" href="/money/va-disability-pay-calculator/">Open tool <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </article>
-
-        <article class="tool-card">
-          <span class="card-number">02 / 11</span>
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7"/><path d="M5.5 9.5V21h13V9.5M9 21v-6h6v6"/></svg>
-          </div>
-          <h2>VA Home Loan Calculator</h2>
-          <p>Funding fee, payment, and PMI savings.</p>
-          <a class="open-tool" href="/money/va-home-loan-calculator/">Open tool <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </article>
-
-        <article class="tool-card">
-          <span class="card-number">03 / 11</span>
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="m8.8 12-1.3 9 4.5-2.5 4.5 2.5-1.3-9"/></svg>
-          </div>
-          <h2>Military Retirement Estimator</h2>
-          <p>High-3 vs. Blended pension estimate.</p>
-          <a class="open-tool" href="/money/military-retirement-estimator/">Open tool <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </article>
-
-        <article class="tool-card">
-          <span class="card-number">04 / 11</span>
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v11H3zM14 9h4l3 4v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
-          </div>
-          <h2>PPM Move Profit Estimator</h2>
-          <p>What you keep on a self-move.</p>
-          <a class="open-tool" href="/money/ppm-move-profit-estimator/">Open tool <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </article>
-
-        <article class="tool-card">
-          <span class="card-number">05 / 11</span>
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2M4.2 8H2M22 8h-2.2"/></svg>
-          </div>
-          <h2>Law Enforcement Overtime Calculator</h2>
-          <p>207(k) overtime, done right.</p>
-          <a class="open-tool" href="/money/law-enforcement-overtime-calculator/">Open tool <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </article>
-      
-        <article class="tool-card">
-          <span class="card-number">06 / 11</span>
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <h2>TSP Contribution Optimizer</h2>
-          <p>Are you getting the full 5% match?</p>
-          <a class="open-tool" href="/money/tsp-optimizer/">Open tool <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-        </article>
-
-        <article class="tool-card">
-          <span class="card-number">07 / 11</span>
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <h2>FEHB Plan Comparison Calculator</h2>
-          <p>Which federal health plan wins?</p>
-          <a class="open-tool" href="/money/fehb-comparison/">Open tool <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-        </article>
-
-        <article class="tool-card">
-          <span class="card-number">08 / 11</span>
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <h2>FEGLI Cost Calculator</h2>
-          <p>What federal life insurance costs.</p>
-          <a class="open-tool" href="/money/fegli-cost/">Open tool <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-        </article>
-
-        <article class="tool-card">
-          <span class="card-number">09 / 11</span>
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <h2>BAH Comparison Calculator</h2>
-          <p>Does your BAH cover housing?</p>
-          <a class="open-tool" href="/money/bah-comparison/">Open tool <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-        </article>
-
-        <article class="tool-card">
-          <span class="card-number">10 / 11</span>
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <h2>Federal Employee Take-Home Pay Calculator</h2>
-          <p>What a federal salary really pays.</p>
-          <a class="open-tool" href="/money/federal-take-home/">Open tool <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-        </article>
-
-        <article class="tool-card">
-          <span class="card-number">11 / 11</span>
-          <div class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <h2>FERS Pension Estimator</h2>
-          <p>What will your federal pension pay?</p>
-          <a class="open-tool" href="/money/fers-pension-estimator/">Open tool <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-        </article>
-
-</section>
-
-      <footer class="footer-note">
-        <span><strong>Five focused tools.</strong> Choose one to get started.</span>
-        <span>Estimates are informational and not official benefit determinations.</span>
-      </footer>
-    </main>
-  <div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-</body>
-</html>
+      </a></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Financial tools for service</span><div class="hs-raw"><div class="hs-hero">
+<img alt="" aria-hidden="true" src="/money/images/military.webp"/>
+<div class="shade"></div>
+<h1 class="hs-hero-title" id="page-title">Military &amp;<br/>first responders</h1>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Purpose-built calculators for benefits, housing, retirement, relocation, and overtime.</span><div class="hs-raw"><div aria-hidden="true" class="unit-mark">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 48 48">
+<path d="M24 5 39 11v11c0 10-6.3 17.6-15 21-8.7-3.4-15-11-15-21V11L24 5Z"></path>
+<path d="m17 24 5 5 10-11"></path>
+</svg>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Start here</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>VA Disability Pay Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">VA Disability Pay Calculator
+          Monthly tax-free VA compensation by rating.</span><div><p class="hs-p"><a class="tool-link" href="/money/va-disability-pay-calculator/">Open tool →</a></p></div><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>Next steps</span></h3><div><p class="hs-p"><a class="step-link" href="/money/military-retirement-estimator/"><span class="cue">Estimate retirement →</span> Military Retirement Estimator</a>
+<a class="step-link" href="/money/va-home-loan-calculator/"><span class="cue">VA home loan math →</span> VA Home Loan Calculator</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">All calculators in this section:</span><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">01 / 11</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 3v18M8 7.5c0-1.7 1.8-3 4-3s4 1.3 4 3-1.8 3-4 3-4 1.3-4 3 1.8 3 4 3 4-1.3 4-3"></path><path d="M5 3h14M5 21h14"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>VA Disability Pay Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Monthly tax-free VA compensation by rating.</span><div class="hs-raw"><a class="open-tool" href="/money/va-disability-pay-calculator/">Open tool <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">02 / 11</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m3 11 9-7 9 7"></path><path d="M5.5 9.5V21h13V9.5M9 21v-6h6v6"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>VA Home Loan Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Funding fee, payment, and PMI savings.</span><div class="hs-raw"><a class="open-tool" href="/money/va-home-loan-calculator/">Open tool <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">03 / 11</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="8" r="5"></circle><path d="m8.8 12-1.3 9 4.5-2.5 4.5 2.5-1.3-9"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Military Retirement Estimator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">High-3 vs. Blended pension estimate.</span><div class="hs-raw"><a class="open-tool" href="/money/military-retirement-estimator/">Open tool <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">04 / 11</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 6h11v11H3zM14 9h4l3 4v4h-7z"></path><circle cx="7" cy="19" r="2"></circle><circle cx="18" cy="19" r="2"></circle></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>PPM Move Profit Estimator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What you keep on a self-move.</span><div class="hs-raw"><a class="open-tool" href="/money/ppm-move-profit-estimator/">Open tool <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">05 / 11</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2M4.2 8H2M22 8h-2.2"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Law Enforcement Overtime Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">207(k) overtime, done right.</span><div class="hs-raw"><a class="open-tool" href="/money/law-enforcement-overtime-calculator/">Open tool <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">06 / 11</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>TSP Contribution Optimizer</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Are you getting the full 5% match?</span><div class="hs-raw"><a class="open-tool" href="/money/tsp-optimizer/">Open tool <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></a></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">07 / 11</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>FEHB Plan Comparison Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Which federal health plan wins?</span><div class="hs-raw"><a class="open-tool" href="/money/fehb-comparison/">Open tool <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></a></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">08 / 11</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>FEGLI Cost Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What federal life insurance costs.</span><div class="hs-raw"><a class="open-tool" href="/money/fegli-cost/">Open tool <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></a></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">09 / 11</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>BAH Comparison Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Does your BAH cover housing?</span><div class="hs-raw"><a class="open-tool" href="/money/bah-comparison/">Open tool <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></a></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">10 / 11</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Federal Employee Take-Home Pay Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What a federal salary really pays.</span><div class="hs-raw"><a class="open-tool" href="/money/federal-take-home/">Open tool <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></a></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">11 / 11</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>FERS Pension Estimator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What will your federal pension pay?</span><div class="hs-raw"><a class="open-tool" href="/money/fers-pension-estimator/">Open tool <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></a></div><div><p class="hs-p"><span><strong>Five focused tools.</strong> Choose one to get started.</span>
+<span>Estimates are informational and not official benefit determinations.</span></p></div><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n1a:\"ViewportBoundary\"\n1b:I[97367,[\"$2\"],\"$1a\"]\n1d:\"MetadataBoundary\"\n1e:I[97367,[\"$2\"],\"$1d\"]\n1f:\"$Sreact.suspense\"\n21:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n16:X\n17:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[\"$L18\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]],\"$L19\"]}],\"p\":false,\"v\":null}}]]\n15:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"military\",\"s\":[\"decide\",\"guides\"]},\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$16\"},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"military\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1b\",null,{\"children\":\"$L1c\"}],[\"$\",\"$L1e\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1f\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L20\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$21\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"22:I[97367,[\"$2\"],\"OutletBoundary\"]\n16:C\n19:[\"$\",\"$L22\",null,{\"children\":[\"$\",\"$1f\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@23\"}]}]\n"])</script><script>self.__next_f.push([1,"24:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}25:T7db,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#0B1320;--muted:#5F636A;--canvas:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--line:#D9D5CC;--line-strong:#C9C2AE;--orange:#C44820;--orange-soft:#FBEADD;--blue:#0D7A6E;--green:#167D1B;--button:#0B1320;--button-text:#F5F5F5;--focus:#0D7A6E;--shadow:0 13px 30px rgba(0, 0, 0, 0.24) }\n[data-theme=\"dark\"] .mdp { --ink:#f5f5f5;--muted:#b7c0cc;--canvas:#11151d;--surface:#191f29;--surface-hover:#1e2631;--line:#343e4c;--line-strong:#596779;--orange:#ff5d2a;--orange-soft:#302315;--blue:#81addd;--green:#68dd56;--button:#f5f5f5;--button-text:#0b1320;--focus:#93bee9;--shadow:0 13px 30px rgba(0, 0, 0, 0.24) }\n  .mdp .back-link svg { width: 18px; height: 18px; flex: 0 0 auto; transition: transform 160ms ease; }\n  .mdp .back-link:hover svg { transform: translateX(-3px); }\n  .mdp .unit-mark { display: grid; place-items: center; width: 96px; height: 96px; color: var(--orange); border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); }\n  .mdp .unit-mark svg { width: 46px; height: 46px; }\n  .mdp .icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 28px; color: var(--orange); background: var(--orange-soft); border-radius: 10px; }\n  .mdp .icon svg { width: 25px; height: 25px; }\n  .mdp .open-tool { display: inline-flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; margin-top: auto; padding: 0 16px; color: var(--button-text); background: var(--button); border-radius: 7px; font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: 0.84rem; font-weight: 600; text-decoration: none; }\n  .mdp .open-tool::before { position: absolute; inset: 0; content: \"\"; }\n  .mdp .open-tool svg { width: 18px; height: 18px; transition: transform 160ms ease; }\n  .mdp .open-tool:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }\n@media (max-width: 700px) {\n  .mdp .unit-mark { display: none; }\n  .mdp .icon { margin-bottom: 23px; }\n}"])</script><script>self.__next_f.push([1,"18:[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"CollectionPage\\\",\\n\\\"name\\\":\\\"Military Money Calculators | Honed Money\\\",\\\"url\\\":\\\"https://honedsignal.com/money/military/\\\",\\n\\\"description\\\":\\\"Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed.\\\"}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$24\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$25\"}}],\"$L26\",\"$L27\"]}]\n"])</script><script>self.__next_f.push([1,"28:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n29:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n2a:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n5e:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n"])</script><script>self.__next_f.push([1,"26:[\"$\",\"$L28\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,null,null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca aria-label=\\\"Back to Honed Money\\\" class=\\\"back-link\\\" href=\\\"/money/\\\"\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m15 18-6-6 6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n        Honed Money\\n      \u003c/a\u003e\"}}],[\"$\",\"$L29\",\"1\",{\"children\":\"Financial tools for service\"}],[\"$\",\"div\",\"2\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/military.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003eMilitary \u0026amp;\u003cbr/\u003efirst responders\u003c/h1\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L29\",\"3\",{\"children\":\"Purpose-built calculators for benefits, housing, retirement, relocation, and overtime.\"}],[\"$\",\"div\",\"4\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"unit-mark\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.5\\\" viewbox=\\\"0 0 48 48\\\"\u003e\\n\u003cpath d=\\\"M24 5 39 11v11c0 10-6.3 17.6-15 21-8.7-3.4-15-11-15-21V11L24 5Z\\\"\u003e\u003c/path\u003e\\n\u003cpath d=\\\"m17 24 5 5 10-11\\\"\u003e\u003c/path\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L29\",\"5\",{\"children\":\"Start here\"}],[\"$\",\"$L2a\",\"6\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"VA Disability Pay Calculator\"}}]}],[\"$\",\"$L29\",\"7\",{\"children\":\"VA Disability Pay Calculator\\n          Monthly tax-free VA compensation by rating.\"}],[\"$\",\"div\",\"8\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/va-disability-pay-calculator/\\\"\u003eOpen tool →\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"$L2a\",\"9\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Next steps\"}}]}],[\"$\",\"div\",\"10\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"step-link\\\" href=\\\"/money/military-retirement-estimator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eEstimate retirement →\u003c/span\u003e Military Retirement Estimator\u003c/a\u003e\\n\u003ca class=\\\"step-link\\\" href=\\\"/money/va-home-loan-calculator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eVA home loan math →\u003c/span\u003e VA Home Loan Calculator\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"$L29\",\"11\",{\"children\":\"All calculators in this section:\"}],[\"$\",\"$L29\",\"12\",{\"children\":\"01 / 11\"}],[\"$\",\"div\",\"13\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 3v18M8 7.5c0-1.7 1.8-3 4-3s4 1.3 4 3-1.8 3-4 3-4 1.3-4 3 1.8 3 4 3 4-1.3 4-3\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M5 3h14M5 21h14\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L2a\",\"14\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"VA Disability Pay Calculator\"}}]}],[\"$\",\"$L29\",\"15\",{\"children\":\"Monthly tax-free VA compensation by rating.\"}],[\"$\",\"div\",\"16\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/va-disability-pay-calculator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14M13 6l6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"}}],[\"$\",\"$L29\",\"17\",{\"children\":\"02 / 11\"}],[\"$\",\"div\",\"18\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m3 11 9-7 9 7\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M5.5 9.5V21h13V9.5M9 21v-6h6v6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}],\"$L2b\",\"$L2c\",\"$L2d\",\"$L2e\",\"$L2f\",\"$L30\",\"$L31\",\"$L32\",\"$L33\",\"$L34\",\"$L35\",\"$L36\",\"$L37\",\"$L38\",\"$L39\",\"$L3a\",\"$L3b\",\"$L3c\",\"$L3d\",\"$L3e\",\"$L3f\",\"$L40\",\"$L41\",\"$L42\",\"$L43\",\"$L44\",\"$L45\",\"$L46\",\"$L47\",\"$L48\",\"$L49\",\"$L4a\",\"$L4b\",\"$L4c\",\"$L4d\",\"$L4e\",\"$L4f\",\"$L50\",\"$L51\",\"$L52\",\"$L53\",\"$L54\",\"$L55\",\"$L56\",\"$L57\",\"$L58\",\"$L59\",\"$L5a\",\"$L5b\",\"$L5c\"]}]]}],\"$L5d\"]}]\n"])</script><script>self.__next_f.push([1,"5f:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}60:T7db,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --ink:#0B1320;--muted:#5F636A;--canvas:#FAF8F4;--surface:#FFFFFF;--surface-hover:#EFEDE8;--line:#D9D5CC;--line-strong:#C9C2AE;--orange:#C44820;--orange-soft:#FBEADD;--blue:#0D7A6E;--green:#167D1B;--button:#0B1320;--button-text:#F5F5F5;--focus:#0D7A6E;--shadow:0 13px 30px rgba(0, 0, 0, 0.24) }\n[data-theme=\"dark\"] .mdp { --ink:#f5f5f5;--muted:#b7c0cc;--canvas:#11151d;--surface:#191f29;--surface-hover:#1e2631;--line:#343e4c;--line-strong:#596779;--orange:#ff5d2a;--orange-soft:#302315;--blue:#81addd;--green:#68dd56;--button:#f5f5f5;--button-text:#0b1320;--focus:#93bee9;--shadow:0 13px 30px rgba(0, 0, 0, 0.24) }\n  .mdp .back-link svg { width: 18px; height: 18px; flex: 0 0 auto; transition: transform 160ms ease; }\n  .mdp .back-link:hover svg { transform: translateX(-3px); }\n  .mdp .unit-mark { display: grid; place-items: center; width: 96px; height: 96px; color: var(--orange); border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); }\n  .mdp .unit-mark svg { width: 46px; height: 46px; }\n  .mdp .icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 28px; color: var(--orange); background: var(--orange-soft); border-radius: 10px; }\n  .mdp .icon svg { width: 25px; height: 25px; }\n  .mdp .open-tool { display: inline-flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; margin-top: auto; padding: 0 16px; color: var(--button-text); background: var(--button); border-radius: 7px; font-family: \"IBM Plex Mono\", ui-monospace, monospace; font-size: 0.84rem; font-weight: 600; text-decoration: none; }\n  .mdp .open-tool::before { position: absolute; inset: 0; content: \"\"; }\n  .mdp .open-tool svg { width: 18px; height: 18px; transition: transform 160ms ease; }\n  .mdp .open-tool:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }\n@media (max-width: 700px) {\n  .mdp .unit-mark { display: none; }\n  .mdp .icon { margin-bottom: 23px; }\n}"])</script><script>self.__next_f.push([1,"27:[\"$\",\"$L5e\",null,{\"page\":{\"url\":\"/money/military/\",\"title\":\"Military Money Calculators | Honed Money\",\"description\":\"Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed.\",\"og\":{},\"twitter\":{},\"canonical\":\"https://honedsignal.com/money/military/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[],\"blocks\":[{\"type\":\"raw\",\"html\":\"\u003ca aria-label=\\\"Back to Honed Money\\\" class=\\\"back-link\\\" href=\\\"/money/\\\"\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m15 18-6-6 6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n        Honed Money\\n      \u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"Financial tools for service\"},{\"type\":\"raw\",\"html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/military.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003eMilitary \u0026amp;\u003cbr/\u003efirst responders\u003c/h1\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Purpose-built calculators for benefits, housing, retirement, relocation, and overtime.\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"unit-mark\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.5\\\" viewbox=\\\"0 0 48 48\\\"\u003e\\n\u003cpath d=\\\"M24 5 39 11v11c0 10-6.3 17.6-15 21-8.7-3.4-15-11-15-21V11L24 5Z\\\"\u003e\u003c/path\u003e\\n\u003cpath d=\\\"m17 24 5 5 10-11\\\"\u003e\u003c/path\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Start here\"},{\"type\":\"heading\",\"level\":2,\"html\":\"VA Disability Pay Calculator\"},{\"type\":\"para\",\"html\":\"VA Disability Pay Calculator\\n          Monthly tax-free VA compensation by rating.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/va-disability-pay-calculator/\\\"\u003eOpen tool →\u003c/a\u003e\"},{\"type\":\"heading\",\"level\":3,\"html\":\"Next steps\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"step-link\\\" href=\\\"/money/military-retirement-estimator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eEstimate retirement →\u003c/span\u003e Military Retirement Estimator\u003c/a\u003e\\n\u003ca class=\\\"step-link\\\" href=\\\"/money/va-home-loan-calculator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eVA home loan math →\u003c/span\u003e VA Home Loan Calculator\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"All calculators in this section:\"},{\"type\":\"para\",\"html\":\"01 / 11\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 3v18M8 7.5c0-1.7 1.8-3 4-3s4 1.3 4 3-1.8 3-4 3-4 1.3-4 3 1.8 3 4 3 4-1.3 4-3\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M5 3h14M5 21h14\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"VA Disability Pay Calculator\"},{\"type\":\"para\",\"html\":\"Monthly tax-free VA compensation by rating.\"},{\"type\":\"raw\",\"html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/va-disability-pay-calculator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14M13 6l6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"02 / 11\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m3 11 9-7 9 7\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M5.5 9.5V21h13V9.5M9 21v-6h6v6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"VA Home Loan Calculator\"},{\"type\":\"para\",\"html\":\"Funding fee, payment, and PMI savings.\"},{\"type\":\"raw\",\"html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/va-home-loan-calculator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14M13 6l6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"03 / 11\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"12\\\" cy=\\\"8\\\" r=\\\"5\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"m8.8 12-1.3 9 4.5-2.5 4.5 2.5-1.3-9\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Military Retirement Estimator\"},{\"type\":\"para\",\"html\":\"High-3 vs. Blended pension estimate.\"},{\"type\":\"raw\",\"html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/military-retirement-estimator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14M13 6l6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"04 / 11\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M3 6h11v11H3zM14 9h4l3 4v4h-7z\\\"\u003e\u003c/path\u003e\u003ccircle cx=\\\"7\\\" cy=\\\"19\\\" r=\\\"2\\\"\u003e\u003c/circle\u003e\u003ccircle cx=\\\"18\\\" cy=\\\"19\\\" r=\\\"2\\\"\u003e\u003c/circle\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"PPM Move Profit Estimator\"},{\"type\":\"para\",\"html\":\"What you keep on a self-move.\"},{\"type\":\"raw\",\"html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/ppm-move-profit-estimator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14M13 6l6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"05 / 11\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"12\\\" cy=\\\"12\\\" r=\\\"9\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M12 7v5l3.5 2M4.2 8H2M22 8h-2.2\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Law Enforcement Overtime Calculator\"},{\"type\":\"para\",\"html\":\"207(k) overtime, done right.\"},{\"type\":\"raw\",\"html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/law-enforcement-overtime-calculator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14M13 6l6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"06 / 11\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"TSP Contribution Optimizer\"},{\"type\":\"para\",\"html\":\"Are you getting the full 5% match?\"},{\"type\":\"raw\",\"html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/tsp-optimizer/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"07 / 11\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"FEHB Plan Comparison Calculator\"},{\"type\":\"para\",\"html\":\"Which federal health plan wins?\"},{\"type\":\"raw\",\"html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/fehb-comparison/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"08 / 11\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"FEGLI Cost Calculator\"},{\"type\":\"para\",\"html\":\"What federal life insurance costs.\"},{\"type\":\"raw\",\"html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/fegli-cost/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"09 / 11\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"BAH Comparison Calculator\"},{\"type\":\"para\",\"html\":\"Does your BAH cover housing?\"},{\"type\":\"raw\",\"html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/bah-comparison/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"10 / 11\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Federal Employee Take-Home Pay Calculator\"},{\"type\":\"para\",\"html\":\"What a federal salary really pays.\"},{\"type\":\"raw\",\"html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/federal-take-home/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"11 / 11\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"FERS Pension Estimator\"},{\"type\":\"para\",\"html\":\"What will your federal pension pay?\"},{\"type\":\"raw\",\"html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/fers-pension-estimator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"\u003cspan\u003e\u003cstrong\u003eFive focused tools.\u003c/strong\u003e Choose one to get started.\u003c/span\u003e\\n\u003cspan\u003eEstimates are informational and not official benefit determinations.\u003c/span\u003e\"},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/money/images/military.webp\"],\"scripts\":[\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"CollectionPage\\\",\\n\\\"name\\\":\\\"Military Money Calculators | Honed Money\\\",\\\"url\\\":\\\"https://honedsignal.com/money/military/\\\",\\n\\\"description\\\":\\\"Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed.\\\"}\",\"printCss\":\"$5f\",\"printCssDropped\":2,\"pageCss\":\"$60\",\"pageCssDropped\":59,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\"],\"sharedOrder\":[],\"recentTools\":false,\"inputHints\":false,\"shareResult\":false,\"fuzzy\":false,\"searchAutocomplete\":false,\"homeAutocomplete\":false}}]\n"])</script><script>self.__next_f.push([1,"61:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n2b:[\"$\",\"$L2a\",\"19\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"VA Home Loan Calculator\"}}]}]\n2c:[\"$\",\"$L29\",\"20\",{\"children\":\"Funding fee, payment, and PMI savings.\"}]\n2d:[\"$\",\"div\",\"21\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/va-home-loan-calculator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14M13 6l6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"}}]\n2e:[\"$\",\"$L29\",\"22\",{\"children\":\"03 / 11\"}]\n2f:[\"$\",\"div\",\"23\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"12\\\" cy=\\\"8\\\" r=\\\"5\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"m8.8 12-1.3 9 4.5-2.5 4.5 2.5-1.3-9\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n30:[\"$\",\"$L2a\",\"24\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Military Retirement Estimator\"}}]}]\n31:[\"$\",\"$L29\",\"25\",{\"children\":\"High-3 vs. Blended pension estimate.\"}]\n32:[\"$\",\"div\",\"26\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/military-retirement-estimator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14M13 6l6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"}}]\n33:[\"$\",\"$L29\",\"27\",{\"children\":\"04 / 11\"}]\n34:[\"$\",\"div\",\"28\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M3 6h11v11H3zM14 9h4l3 4v4h-7z\\\"\u003e\u003c/path\u003e\u003ccircle cx=\\\"7\\\" cy=\\\"19\\\" r=\\\"2\\\"\u003e\u003c/circle\u003e\u003ccircle cx=\\\"18\\\" cy=\\\"19\\\" r=\\\"2\\\"\u003e\u003c/circle\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n35:[\"$\",\"$L2a\",\"29\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"PPM Move Profit Estimator\"}}]}]\n36:[\"$\",\"$L29\",\"30\",{\"children\":\"What you keep on a self-move.\"}]\n37:[\"$\",\"div\",\"31\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/ppm-move-profit-estimator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14M13 6l6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"}}]\n38:[\"$\",\"$L29\",\"32\",{\"children\":\"05 / 11\"}]\n39:[\"$\",\"div\",\"33\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"12\\\" cy=\\\"12\\\" r=\\\"9\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M12 7v5l3.5 2M4.2 8H2M22 8h-2.2\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n3a:[\"$\",\"$L2a\",\"34\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Law Enforcement Overtime Calculator\"}}]}]\n3b:[\"$\",\"$L29\",\"35\",{\"children\":\"207(k) overtime, done right.\"}]\n3c:[\"$\",\"div\",\"36\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/law-enforcement-overtime-calculator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14M13 6l6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"}}]\n3d:[\"$\",\"$L29\",\"37\",{\"children\":\"06 / 11\"}]\n3e:[\"$\",\"div\",\"38\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n3f:[\"$\",\"$L2a\",\"39\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"TSP Contribution Optimizer\"}}]}]\n40:[\"$\",\"$L29\",\"40\",{\"children\":\"Are you getting the full 5% match?\"}]\n41:[\"$\",\"div\",\"41\",{\"className\":\"hs-"])</script><script>self.__next_f.push([1,"raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/tsp-optimizer/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"}}]\n42:[\"$\",\"$L29\",\"42\",{\"children\":\"07 / 11\"}]\n43:[\"$\",\"div\",\"43\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n44:[\"$\",\"$L2a\",\"44\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"FEHB Plan Comparison Calculator\"}}]}]\n45:[\"$\",\"$L29\",\"45\",{\"children\":\"Which federal health plan wins?\"}]\n46:[\"$\",\"div\",\"46\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/fehb-comparison/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"}}]\n47:[\"$\",\"$L29\",\"47\",{\"children\":\"08 / 11\"}]\n48:[\"$\",\"div\",\"48\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n49:[\"$\",\"$L2a\",\"49\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"FEGLI Cost Calculator\"}}]}]\n4a:[\"$\",\"$L29\",\"50\",{\"children\":\"What federal life insurance costs.\"}]\n4b:[\"$\",\"div\",\"51\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/fegli-cost/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"}}]\n4c:[\"$\",\"$L29\",\"52\",{\"children\":\"09 / 11\"}]\n4d:[\"$\",\"div\",\"53\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n4e:[\"$\",\"$L2a\",\"54\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"BAH Comparison Calculator\"}}]}]\n4f:[\"$\",\"$L29\",\"55\",{\"children\":\"Does your BAH cover housing?\"}]\n50:[\"$\",\"div\",\"56\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/bah-comparison/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"}}]\n51:[\"$\",\"$L29\",\"57\",{\"children\":\"10 / 11\"}]\n52:[\"$\",\"div\",\"58\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n53:[\"$\",\"$L2a\",\"59\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Federal Employee Take-Home Pay Calculator\"}}]}]\n54:[\"$\",\"$L29\",\"60\",{\"children\":\"What a federal salary really pays.\"}]\n55:[\"$\",\"div\",\"61\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/federal-take-home/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 "])</script><script>self.__next_f.push([1,"12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"}}]\n56:[\"$\",\"$L29\",\"62\",{\"children\":\"11 / 11\"}]\n57:[\"$\",\"div\",\"63\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n58:[\"$\",\"$L2a\",\"64\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"FERS Pension Estimator\"}}]}]\n59:[\"$\",\"$L29\",\"65\",{\"children\":\"What will your federal pension pay?\"}]\n5a:[\"$\",\"div\",\"66\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003ca class=\\\"open-tool\\\" href=\\\"/money/fers-pension-estimator/\\\"\u003eOpen tool \u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M5 12h14m-6-6 6 6-6 6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\"}}]\n5b:[\"$\",\"div\",\"67\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003cspan\u003e\u003cstrong\u003eFive focused tools.\u003c/strong\u003e Choose one to get started.\u003c/span\u003e\\n\u003cspan\u003eEstimates are informational and not official benefit determinations.\u003c/span\u003e\u003c/p\u003e\"}}]\n5c:[\"$\",\"div\",\"68\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n5d:[\"$\",\"$L61\",null,{}]\n"])</script><script>self.__next_f.push([1,"1c:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"20:[[\"$\",\"title\",\"0\",{\"children\":\"Military Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/military/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Military Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"Military Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"Free military calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}]]\n23:null\n"])</script></body></html>

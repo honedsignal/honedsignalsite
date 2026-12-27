@@ -1,630 +1,126 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <link rel="manifest" href="/money/manifest.json" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0b1320" />
-  <script src="/theme.js"></script>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Honed Money" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#0b1320" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/money/icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/money/icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/money/icons/apple-touch-icon.png" />
-  <title>Family Money Calculators | Honed Money</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #10151d;
-      --surface: #1a222d;
-      --surface-2: #252f3c;
-      --ink: #f5f5f5;
-      --muted: #c1c8d2;
-      --line: #374353;
-      --orange: #ff5d2a;
-      --orange-ink: #0b1320;
-      --blue: #78a4d5;
-      --green: #39ff14;
-      --shadow: 0 24px 54px rgba(0, 0, 0, .30);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b1320;
-        --surface: #141922;
-        --surface-2: #1b222d;
-        --ink: #f5f5f5;
-        --muted: #b8c0cc;
-        --line: #303946;
-        --orange: #ff5d2a;
-        --orange-ink: #0b1320;
-        --blue: #2ec4b6;
-        --green: #39ff14;
-        --shadow: 0 24px 54px rgba(0, 0, 0, .38);
-      }
-    }
-
-    * { box-sizing: border-box; }
-
-    html { background: var(--bg); }
-
-    body {
-      margin: 0;
-      min-width: 320px;
-      min-height: 100vh;
-      background:
-        linear-gradient(90deg, transparent 0 49.8%, color-mix(in srgb, var(--line) 35%, transparent) 49.8% 50.2%, transparent 50.2%) top 0 center / 88px 88px,
-        linear-gradient(0deg, transparent 0 49.8%, color-mix(in srgb, var(--line) 35%, transparent) 49.8% 50.2%, transparent 50.2%) top 0 center / 88px 88px,
-        var(--bg);
-      color: var(--ink);
-      font-family: "IBM Plex Sans", ui-sans-serif, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a { color: inherit; }
-
-    .page {
-      width: min(1120px, calc(100% - 40px));
-      margin: 0 auto;
-      padding: max(22px, env(safe-area-inset-top)) 0 max(42px, env(safe-area-inset-bottom));
-    }
-
-    .home-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      min-height: 44px;
-      font-weight: 700;
-      font-size: .96rem;
-      text-decoration: none;
-      color: var(--muted);
-      transition: color .18s ease;
-    }
-
-    .home-link span {
-      color: var(--orange);
-      font-size: 1.35rem;
-      line-height: 1;
-      transform: translateY(-1px);
-    }
-
-    .home-link:hover { color: var(--ink); }
-    .home-link:focus-visible,
-    .tool-link:focus-visible {
-      outline: 3px solid color-mix(in srgb, var(--blue) 70%, white);
-      outline-offset: 4px;
-    }
-
-    .intro {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 28px;
-      align-items: end;
-      margin: clamp(34px, 7vw, 78px) 0 clamp(34px, 5vw, 56px);
-    }
-
-    .intro-copy { max-width: 720px; }
-
-    .eyebrow {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 0 0 16px;
-      color: var(--orange);
-      font-size: .78rem;
-      font-weight: 700;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
-
-    .eyebrow::before {
-      content: "";
-      width: 34px;
-      height: 3px;
-      background: currentColor;
-    }
-
-    h1 {
-      margin: 0;
-      max-width: 760px;
-      font-family: "IBM Plex Serif", ui-serif, Georgia, serif;
-      font-size: clamp(2.6rem, 6vw, 5.3rem);
-      line-height: .98;
-      letter-spacing: -.045em;
-      text-wrap: balance;
-    }
-
-    .lede {
-      max-width: 650px;
-      margin: 22px 0 0;
-      color: var(--muted);
-      font-size: clamp(1rem, 1.4vw, 1.2rem);
-      line-height: 1.65;
-    }
-
-    .family-mark {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 116px;
-      height: 116px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow);
-    }
-
-    .family-mark::after {
-      content: "";
-      position: absolute;
-      right: 10px;
-      bottom: 11px;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 0 5px var(--surface);
-    }
-
-    .family-mark svg { width: 62px; height: 62px; color: var(--blue); }
-
-    .tools {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .tool-card {
-      position: relative;
-      min-height: 330px;
-      display: flex;
-      flex-direction: column;
-      padding: 26px;
-      overflow: hidden;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 9px 9px 28px 9px;
-      box-shadow: var(--shadow);
-    }
-
-    .tool-card::before {
-      content: attr(data-index);
-      position: absolute;
-      right: 18px;
-      top: 12px;
-      color: color-mix(in srgb, var(--muted) 18%, transparent);
-      font-family: "IBM Plex Serif", Georgia, serif;
-      font-size: 4.7rem;
-      font-weight: 600;
-      line-height: 1;
-      letter-spacing: -.06em;
-    }
-
-    .icon {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      place-items: center;
-      width: 56px;
-      height: 56px;
-      margin-bottom: 45px;
-      background: var(--surface-2);
-      color: var(--blue);
-      border-radius: 50% 50% 50% 12px;
-    }
-
-    .icon svg { width: 29px; height: 29px; }
-
-    .tool-card:nth-child(2) .icon { color: var(--orange); }
-    .tool-card:nth-child(3) .icon { color: var(--green); }
-
-    h2 {
-      position: relative;
-      z-index: 1;
-      margin: 0;
-      font-size: clamp(1.35rem, 2.4vw, 1.65rem);
-      line-height: 1.14;
-      letter-spacing: -.025em;
-    }
-
-    .description {
-      position: relative;
-      z-index: 1;
-      margin: 13px 0 26px;
-      color: var(--muted);
-      font-size: 1rem;
-      line-height: 1.5;
-    }
-
-    .tool-link {
-      position: relative;
-      z-index: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      width: 100%;
-      min-height: 50px;
-      margin-top: auto;
-      padding: 13px 16px;
-      border-radius: 4px 4px 16px 4px;
-      background: #FF5D2A;
-      color: var(--orange-ink);
-      font-weight: 700;
-      text-decoration: none;
-      transition: background .18s ease, color .18s ease;
-    }
-
-    .tool-link svg { width: 20px; height: 20px; transition: transform .18s ease; }
-    .tool-link:hover svg { transform: translateX(3px); }
-    .tool-link:hover { background: var(--ink); color: var(--bg); }
-
-    .note {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      margin: 34px 0 0;
-      padding-top: 22px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: .84rem;
-      line-height: 1.55;
-    }
-
-    .note svg { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; color: var(--blue); }
-
-    @media (max-width: 780px) {
-      .intro { grid-template-columns: 1fr; align-items: start; }
-      .family-mark { display: none; }
-      .tools { grid-template-columns: 1fr; }
-      .tool-card { min-height: 270px; }
-      .icon { margin-bottom: 34px; }
-    }
-
-    @media (max-width: 520px) {
-      .page { width: min(100% - 28px, 1120px); padding-top: max(12px, env(safe-area-inset-top)); }
-      .intro { margin-top: 24px; gap: 0; }
-      h1 { font-size: clamp(2.45rem, 14vw, 3.7rem); }
-      .lede { margin-top: 17px; }
-      .tool-card { padding: 22px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
-    }
-  
-    /* Hero tool treatment */
-    .hs-hero-tool {
-      border: 2px solid var(--orange);
-      border-radius: 18px;
-      padding: 28px clamp(20px, 4vw, 36px);
-      margin: 0 0 32px;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--orange) 8%, var(--surface)), var(--surface));
-      position: relative;
-    }
-    .hs-hero-tool .hero-badge {
-      display: inline-block;
-      background: #FF5D2A;
-      color: var(--orange-on);
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 4px 12px;
-      border-radius: 20px;
-      margin-bottom: 12px;
-    }
-    .hs-hero-tool h2 { margin: 0 0 8px; font-size: 1.5rem; }
-    .hs-hero-tool p { color: var(--muted); margin: 0 0 16px; }
-    .hs-hero-tool .tool-link {
-      display: inline-block;
-      background: #FF5D2A;
-      color: var(--orange-on);
-      padding: 12px 28px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .hs-hero-tool .tool-link:hover { filter: brightness(1.08); }
-    .hs-next-steps { margin: 0 0 8px; }
-    .hs-next-steps h3 {
-      font-size: 1.05rem;
-      margin: 0 0 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .hs-next-steps .step-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 28px;
-    }
-    .hs-next-steps .step-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      text-decoration: none;
-      font-size: 0.92rem;
-      background: var(--surface);
-    }
-    .hs-next-steps .step-link:hover { border-color: var(--orange); }
-    .hs-next-steps .step-link .cue {
-      color: var(--orange);
-      font-weight: 600;
-    }
-    .hs-all-tools-label {
-      font-size: 0.95rem;
-      color: var(--muted);
-      margin: 0 0 12px;
-      font-weight: 600;
-    }
-
-    </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- honed-seo-start -->
-<meta name="description" content="Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed." />
-<link rel="canonical" href="https://honedsignal.com/money/family/" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"CollectionPage",
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><link rel="preconnect" href="/" crossorigin=""/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/3b0lm0e56uh0d.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1xvra5t27-izw.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1v2c05guygx5-.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/0evff-4dxyezi.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/13uop01wljboo.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/1cy_5va3sq7a6.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0yqdxqiidp7wp.js"/><script src="/_next/static/chunks/2cbglhi8upyl5.js" async=""></script><script src="/_next/static/chunks/3i1e0ijca51hs.js" async=""></script><script src="/_next/static/chunks/turbopack-2lihmh2pdnr2x.js" async=""></script><script src="/_next/static/chunks/38rp69mfprjhz.js" async=""></script><script src="/_next/static/chunks/3xh_hq9i01xur.js" async=""></script><script src="/_next/static/chunks/13nyxbmpcgdgg.js" async=""></script><script src="/_next/static/chunks/05hfp06sbs5bt.js" async=""></script><script src="/_next/static/chunks/1ftk5cq-bhgl3.js" async=""></script><script src="/_next/static/chunks/2r6xe-lh4xqut.js" async=""></script><script src="/_next/static/chunks/3xhg9rn4qfj_m.js" async=""></script><script src="/_next/static/chunks/2wtxsmz9528t6.js" async=""></script><script src="/_next/static/chunks/2e84cig1sqak7.js" async=""></script><script src="/_next/static/chunks/0j3bi-2z13ssr.js" async=""></script><script src="/_next/static/chunks/432xs9pn_hlwf.js" async=""></script><title>Family Money Calculators | Honed Money</title><meta name="description" content="Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><link rel="canonical" href="https://honedsignal.com/money/family/"/><meta property="og:title" content="Family Money Calculators | Honed Money"/><meta property="og:description" content="Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="twitter:title" content="Family Money Calculators | Honed Money"/><meta name="twitter:description" content="Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed."/><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(function(){try{
+var v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}
+var d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;
+window.__HS_DARK__=d;
+var money=window.location.pathname.indexOf('/money')===0;
+var bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');
+var el=document.documentElement;
+el.style.background=bg;
+el.style.colorScheme=d?'dark':'light';
+}catch(e){}})();</script><div class="xjp7ctv x1tgivj0 x9ynric xjm74w1 xw6l6zx x19aimcq xph554m xj0fimd x1xh957s" data-astryx-theme="butter" data-astryx-theme-colors="" data-theme="light"><div class="astryx-stack x78zum5 xdt5ytf x1o57wo1 x6yxi7o" data-direction="vertical" data-gap="0" style="background:var(--color-background-body);color:var(--color-text-primary);min-height:100vh"><nav role="navigation" aria-label="Honed Money" class="astryx-top-nav x6s0dn4 xh8yej3 xlsj2fj x9f619 x78zum5 x1a02dak"><div class="x78zum5 x1a02dak x6s0dn4 x18g69wz x845mor x9qo7ot"><div class="x78zum5 x6s0dn4 xs83m0k"><div class="astryx-stack x78zum5 x1q0g3np xak3so x1x7z4sm x6s0dn4" data-direction="horizontal" data-gap="2"><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary">Honed Money</h3><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Money makes sense.</span></div></div><div class="x78zum5 x1a02dak x6s0dn4 xzye2dw"><div class="astryx-stack x78zum5 x1q0g3np x1lfs0n9 x1ngg2t4 x6s0dn4" data-direction="horizontal" data-gap="1"><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/">Honed Signal</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/all-tools/">Calculators</a><a data-astryx-pressable="" class="astryx-top-nav-item x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x6s0dn4 x1txdalj x1vofgu7 xrrkdod xh6dtrn xcr08ib x1kq96og x1sodnla xv1l7n4 x1hl2dhg x1ypdohk x16khyan xs2xxs2 xuedmi6 xlr8y92 x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl x11b6s13 xjbqb8w xhvz8ur x1s5nr2v x13ugjdw xl8sb5e xoevpu5 x5wa07d x7ngsy6 xubczrd" href="/money/about/">About</a></div></div></div><div class="x78zum5 x1a02dak x6s0dn4 x13a6bvl xzye2dw x2lah0s xvc5jky x9qo7ot x193iq5w"><div class="astryx-stack x78zum5 x1q0g3np xewh9hi x4olc9o x6s0dn4" data-direction="horizontal" data-gap="3"><div class="astryx-switch-field"><div data-astryx-pressable="" data-astryx-press-holds-drag="" class="x78zum5 x6s0dn4 x1ht6rs x1iwu4tg x11z29ks xli5ek3 xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x14e4jsf x6su2wr"> <div class="x1n2onr6 x78zum5 x6s0dn4 x2lah0s xc8icb0 xge0x1e"><input id="_R_3ebtb_" type="checkbox" role="switch" data-astryx-grown-hit-input="" class="x10l6tqk xwa60dl x1ghz6dp x1717udv xg01cxk x1ypdohk x16khyan x1vjfegm x1nrll8i xsqj5wx xh8yej3 xxtl14h x5yr21d x130uq6a x7rrw3w" style="--x-transform:translate(-50%, -50%)"/><div aria-hidden="true" class="astryx-switch x78zum5 x6s0dn4 xpqogu8 xrxqdxo xsmms64 xjspbzw x15406qy xuedmi6 xgfmi1h x12w9bfk xlr8y92 x9f619 xc342km x13rsnn2 xng3xce xx61lck x1w1tqly x1xm682w xowtp19 xpxppvc x15cra4q x1hmns74 xxx281p x12maryy xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1r0yslu x1k48kgn x2q1x1w xmf22ne x1uc2128 x177mwkx x1td3qas x1qx5ct2 x1i3ajwb xng8syq xspzpui x1a8ae7b x9yvj25 x1a2a7pz x1hn17kp xa7ti9" data-size="sm"><div class="astryx-switch-thumb x78zum5 x6s0dn4 xl56j7k x16rqkct x8imsj1 x1s6gw0t xfmjvo4 x1e8ofxz x1bjav06 xh3q6i0 xiz4dsw x1e8gyo7 x12w9bfk xlr8y92 xpxppvc x15cra4q x1hmns74 xxx281p xxyica1 xkk1bqk x1my3e5g x2huugr x1ccaw7f xxhzo2e xs8z9ty x1rekvo3 x15baseh xq2jpp1 x1s928wv x1h1zc6f x1ep27e9 x1j6awrg xarstr8 x1k48kgn x2q1x1w xmf22ne xoca22b x177mwkx x1xm682w xowtp19 xyrsh3w xic3na1 x1mhib4p x1qqjn1x x820w0f x1pxz8w1 xhyyqqw x10xzikg xwvh9j7" data-size="sm"></div></div></div><div class="x78zum5 xdt5ytf xl56j7k xisnujt"><label for="_R_3ebtb_" class="astryx-field-label x78zum5 x6s0dn4 xzye2dw x9ynric xcr08ib x1kq96og x1e4wzip xv1l7n4 x1ypdohk x16khyan astryx-switch-label"><span dir="ltr" class="x16pb8o4">Dark</span></label></div></div></div></div></div></nav><div class="mdp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage",
 "name":"Family Money Calculators | Honed Money","url":"https://honedsignal.com/money/family/",
-"description":"Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed."}
-</script>
-<!-- honed-seo-end -->
-  <link rel="stylesheet" href="/money/print.css" media="print">
-
-  <script src="https://analytics.ahrefs.com/analytics.js" data-key="0W9Eknsa3AZFndtAhsyUSA" async></script>
-<link rel="stylesheet" href="/theme.css?v=1">
-<style data-hs-theme="tranche-2">
-/* Theme kit (tranche 2): light theme + print forcing. Dark is the original design. */
-.hs-theme-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; }
-html[data-theme="light"] {
-  --bg: #FAF8F4;
-  --surface: #FFFFFF;
-  --surface-2: #EFEDE8;
-  --ink: #0B1320;
-  --muted: #5F636A;
-  --line: #D9D5CC;
-  --orange: #C44820;
-  --orange-ink: #0B1320;
-  --blue: #0D7A6E;
-  --green: #167D1B;
-}
-@media print {
-  html[data-theme="dark"] {
-  --bg: #FAF8F4 !important;
-  --surface: #FFFFFF !important;
-  --surface-2: #EFEDE8 !important;
-  --ink: #0B1320 !important;
-  --muted: #5F636A !important;
-  --line: #D9D5CC !important;
-  --orange: #C44820 !important;
-  --orange-ink: #0B1320 !important;
-  --blue: #0D7A6E !important;
-  --green: #167D1B !important;
-  }
-}
-</style>
-</head>
-<body>
-  <main class="page">
-<div class="hs-theme-row"><div class="hs-theme-switch" data-hs-theme-switch><div class="hs-theme-seg" role="group" aria-label="Page theme"><button type="button" data-theme-choice="system" aria-pressed="false">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button></div></div></div>
-    <a class="home-link" href="/money/" aria-label="Back to Honed Money home">
-      <span aria-hidden="true">←</span> Honed Money
-    </a>
-
-    <section class="intro" aria-labelledby="page-title">
-      <div class="intro-copy">
-        <p class="eyebrow">Plan for what matters</p>
-        <style data-hs-hero>
-.hs-hero{position:relative;border-radius:18px;overflow:hidden;margin:20px 0 30px;aspect-ratio:16/9;display:flex;align-items:flex-end;background:#121720}
-.hs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11, 19, 32,.08) 0%,rgba(11, 19, 32,.82) 100%)}
-.hs-hero h1{position:relative;z-index:1;margin:0;padding:30px clamp(20px,4vw,38px);font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1.18;color:#f5f5f5;font-weight:700;letter-spacing:-.01em}
-@media(max-width:640px){.hs-hero{min-height:0;margin:14px 0 22px}.hs-hero h1{padding:22px 20px}}
-</style>
-<div class="hs-hero">
-  <img src="/money/images/family.webp" alt="" aria-hidden="true">
-  <div class="shade"></div>
-  <h1 id="page-title" class="hs-hero-title">Family finances</h1>
-</div>
-        <p class="lede">Three practical calculators for the decisions that shape a household—from today’s care costs to tomorrow’s college bill and the protection in between.</p>
-      </div>
-      <div class="family-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="22" cy="20" r="8"/><circle cx="43" cy="23" r="6"/>
-          <path d="M7 48c1.8-10 7-15 15-15s13.2 5 15 15M34 47c1.2-7.2 4.4-11 9-11 5.7 0 9.2 4.3 10 12"/>
-        </svg>
-      </div>
-    </section>
-
-    <section class="hs-hero-tool" aria-label="Start here">
-      <span class="hero-badge">Start here</span>
-      <h2>Childcare Cost Calculator</h2>
-      <p>What childcare really costs you.</p>
-      <a class="tool-link" href="/money/childcare-cost-calculator/">Open tool →</a>
-    </section>
-
-    <div class="hs-next-steps">
-      <h3>Next steps</h3>
-      <div class="step-links">
-      <a class="step-link" href="/money/college-savings-estimator/"><span class="cue">Save for college →</span>College Savings Estimator</a>
-      <a class="step-link" href="/money/life-insurance-needs-calculator/"><span class="cue">Protect them →</span>Life Insurance Needs Calculator</a>
-      </div>
-    </div>
-
-    <p class="hs-all-tools-label">All calculators in this section:</p>
-    <section class="tools" aria-label="Family financial calculators">
-      <article class="tool-card" data-index="01">
-        <div class="icon" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 15h20v12H6zM10 15V9l6-4 6 4v6M11 20h3M18 20h3M11 24h3M18 24h3"/>
-          </svg>
-        </div>
-        <h2>Childcare Cost Calculator</h2>
-        <p class="description">What childcare really costs you.</p>
-        <a class="tool-link" href="/money/childcare-cost-calculator/">
-          <span>Open tool</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
-      </article>
-
-      <article class="tool-card" data-index="02">
-        <div class="icon" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m3 13 13-7 13 7-13 7-13-7Z"/><path d="M8 16.5V23c4.8 3.6 11.2 3.6 16 0v-6.5M29 13v9"/>
-          </svg>
-        </div>
-        <h2>College Savings Estimator</h2>
-        <p class="description">Will the 529 cover it?</p>
-        <a class="tool-link" href="/money/college-savings-estimator/">
-          <span>Open tool</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
-      </article>
-
-      <article class="tool-card" data-index="03">
-        <div class="icon" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 28S5 22.2 5 13.8C5 9.5 8 7 11.3 7c2.1 0 3.8 1.1 4.7 2.7C16.9 8.1 18.6 7 20.7 7 24 7 27 9.5 27 13.8 27 22.2 16 28 16 28Z"/><path d="M11 17h3l2-4 2.2 7 1.7-3H23"/>
-          </svg>
-        </div>
-        <h2>Life Insurance Needs Calculator</h2>
-        <p class="description">How much coverage is enough?</p>
-        <a class="tool-link" href="/money/life-insurance-needs-calculator/">
-          <span>Open tool</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
-      </article>
-      <article class="tool-card" data-index="04">
-        <div class="icon" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-          </svg>
-        </div>
-        <h2>Stay-at-Home vs Working Parent</h2>
-        <p class="description">Is it cheaper for one parent to stay home?</p>
-        <a class="tool-link" href="/money/stay-at-home-vs-working/">
-          <span>Open tool</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
-      </article>
-      <article class="tool-card" data-index="05">
-        <div class="icon" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-          </svg>
-        </div>
-        <h2>Nanny vs Daycare</h2>
-        <p class="description">Which childcare costs less for your family?</p>
-        <a class="tool-link" href="/money/nanny-vs-daycare/">
-          <span>Open tool</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
-      </article>
-          <article class="tool-card" data-index="06">
-        <div class="icon" aria-hidden="true">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-        </div>
-        <h2>Baby's First Year Cost</h2>
-        <p class="description">What does year one really cost?</p>
-        <a class="tool-link" href="/money/baby-first-year-cost-calculator/">
-          <span>Open tool</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
-      </article>
-
-      <article class="tool-card" data-index="07">
-        <div class="icon" aria-hidden="true">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </div>
-        <h2>Cost of Raising a Child</h2>
-        <p class="description">Birth to 18, with inflation.</p>
-        <a class="tool-link" href="/money/cost-of-raising-child-calculator/">
-          <span>Open tool</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
-      </article>
-
-      <article class="tool-card" data-index="08">
-        <div class="icon" aria-hidden="true">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9m8 10V5m8 14v-7"/><path d="m3 6 5-3 5 2 8-4"/></svg>
-        </div>
-        <h2>College vs Retirement</h2>
-        <p class="description">Fund the kid or fund yourself?</p>
-        <a class="tool-link" href="/money/college-vs-retirement-calculator/">
-          <span>Open tool</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
-      </article>
-
-      <article class="tool-card" data-index="09">
-        <div class="icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </div>
-        <h2>Dependent Care FSA Calculator</h2>
-        <p class="description">FSA or tax credit — which wins?</p>
-        <a class="tool-link" href="/money/dependent-care-fsa/">
-          <span>Open tool</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
-      </article>
-
-
-      <article class="tool-card" data-index="10">
-        <div class="icon" aria-hidden="true">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.9.4 5 2.8 5 5.4"/></svg>
-        </div>
-        <h2>Child Care Cost Calculator</h2>
-        <p class="description">What child care costs per month and year.</p>
-        <a class="tool-link" href="/money/child-care-cost-calculator/">
-          <span>Open tool</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
-      </article>
-
-</section>
-
-    <p class="note">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
-      <span>These calculators provide estimates for planning and comparison. Review important financial and insurance decisions with a qualified professional.</span>
-    </p>
-  </main>
-<div class="hs-legal" style="max-width:680px;margin:28px auto 0;padding:20px 16px 0;border-top:1px solid #232c3d;color:#7d8698;font-size:.78rem;line-height:1.6;text-align:center;">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don&rsquo;t sell financial products and aren&rsquo;t paid for calculator results. Use at your own risk.</div>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});
-  });
-}
-</script>
-</body>
-</html>
+"description":"Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed."}</script><style>@media print {
+.mdp * { background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important; }
+.mdp { background: #fff !important;
+    color: #000 !important; }
+.mdp { font-size: 12pt;
+    line-height: 1.45; }
+.mdp /* Chrome/Safari link URLs are noise on paper. */
+  a { color: #000 !important; text-decoration: none !important; }
+.mdp a[href^="http"]:after { content: ""; }
+.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */
+  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type="submit"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }
+.mdp /* Keep form state readable: show inputs as plain values. */
+  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;
+    color: #000 !important; }
+.mdp /* Avoid splitting result blocks across pages. */
+  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }
+.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }
+.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }
+}</style><style>[data-theme="light"] .mdp { --bg:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--orange:#C44820;--orange-ink:#0B1320;--blue:#0D7A6E;--green:#167D1B;--shadow:0 24px 54px rgba(0, 0, 0, .30) }
+[data-theme="dark"] .mdp { --bg:#10151d;--surface:#1a222d;--surface-2:#252f3c;--ink:#f5f5f5;--muted:#c1c8d2;--line:#374353;--orange:#ff5d2a;--orange-ink:#0b1320;--blue:#78a4d5;--green:#39ff14;--shadow:0 24px 54px rgba(0, 0, 0, .30) }
+  .mdp .hs-p > svg { width:29px; height:29px }
+  .mdp .note svg { width:18px; height:18px }
+  .mdp .home-link { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 700; font-size: .96rem; text-decoration: none; color: var(--muted); transition: color .18s ease; }
+  .mdp .home-link span { color: var(--orange); font-size: 1.35rem; line-height: 1; transform: translateY(-1px); }
+  .mdp .home-link:hover { color: var(--ink); }
+  .mdp .home-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 70%, white); outline-offset: 4px; }
+  .mdp .tool-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 70%, white); outline-offset: 4px; }
+  .mdp .family-mark { position: relative; display: grid; place-items: center; width: 116px; height: 116px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .mdp .family-mark::after { content: ""; position: absolute; right: 10px; bottom: 11px; width: 15px; height: 15px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px var(--surface); }
+  .mdp .family-mark svg { width: 62px; height: 62px; color: var(--blue); }
+  .mdp .icon { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 45px; background: var(--surface-2); color: var(--blue); border-radius: 50% 50% 50% 12px; }
+  .mdp .icon svg { width: 29px; height: 29px; }
+  .mdp .tool-link { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; min-height: 50px; margin-top: auto; padding: 13px 16px; border-radius: 4px 4px 16px 4px; background: #FF5D2A; color: var(--orange-ink); font-weight: 700; text-decoration: none; transition: background .18s ease, color .18s ease; }
+  .mdp .tool-link svg { width: 20px; height: 20px; transition: transform .18s ease; }
+  .mdp .tool-link:hover svg { transform: translateX(3px); }
+  .mdp .tool-link:hover { background: var(--ink); color: var(--bg); }
+@media (max-width: 780px) {
+  .mdp .family-mark { display: none; }
+  .mdp .icon { margin-bottom: 34px; }
+}</style><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="8" style="margin-inline:auto;width:100%;box-sizing:border-box;max-width:1200px"><div class="astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf" data-direction="vertical" data-gap="8"><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w" data-direction="vertical" data-gap="4"><div><p class="hs-p"><a aria-label="Back to Honed Money home" class="home-link" href="/money/">
+<span aria-hidden="true">←</span> Honed Money
+    </a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Plan for what matters</span><div class="hs-raw"><div class="hs-hero">
+<img alt="" aria-hidden="true" src="/money/images/family.webp"/>
+<div class="shade"></div>
+<h1 class="hs-hero-title" id="page-title">Family finances</h1>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Three practical calculators for the decisions that shape a household—from today’s care costs to tomorrow’s college bill and the protection in between.</span><div class="hs-raw"><div aria-hidden="true" class="family-mark">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 64 64">
+<circle cx="22" cy="20" r="8"></circle><circle cx="43" cy="23" r="6"></circle>
+<path d="M7 48c1.8-10 7-15 15-15s13.2 5 15 15M34 47c1.2-7.2 4.4-11 9-11 5.7 0 9.2 4.3 10 12"></path>
+</svg>
+</div></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Start here</span><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Childcare Cost Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What childcare really costs you.</span><div><p class="hs-p"><a class="tool-link" href="/money/childcare-cost-calculator/">Open tool →</a></p></div><h3 class="astryx-heading x1tgivj0 xii13ha xwjzt0u x1jcxfy8 x1lliihq xh015us" data-level="3" data-color="primary"><span>Next steps</span></h3><div><p class="hs-p"><a class="step-link" href="/money/college-savings-estimator/"><span class="cue">Save for college →</span>College Savings Estimator</a>
+<a class="step-link" href="/money/life-insurance-needs-calculator/"><span class="cue">Protect them →</span>Life Insurance Needs Calculator</a></p></div><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">All calculators in this section:</span><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 32 32">
+<path d="M6 15h20v12H6zM10 15V9l6-4 6 4v6M11 20h3M18 20h3M11 24h3M18 24h3"></path>
+</svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Childcare Cost Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What childcare really costs you.</span><div><p class="hs-p"><a class="tool-link" href="/money/childcare-cost-calculator/">
+<span>Open tool</span>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+</a></p></div><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 32 32">
+<path d="m3 13 13-7 13 7-13 7-13-7Z"></path><path d="M8 16.5V23c4.8 3.6 11.2 3.6 16 0v-6.5M29 13v9"></path>
+</svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>College Savings Estimator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Will the 529 cover it?</span><div><p class="hs-p"><a class="tool-link" href="/money/college-savings-estimator/">
+<span>Open tool</span>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+</a></p></div><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 32 32">
+<path d="M16 28S5 22.2 5 13.8C5 9.5 8 7 11.3 7c2.1 0 3.8 1.1 4.7 2.7C16.9 8.1 18.6 7 20.7 7 24 7 27 9.5 27 13.8 27 22.2 16 28 16 28Z"></path><path d="M11 17h3l2-4 2.2 7 1.7-3H23"></path>
+</svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Life Insurance Needs Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">How much coverage is enough?</span><div><p class="hs-p"><a class="tool-link" href="/money/life-insurance-needs-calculator/">
+<span>Open tool</span>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+</a></p></div><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 32 32">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle>
+</svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Stay-at-Home vs Working Parent</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Is it cheaper for one parent to stay home?</span><div><p class="hs-p"><a class="tool-link" href="/money/stay-at-home-vs-working/">
+<span>Open tool</span>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+</a></p></div><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 32 32">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle>
+</svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Nanny vs Daycare</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Which childcare costs less for your family?</span><div><p class="hs-p"><a class="tool-link" href="/money/nanny-vs-daycare/">
+<span>Open tool</span>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+</a></p></div><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Baby's First Year Cost</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What does year one really cost?</span><div><p class="hs-p"><a class="tool-link" href="/money/baby-first-year-cost-calculator/">
+<span>Open tool</span>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+</a></p></div><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Cost of Raising a Child</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Birth to 18, with inflation.</span><div><p class="hs-p"><a class="tool-link" href="/money/cost-of-raising-child-calculator/">
+<span>Open tool</span>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+</a></p></div><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 19V9m8 10V5m8 14v-7"></path><path d="m3 6 5-3 5 2 8-4"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>College vs Retirement</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">Fund the kid or fund yourself?</span><div><p class="hs-p"><a class="tool-link" href="/money/college-vs-retirement-calculator/">
+<span>Open tool</span>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+</a></p></div><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Dependent Care FSA Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">FSA or tax credit — which wins?</span><div><p class="hs-p"><a class="tool-link" href="/money/dependent-care-fsa/">
+<span>Open tool</span>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+</a></p></div><div class="hs-raw"><div aria-hidden="true" class="icon">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16 14.6c2.9.4 5 2.8 5 5.4"></path></svg>
+</div></div><h2 class="astryx-heading x1tgivj0 x1xvnhcw x1cpk1wn x12yy4cs x1lliihq xh015us" data-level="2" data-color="primary"><span>Child Care Cost Calculator</span></h2><span class="astryx-text x1tgivj0 xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us" data-type="body" data-color="primary">What child care costs per month and year.</span><div><p class="hs-p"><a class="tool-link" href="/money/child-care-cost-calculator/">
+<span>Open tool</span>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+</a></p></div><div><p class="hs-p"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5h.01"></path></svg>
+<span>These calculators provide estimates for planning and comparison. Review important financial and insurance decisions with a qualified professional.</span></p></div><div><p class="hs-p">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with <a href="https://www.irs.gov" style="color:#9aa3b5;">IRS.gov</a>, <a href="https://www.ssa.gov" style="color:#9aa3b5;">SSA.gov</a>, or <a href="https://www.va.gov" style="color:#9aa3b5;">VA.gov</a>. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.</p></div></div></div></div></div><!--$--><!--/$--><div class="astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w x31w388 x1we12cn x1adxfkp xjpqqx5 xsourjm xrpdpnj x11656lr x1nz8ok0" data-direction="vertical" data-gap="4"><div role="separator" aria-orientation="horizontal" class="astryx-divider x78zum5 x6s0dn4 xh8yej3" data-variant="subtle" data-orientation="horizontal"><div class="xsyqizj x1iyjqo2 xs83m0k x1m4xfpy"></div></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice.</span><div class="astryx-stack x78zum5 x1q0g3np xty4p9g xtx9w7w x1a02dak" data-direction="horizontal" data-gap="4" data-wrap="wrap"><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Honed Signal</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/money/about/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">About</span></a><a data-astryx-pressable="" class="astryx-link x1k57tk5 x1vidyx5 x1t137rt x1jhp3zv xx47ajj x1wfwxd8 x1vwwbsn x3nfvp2 x193iq5w x6s0dn4 x1lsbc85 xjb2p0i x1pd3egz x1hl2dhg x13nosk6 x1ypdohk x16khyan x1mpt4pi xuedmi6 xlr8y92 xjse4m1 xg8kd7y x11z29ks xli5ek3 x14e4jsf xem8lmn xogcwkh x1t1ddl7 xziyay6 xz2mauf x1l7afqf x1inm0ov x393ysl xhvz8ur x1s5nr2v x13ugjdw xl8sb5e x7ngsy6 xubczrd xjm74w1 xw6l6zx" data-color="accent" href="/privacy/"><span class="astryx-text x1heor9g xjm74w1 xw6l6zx xxovm9e xt0psk2 xh015us xeuugli" data-type="body" data-color="inherit">Privacy</span></a></div><span class="astryx-text x1tgivj0 xw6l6zx x1eqnyfr xxovm9e xt0psk2 xh015us" data-type="body" data-size="sm" data-color="primary">Edited by Freddie Avalos • © 2026 Honed Signal</span></div></div></div><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0yqdxqiidp7wp.js","static/chunks/2cbglhi8upyl5.js","static/chunks/3i1e0ijca51hs.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0yqdxqiidp7wp.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/38rp69mfprjhz.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n6:\"/_next/static/chunks/3xh_hq9i01xur.js\"\n7:\"/_next/static/chunks/13nyxbmpcgdgg.js\"\n8:\"/_next/static/chunks/05hfp06sbs5bt.js\"\n9:\"/_next/static/chunks/1ftk5cq-bhgl3.js\"\na:\"/_next/static/chunks/2r6xe-lh4xqut.js\"\nb:\"/_next/static/chunks/3xhg9rn4qfj_m.js\"\nc:\"/_next/static/chunks/2wtxsmz9528t6.js\"\nd:\"/_next/static/chunks/2e84cig1sqak7.js\"\ne:\"/_next/static/chunks/0j3bi-2z13ssr.js\"\nf:\"MoneyThemeProvider\"\n10:I[41148,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\"],\"$f\"]\n11:\"/_next/static/chunks/432xs9pn_hlwf.js\"\n12:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"PageShell\"]\n13:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyHeader\"]\n14:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyFooter\"]\n1a:\"ViewportBoundary\"\n1b:I[97367,[\"$2\"],\"$1a\"]\n1d:\"MetadataBoundary\"\n1e:I[97367,[\"$2\"],\"$1d\"]\n1f:\"$Sreact.suspense\"\n21:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"style\"]\n:HL[\"/_next/static/chunks/1xvra5t27-izw.css\",\"style\"]\n:HL[\"/_next/static/chunks/1v2c05guygx5-.css\",\"style\"]\n:HL[\"/_next/static/chunks/0evff-4dxyezi.css\",\"style\"]\n:HL[\"/_next/static/chunks/13uop01wljboo.css\",\"style\"]\n:HL[\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"style\"]\n:HC[\"/\",\"\"]\n16:X\n17:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[\"$L18\",[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/432xs9pn_hlwf.js\",\"async\":true,\"nonce\":\"$undefined\"}]],\"$L19\"]}],\"p\":false,\"v\":null}}]]\n15:[[\"children\",{\"s\":{\"n\":\"slug\",\"t\":\"d\",\"k\":\"family\",\"s\":[\"decide\",\"guides\"]},\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$16\"},\"c\":\"$Q17\"}]]\n"])</script><script>self.__next_f.push([1,"5:[[\"children\",{\"s\":\"money\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1cy_5va3sq7a6.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3xh_hq9i01xur.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-1\",{\"src\":\"/_next/static/chunks/13nyxbmpcgdgg.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-2\",{\"src\":\"/_next/static/chunks/05hfp06sbs5bt.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-3\",{\"src\":\"/_next/static/chunks/1ftk5cq-bhgl3.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-4\",{\"src\":\"/_next/static/chunks/2r6xe-lh4xqut.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-5\",{\"src\":\"/_next/static/chunks/3xhg9rn4qfj_m.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-6\",{\"src\":\"/_next/static/chunks/2wtxsmz9528t6.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-7\",{\"src\":\"/_next/static/chunks/2e84cig1sqak7.js\",\"async\":true,\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-8\",{\"src\":\"/_next/static/chunks/0j3bi-2z13ssr.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L10\",null,{\"children\":[\"$\",\"$L12\",null,{\"children\":[[\"$\",\"$L13\",null,{}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$L14\",null,{}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q15\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"money\",\"family\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/38rp69mfprjhz.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"suppressHydrationWarning\":true,\"children\":[\"$\",\"body\",null,{\"children\":[[\"$\",\"script\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"(function(){try{\\nvar v=null;try{v=localStorage.getItem('hs-theme-dark')}catch(e){}\\nvar d=v!==null?v==='1':window.matchMedia('(prefers-color-scheme: dark)').matches;\\nwindow.__HS_DARK__=d;\\nvar money=window.location.pathname.indexOf('/money')===0;\\nvar bg=money?(d?'#261a13':'#fdfbe4'):(d?'#101314':'#f0f0f7');\\nvar el=document.documentElement;\\nel.style.background=bg;\\nel.style.colorScheme=d?'dark':'light';\\n}catch(e){}})();\"}}],[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$L1b\",null,{\"children\":\"$L1c\"}],[\"$\",\"$L1e\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1f\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L20\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$21\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/3b0lm0e56uh0d.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"1\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1xvra5t27-izw.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"2\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/1v2c05guygx5-.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"3\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/0evff-4dxyezi.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"link\",\"4\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/13uop01wljboo.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"yt2G5YpZ9rx0JMDUp5ASb\"}\n"])</script><script>self.__next_f.push([1,"22:I[97367,[\"$2\"],\"OutletBoundary\"]\n16:C\n19:[\"$\",\"$L22\",null,{\"children\":[\"$\",\"$1f\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@23\"}]}]\n"])</script><script>self.__next_f.push([1,"24:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}25:Ta40,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --bg:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--orange:#C44820;--orange-ink:#0B1320;--blue:#0D7A6E;--green:#167D1B;--shadow:0 24px 54px rgba(0, 0, 0, .30) }\n[data-theme=\"dark\"] .mdp { --bg:#10151d;--surface:#1a222d;--surface-2:#252f3c;--ink:#f5f5f5;--muted:#c1c8d2;--line:#374353;--orange:#ff5d2a;--orange-ink:#0b1320;--blue:#78a4d5;--green:#39ff14;--shadow:0 24px 54px rgba(0, 0, 0, .30) }\n  .mdp .hs-p \u003e svg { width:29px; height:29px }\n  .mdp .note svg { width:18px; height:18px }\n  .mdp .home-link { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 700; font-size: .96rem; text-decoration: none; color: var(--muted); transition: color .18s ease; }\n  .mdp .home-link span { color: var(--orange); font-size: 1.35rem; line-height: 1; transform: translateY(-1px); }\n  .mdp .home-link:hover { color: var(--ink); }\n  .mdp .home-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 70%, white); outline-offset: 4px; }\n  .mdp .tool-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 70%, white); outline-offset: 4px; }\n  .mdp .family-mark { position: relative; display: grid; place-items: center; width: 116px; height: 116px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }\n  .mdp .family-mark::after { content: \"\"; position: absolute; right: 10px; bottom: 11px; width: 15px; height: 15px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px var(--surface); }\n  .mdp .family-mark svg { width: 62px; height: 62px; color: var(--blue); }\n  .mdp .icon { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 45px; background: var(--surface-2); color: var(--blue); border-radius: 50% 50% 50% 12px; }\n  .mdp .icon svg { width: 29px; height: 29px; }\n  .mdp .tool-link { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; min-height: 50px; margin-top: auto; padding: 13px 16px; border-radius: 4px 4px 16px 4px; background: #FF5D2A; color: var(--orange-ink); font-weight: 700; text-decoration: none; transition: background .18s ease, color .18s ease; }\n  .mdp .tool-link svg { width: 20px; height: 20px; transition: transform .18s ease; }\n  .mdp .tool-link:hover svg { transform: translateX(3px); }\n  .mdp .tool-link:hover { background: var(--ink); color: var(--bg); }\n@media (max-width: 780px) {\n  .mdp .family-mark { display: none; }\n  .mdp .icon { margin-bottom: 34px; }\n}"])</script><script>self.__next_f.push([1,"18:[\"$\",\"div\",null,{\"className\":\"mdp\",\"children\":[[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"CollectionPage\\\",\\n\\\"name\\\":\\\"Family Money Calculators | Honed Money\\\",\\\"url\\\":\\\"https://honedsignal.com/money/family/\\\",\\n\\\"description\\\":\\\"Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed.\\\"}\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$24\"}}],[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$25\"}}],\"$L26\",\"$L27\"]}]\n"])</script><script>self.__next_f.push([1,"28:I[73761,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"ContentColumn\"]\n29:I[3535,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Text\"]\n2a:I[44938,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"Heading\"]\n50:I[18561,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"MoneyWiring\"]\n"])</script><script>self.__next_f.push([1,"26:[\"$\",\"$L28\",null,{\"children\":[[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xicv188 xgx0vcf\",\"data-direction\":\"vertical\",\"data-gap\":\"8\",\"style\":{},\"children\":[null,null,null,[\"$\",\"div\",null,{\"ref\":\"$undefined\",\"className\":\"astryx-stack x78zum5 xdt5ytf xty4p9g xtx9w7w\",\"data-direction\":\"vertical\",\"data-gap\":\"4\",\"style\":{},\"children\":[[\"$\",\"div\",\"0\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca aria-label=\\\"Back to Honed Money home\\\" class=\\\"home-link\\\" href=\\\"/money/\\\"\u003e\\n\u003cspan aria-hidden=\\\"true\\\"\u003e←\u003c/span\u003e Honed Money\\n    \u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"$L29\",\"1\",{\"children\":\"Plan for what matters\"}],[\"$\",\"div\",\"2\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/family.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003eFamily finances\u003c/h1\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L29\",\"3\",{\"children\":\"Three practical calculators for the decisions that shape a household—from today’s care costs to tomorrow’s college bill and the protection in between.\"}],[\"$\",\"div\",\"4\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"family-mark\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"3\\\" viewbox=\\\"0 0 64 64\\\"\u003e\\n\u003ccircle cx=\\\"22\\\" cy=\\\"20\\\" r=\\\"8\\\"\u003e\u003c/circle\u003e\u003ccircle cx=\\\"43\\\" cy=\\\"23\\\" r=\\\"6\\\"\u003e\u003c/circle\u003e\\n\u003cpath d=\\\"M7 48c1.8-10 7-15 15-15s13.2 5 15 15M34 47c1.2-7.2 4.4-11 9-11 5.7 0 9.2 4.3 10 12\\\"\u003e\u003c/path\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L29\",\"5\",{\"children\":\"Start here\"}],[\"$\",\"$L2a\",\"6\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Childcare Cost Calculator\"}}]}],[\"$\",\"$L29\",\"7\",{\"children\":\"What childcare really costs you.\"}],[\"$\",\"div\",\"8\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/childcare-cost-calculator/\\\"\u003eOpen tool →\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"$L2a\",\"9\",{\"level\":3,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Next steps\"}}]}],[\"$\",\"div\",\"10\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"step-link\\\" href=\\\"/money/college-savings-estimator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eSave for college →\u003c/span\u003eCollege Savings Estimator\u003c/a\u003e\\n\u003ca class=\\\"step-link\\\" href=\\\"/money/life-insurance-needs-calculator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eProtect them →\u003c/span\u003eLife Insurance Needs Calculator\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"$L29\",\"11\",{\"children\":\"All calculators in this section:\"}],[\"$\",\"div\",\"12\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.2\\\" viewbox=\\\"0 0 32 32\\\"\u003e\\n\u003cpath d=\\\"M6 15h20v12H6zM10 15V9l6-4 6 4v6M11 20h3M18 20h3M11 24h3M18 24h3\\\"\u003e\u003c/path\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L2a\",\"13\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Childcare Cost Calculator\"}}]}],[\"$\",\"$L29\",\"14\",{\"children\":\"What childcare really costs you.\"}],[\"$\",\"div\",\"15\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/childcare-cost-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}],[\"$\",\"div\",\"16\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.2\\\" viewbox=\\\"0 0 32 32\\\"\u003e\\n\u003cpath d=\\\"m3 13 13-7 13 7-13 7-13-7Z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M8 16.5V23c4.8 3.6 11.2 3.6 16 0v-6.5M29 13v9\\\"\u003e\u003c/path\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"}}],[\"$\",\"$L2a\",\"17\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"College Savings Estimator\"}}]}],\"$L2b\",\"$L2c\",\"$L2d\",\"$L2e\",\"$L2f\",\"$L30\",\"$L31\",\"$L32\",\"$L33\",\"$L34\",\"$L35\",\"$L36\",\"$L37\",\"$L38\",\"$L39\",\"$L3a\",\"$L3b\",\"$L3c\",\"$L3d\",\"$L3e\",\"$L3f\",\"$L40\",\"$L41\",\"$L42\",\"$L43\",\"$L44\",\"$L45\",\"$L46\",\"$L47\",\"$L48\",\"$L49\",\"$L4a\",\"$L4b\",\"$L4c\",\"$L4d\",\"$L4e\"]}]]}],\"$L4f\"]}]\n"])</script><script>self.__next_f.push([1,"51:T49d,@media print {\n.mdp * { background: transparent !important;\n    box-shadow: none !important;\n    text-shadow: none !important; }\n.mdp { background: #fff !important;\n    color: #000 !important; }\n.mdp { font-size: 12pt;\n    line-height: 1.45; }\n.mdp /* Chrome/Safari link URLs are noise on paper. */\n  a { color: #000 !important; text-decoration: none !important; }\n.mdp a[href^=\"http\"]:after { content: \"\"; }\n.mdp /* Hide navigation, .mdp actions, .mdp and legal chrome. */\n  .back, .mdp nav, .mdp footer, .mdp .hs-legal, .mdp .site-footer, .mdp button, .mdp .btn, .mdp input[type=\"submit\"], .mdp .hm-hint-btn, .mdp .hm-hint-box, .mdp .share-row, .mdp .result-actions, .mdp script, .mdp style { display: none !important; }\n.mdp /* Keep form state readable: show inputs as plain values. */\n  input, .mdp select, .mdp textarea { border: 1px solid #999 !important;\n    color: #000 !important; }\n.mdp /* Avoid splitting result blocks across pages. */\n  .result, .mdp .results, .mdp .verdict, .mdp section { break-inside: avoid; }\n.mdp h1, .mdp h2, .mdp h3 { color: #000 !important; break-after: avoid; }\n.mdp p, .mdp li, .mdp dt, .mdp dd, .mdp td, .mdp th { color: #000 !important; }\n}52:Ta40,"])</script><script>self.__next_f.push([1,"[data-theme=\"light\"] .mdp { --bg:#FAF8F4;--surface:#FFFFFF;--surface-2:#EFEDE8;--ink:#0B1320;--muted:#5F636A;--line:#D9D5CC;--orange:#C44820;--orange-ink:#0B1320;--blue:#0D7A6E;--green:#167D1B;--shadow:0 24px 54px rgba(0, 0, 0, .30) }\n[data-theme=\"dark\"] .mdp { --bg:#10151d;--surface:#1a222d;--surface-2:#252f3c;--ink:#f5f5f5;--muted:#c1c8d2;--line:#374353;--orange:#ff5d2a;--orange-ink:#0b1320;--blue:#78a4d5;--green:#39ff14;--shadow:0 24px 54px rgba(0, 0, 0, .30) }\n  .mdp .hs-p \u003e svg { width:29px; height:29px }\n  .mdp .note svg { width:18px; height:18px }\n  .mdp .home-link { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 700; font-size: .96rem; text-decoration: none; color: var(--muted); transition: color .18s ease; }\n  .mdp .home-link span { color: var(--orange); font-size: 1.35rem; line-height: 1; transform: translateY(-1px); }\n  .mdp .home-link:hover { color: var(--ink); }\n  .mdp .home-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 70%, white); outline-offset: 4px; }\n  .mdp .tool-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 70%, white); outline-offset: 4px; }\n  .mdp .family-mark { position: relative; display: grid; place-items: center; width: 116px; height: 116px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }\n  .mdp .family-mark::after { content: \"\"; position: absolute; right: 10px; bottom: 11px; width: 15px; height: 15px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px var(--surface); }\n  .mdp .family-mark svg { width: 62px; height: 62px; color: var(--blue); }\n  .mdp .icon { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 45px; background: var(--surface-2); color: var(--blue); border-radius: 50% 50% 50% 12px; }\n  .mdp .icon svg { width: 29px; height: 29px; }\n  .mdp .tool-link { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; min-height: 50px; margin-top: auto; padding: 13px 16px; border-radius: 4px 4px 16px 4px; background: #FF5D2A; color: var(--orange-ink); font-weight: 700; text-decoration: none; transition: background .18s ease, color .18s ease; }\n  .mdp .tool-link svg { width: 20px; height: 20px; transition: transform .18s ease; }\n  .mdp .tool-link:hover svg { transform: translateX(3px); }\n  .mdp .tool-link:hover { background: var(--ink); color: var(--bg); }\n@media (max-width: 780px) {\n  .mdp .family-mark { display: none; }\n  .mdp .icon { margin-bottom: 34px; }\n}"])</script><script>self.__next_f.push([1,"27:[\"$\",\"$L50\",null,{\"page\":{\"url\":\"/money/family/\",\"title\":\"Family Money Calculators | Honed Money\",\"description\":\"Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed.\",\"og\":{},\"twitter\":{},\"canonical\":\"https://honedsignal.com/money/family/\",\"redirectTo\":null,\"tools\":null,\"toc\":null,\"hero\":[],\"blocks\":[{\"type\":\"para\",\"html\":\"\u003ca aria-label=\\\"Back to Honed Money home\\\" class=\\\"home-link\\\" href=\\\"/money/\\\"\u003e\\n\u003cspan aria-hidden=\\\"true\\\"\u003e←\u003c/span\u003e Honed Money\\n    \u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"Plan for what matters\"},{\"type\":\"raw\",\"html\":\"\u003cdiv class=\\\"hs-hero\\\"\u003e\\n\u003cimg alt=\\\"\\\" aria-hidden=\\\"true\\\" src=\\\"/money/images/family.webp\\\"/\u003e\\n\u003cdiv class=\\\"shade\\\"\u003e\u003c/div\u003e\\n\u003ch1 class=\\\"hs-hero-title\\\" id=\\\"page-title\\\"\u003eFamily finances\u003c/h1\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Three practical calculators for the decisions that shape a household—from today’s care costs to tomorrow’s college bill and the protection in between.\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"family-mark\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"3\\\" viewbox=\\\"0 0 64 64\\\"\u003e\\n\u003ccircle cx=\\\"22\\\" cy=\\\"20\\\" r=\\\"8\\\"\u003e\u003c/circle\u003e\u003ccircle cx=\\\"43\\\" cy=\\\"23\\\" r=\\\"6\\\"\u003e\u003c/circle\u003e\\n\u003cpath d=\\\"M7 48c1.8-10 7-15 15-15s13.2 5 15 15M34 47c1.2-7.2 4.4-11 9-11 5.7 0 9.2 4.3 10 12\\\"\u003e\u003c/path\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"para\",\"html\":\"Start here\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Childcare Cost Calculator\"},{\"type\":\"para\",\"html\":\"What childcare really costs you.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/childcare-cost-calculator/\\\"\u003eOpen tool →\u003c/a\u003e\"},{\"type\":\"heading\",\"level\":3,\"html\":\"Next steps\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"step-link\\\" href=\\\"/money/college-savings-estimator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eSave for college →\u003c/span\u003eCollege Savings Estimator\u003c/a\u003e\\n\u003ca class=\\\"step-link\\\" href=\\\"/money/life-insurance-needs-calculator/\\\"\u003e\u003cspan class=\\\"cue\\\"\u003eProtect them →\u003c/span\u003eLife Insurance Needs Calculator\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"All calculators in this section:\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.2\\\" viewbox=\\\"0 0 32 32\\\"\u003e\\n\u003cpath d=\\\"M6 15h20v12H6zM10 15V9l6-4 6 4v6M11 20h3M18 20h3M11 24h3M18 24h3\\\"\u003e\u003c/path\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Childcare Cost Calculator\"},{\"type\":\"para\",\"html\":\"What childcare really costs you.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/childcare-cost-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.2\\\" viewbox=\\\"0 0 32 32\\\"\u003e\\n\u003cpath d=\\\"m3 13 13-7 13 7-13 7-13-7Z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M8 16.5V23c4.8 3.6 11.2 3.6 16 0v-6.5M29 13v9\\\"\u003e\u003c/path\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"College Savings Estimator\"},{\"type\":\"para\",\"html\":\"Will the 529 cover it?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/college-savings-estimator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.2\\\" viewbox=\\\"0 0 32 32\\\"\u003e\\n\u003cpath d=\\\"M16 28S5 22.2 5 13.8C5 9.5 8 7 11.3 7c2.1 0 3.8 1.1 4.7 2.7C16.9 8.1 18.6 7 20.7 7 24 7 27 9.5 27 13.8 27 22.2 16 28 16 28Z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M11 17h3l2-4 2.2 7 1.7-3H23\\\"\u003e\u003c/path\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Life Insurance Needs Calculator\"},{\"type\":\"para\",\"html\":\"How much coverage is enough?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/life-insurance-needs-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.2\\\" viewbox=\\\"0 0 32 32\\\"\u003e\\n\u003cpath d=\\\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\\\"\u003e\u003c/path\u003e\u003ccircle cx=\\\"9\\\" cy=\\\"7\\\" r=\\\"4\\\"\u003e\u003c/circle\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Stay-at-Home vs Working Parent\"},{\"type\":\"para\",\"html\":\"Is it cheaper for one parent to stay home?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/stay-at-home-vs-working/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.2\\\" viewbox=\\\"0 0 32 32\\\"\u003e\\n\u003cpath d=\\\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\\\"\u003e\u003c/path\u003e\u003ccircle cx=\\\"9\\\" cy=\\\"7\\\" r=\\\"4\\\"\u003e\u003c/circle\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Nanny vs Daycare\"},{\"type\":\"para\",\"html\":\"Which childcare costs less for your family?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/nanny-vs-daycare/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Baby's First Year Cost\"},{\"type\":\"para\",\"html\":\"What does year one really cost?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/baby-first-year-cost-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Cost of Raising a Child\"},{\"type\":\"para\",\"html\":\"Birth to 18, with inflation.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/cost-of-raising-child-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 19V9m8 10V5m8 14v-7\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"m3 6 5-3 5 2 8-4\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"College vs Retirement\"},{\"type\":\"para\",\"html\":\"Fund the kid or fund yourself?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/college-vs-retirement-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Dependent Care FSA Calculator\"},{\"type\":\"para\",\"html\":\"FSA or tax credit — which wins?\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/dependent-care-fsa/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\"},{\"type\":\"raw\",\"html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"9\\\" cy=\\\"8\\\" r=\\\"3\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\\\"\u003e\u003c/path\u003e\u003ccircle cx=\\\"17\\\" cy=\\\"9\\\" r=\\\"2.5\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M16 14.6c2.9.4 5 2.8 5 5.4\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"},{\"type\":\"heading\",\"level\":2,\"html\":\"Child Care Cost Calculator\"},{\"type\":\"para\",\"html\":\"What child care costs per month and year.\"},{\"type\":\"para\",\"html\":\"\u003ca class=\\\"tool-link\\\" href=\\\"/money/child-care-cost-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\"},{\"type\":\"para\",\"html\":\"\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"12\\\" cy=\\\"12\\\" r=\\\"9\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M12 11v6M12 7.5h.01\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003cspan\u003eThese calculators provide estimates for planning and comparison. Review important financial and insurance decisions with a qualified professional.\u003c/span\u003e\"},{\"type\":\"para\",\"html\":\"Honed Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\"}],\"images\":[\"/money/images/family.webp\"],\"scripts\":[\"\\nif ('serviceWorker' in navigator \u0026\u0026 location.protocol.startsWith('http')) {\\n  window.addEventListener('load', function () {\\n    navigator.serviceWorker.register('/money/sw.js', { scope: '/money/' }).catch(function () {});\\n  });\\n}\\n\"],\"jsonLd\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"CollectionPage\\\",\\n\\\"name\\\":\\\"Family Money Calculators | Honed Money\\\",\\\"url\\\":\\\"https://honedsignal.com/money/family/\\\",\\n\\\"description\\\":\\\"Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed.\\\"}\",\"printCss\":\"$51\",\"printCssDropped\":2,\"pageCss\":\"$52\",\"pageCssDropped\":55,\"externalScripts\":[\"/theme.js\",\"https://analytics.ahrefs.com/analytics.js\"],\"sharedOrder\":[],\"recentTools\":false,\"inputHints\":false,\"shareResult\":false,\"fuzzy\":false,\"searchAutocomplete\":false,\"homeAutocomplete\":false}}]\n"])</script><script>self.__next_f.push([1,"53:I[73897,[\"$2\",\"$6\",\"$7\",\"$8\",\"$9\",\"$a\",\"$b\",\"$c\",\"$d\",\"$e\",\"$11\"],\"FacadeWiring\"]\n2b:[\"$\",\"$L29\",\"18\",{\"children\":\"Will the 529 cover it?\"}]\n2c:[\"$\",\"div\",\"19\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/college-savings-estimator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n2d:[\"$\",\"div\",\"20\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.2\\\" viewbox=\\\"0 0 32 32\\\"\u003e\\n\u003cpath d=\\\"M16 28S5 22.2 5 13.8C5 9.5 8 7 11.3 7c2.1 0 3.8 1.1 4.7 2.7C16.9 8.1 18.6 7 20.7 7 24 7 27 9.5 27 13.8 27 22.2 16 28 16 28Z\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"M11 17h3l2-4 2.2 7 1.7-3H23\\\"\u003e\u003c/path\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n2e:[\"$\",\"$L2a\",\"21\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Life Insurance Needs Calculator\"}}]}]\n2f:[\"$\",\"$L29\",\"22\",{\"children\":\"How much coverage is enough?\"}]\n30:[\"$\",\"div\",\"23\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/life-insurance-needs-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n31:[\"$\",\"div\",\"24\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.2\\\" viewbox=\\\"0 0 32 32\\\"\u003e\\n\u003cpath d=\\\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\\\"\u003e\u003c/path\u003e\u003ccircle cx=\\\"9\\\" cy=\\\"7\\\" r=\\\"4\\\"\u003e\u003c/circle\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n32:[\"$\",\"$L2a\",\"25\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Stay-at-Home vs Working Parent\"}}]}]\n33:[\"$\",\"$L29\",\"26\",{\"children\":\"Is it cheaper for one parent to stay home?\"}]\n34:[\"$\",\"div\",\"27\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/stay-at-home-vs-working/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n35:[\"$\",\"div\",\"28\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2.2\\\" viewbox=\\\"0 0 32 32\\\"\u003e\\n\u003cpath d=\\\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\\\"\u003e\u003c/path\u003e\u003ccircle cx=\\\"9\\\" cy=\\\"7\\\" r=\\\"4\\\"\u003e\u003c/circle\u003e\\n\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n36:[\"$\",\"$L2a\",\"29\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Nanny vs Daycare\"}}]}]\n37:[\"$\",\"$L29\",\"30\",{\"children\":\"Which childcare costs less for your family?\"}]\n38:[\"$\",\"div\",\"31\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/nanny-vs-daycare/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n39:[\"$\",\"div\",\"32\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n3a:[\"$\",\"$L2a\",\"33\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"d"])</script><script>self.__next_f.push([1,"angerouslySetInnerHTML\":{\"__html\":\"Baby's First Year Cost\"}}]}]\n3b:[\"$\",\"$L29\",\"34\",{\"children\":\"What does year one really cost?\"}]\n3c:[\"$\",\"div\",\"35\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/baby-first-year-cost-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n3d:[\"$\",\"div\",\"36\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n3e:[\"$\",\"$L2a\",\"37\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Cost of Raising a Child\"}}]}]\n3f:[\"$\",\"$L29\",\"38\",{\"children\":\"Birth to 18, with inflation.\"}]\n40:[\"$\",\"div\",\"39\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/cost-of-raising-child-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n41:[\"$\",\"div\",\"40\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M4 19V9m8 10V5m8 14v-7\\\"\u003e\u003c/path\u003e\u003cpath d=\\\"m3 6 5-3 5 2 8-4\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n42:[\"$\",\"$L2a\",\"41\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"College vs Retirement\"}}]}]\n43:[\"$\",\"$L29\",\"42\",{\"children\":\"Fund the kid or fund yourself?\"}]\n44:[\"$\",\"div\",\"43\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/college-vs-retirement-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n45:[\"$\",\"div\",\"44\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n46:[\"$\",\"$L2a\",\"45\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Dependent Care FSA Calculator\"}}]}]\n47:[\"$\",\"$L29\",\"46\",{\"children\":\"FSA or tax credit — which wins?\"}]\n48:[\"$\",\"div\",\"47\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/dependent-care-fsa/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n49:[\"$\",\"div\",\"48\",{\"className\":\"hs-raw\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cdiv aria-hidden=\\\"true\\\" class=\\\"icon\\\"\u003e\\n\u003csvg fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"1.8\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"9\\\" cy=\\\"8\\\" r=\\\"3\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\\\"\u003e\u003c/path\u003e\u003ccircle cx=\\\"17\\\" cy=\\\"9\\\" r=\\\"2.5\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M16 14.6c2.9.4 5 2.8 5 5.4\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/div\u003e\"}}]\n4a:[\"$\",\"$L2a\",\"49\",{\"level\":2,\"children\":[\"$\",\"span\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"Child Care Cost Calculator\"}}]}]\n4b:[\"$\",\"$L29\",\"50\",{\"children\":\"What child care costs per month and year.\"}]\n4c:[\"$\",\"div\",\"51\",{\"c"])</script><script>self.__next_f.push([1,"lassName\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003ca class=\\\"tool-link\\\" href=\\\"/money/child-care-cost-calculator/\\\"\u003e\\n\u003cspan\u003eOpen tool\u003c/span\u003e\\n\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003cpath d=\\\"m9 18 6-6-6-6\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003c/a\u003e\u003c/p\u003e\"}}]\n4d:[\"$\",\"div\",\"52\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003e\u003csvg aria-hidden=\\\"true\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-linecap=\\\"round\\\" stroke-width=\\\"2\\\" viewbox=\\\"0 0 24 24\\\"\u003e\u003ccircle cx=\\\"12\\\" cy=\\\"12\\\" r=\\\"9\\\"\u003e\u003c/circle\u003e\u003cpath d=\\\"M12 11v6M12 7.5h.01\\\"\u003e\u003c/path\u003e\u003c/svg\u003e\\n\u003cspan\u003eThese calculators provide estimates for planning and comparison. Review important financial and insurance decisions with a qualified professional.\u003c/span\u003e\u003c/p\u003e\"}}]\n4e:[\"$\",\"div\",\"53\",{\"className\":\"$undefined\",\"dangerouslySetInnerHTML\":{\"__html\":\"\u003cp class=\\\"hs-p\\\"\u003eHoned Money provides calculators and educational information for general purposes only. It is not financial, tax, legal, investment, or insurance advice. Estimates are based on the information you enter and the assumptions shown. Actual results will vary. For taxes, retirement, and government benefits, verify with \u003ca href=\\\"https://www.irs.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eIRS.gov\u003c/a\u003e, \u003ca href=\\\"https://www.ssa.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eSSA.gov\u003c/a\u003e, or \u003ca href=\\\"https://www.va.gov\\\" style=\\\"color:#9aa3b5;\\\"\u003eVA.gov\u003c/a\u003e. We don’t sell financial products and aren’t paid for calculator results. Use at your own risk.\u003c/p\u003e\"}}]\n4f:[\"$\",\"$L53\",null,{}]\n"])</script><script>self.__next_f.push([1,"1c:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"20:[[\"$\",\"title\",\"0\",{\"children\":\"Family Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"canonical\",\"href\":\"https://honedsignal.com/money/family/\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Family Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"6\",{\"name\":\"twitter:card\",\"content\":\"summary\"}],[\"$\",\"meta\",\"7\",{\"name\":\"twitter:title\",\"content\":\"Family Money Calculators | Honed Money\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:description\",\"content\":\"Free family calculators from Honed Money — plain-English answers to real money questions, no signup needed.\"}]]\n23:null\n"])</script></body></html>
